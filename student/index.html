@@ -2100,7 +2100,11 @@ function apply(d){
   if(S.admin&&autoSess()) setTimeout(sync,0);
   if(S.admin){ var miss=SHARED.filter(function(k){return sh[k]==null;}); if(miss.length){ miss.forEach(function(k){ delete SNAP[snapKey('shared',k)]; }); sync(); } }
 }
-function reload(){ if(!TOKEN){ BOOTED=true; render(); return Promise.resolve(); }
+function reload(){ if(!TOKEN){
+    /* 2026-11-29 同一組登入：填單系統登入過就不用再登入 */
+    var ft='';try{ft=localStorage.getItem('fd_tok')||'';}catch(e){}
+    if(ft&&!reload._sso){ reload._sso=1; return rpc('mg_login_fd',{p_fd_token:ft}).then(function(r){ if(r&&r.ok&&r.token){ setTok(r.token); return reload(); } try{localStorage.removeItem('fd_tok');}catch(e){} BOOTED=true; render(); }); }
+    BOOTED=true; render(); return Promise.resolve(); }
   return rpc('st_load',{p_token:TOKEN}).then(function(r){
     if(r&&r.ok){ apply(r.data); if(S.admin) loadCodes(); render(); return; }
     if(/AUTH/.test(errMsg(r))){ setTok(null); BOOTED=true; render(); return; }
@@ -2166,7 +2170,7 @@ function resetPw(a){
   rpc('mg_exec',{p_token:TOKEN,p_op:{table:'accounts',op:'update',values:{password:'12345'},filters:[{col:'username',op:'eq',val:a}]}}).then(function(r){
     closeSheet(); if(r&&r.ok){ var s=stuOf(a); toast('已把 '+(s?s.name:a)+' 的密碼重設成 12345，他登入後要重新設定'); } else toast(errMsg(r)); });
 }
-function logout(){ var t=TOKEN; if(t) rpc('mg_logout',{p_token:t}); setTok(null); LASTPW=''; S.me=null; S.admin=false; S.myType=null; S.students=[]; S.enroll=[]; S.orders=[]; S.ledger=[]; SNAP={}; render(); scrollTo(0,0); }
+function logout(){ var t=TOKEN; if(t) rpc('mg_logout',{p_token:t}); setTok(null); try{localStorage.removeItem('fd_tok');sessionStorage.removeItem('sec_tok');}catch(e){} LASTPW=''; S.me=null; S.admin=false; S.myType=null; S.students=[]; S.enroll=[]; S.orders=[]; S.ledger=[]; SNAP={}; render(); scrollTo(0,0); }
 function authLogCard(){ return '<div class="card"><h3>帳號安全</h3><p class="muted" style="margin:0">帳號密碼跟積點系統同一組，由伺服器檢查：連錯多次會暫時鎖住，太久沒用會自動登出。行政帳號就是積點系統的管理員帳號。</p></div>'; }
 
 /* ---------- 報名：付費課先「待付款」，行政確認收款才算正式報名 ---------- */
