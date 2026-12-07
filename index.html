@@ -1838,7 +1838,16 @@ window.addEventListener("popstate", ()=>{ if(closeZoom(true)) return; closeGalle
 const pwKey = item => "portal-pw-" + (item.name || "") + "|" + (item.url || "");
 function pwOk(item){ try{ return localStorage.getItem(pwKey(item)) === item.pw; }catch(e){ return false; } }
 let pwItem = null;
+/* 2026-12-08 行政帳號登入過就不用再打各項目的密碼；沒登入時，也接受行政帳號 admin 的密碼 */
+function pwPass(item){
+  if(item.onOk){ const f=item.onOk; closeModal("pw-modal"); f(); return; }
+  try{ localStorage.setItem(pwKey(item), item.pw); }catch(e){}
+  closeModal("pw-modal");
+  if(canEmbed(item.url)) openViewer(item); else window.open(item.url, "_blank", "noopener");
+}
 function askPw(item){
+  if(typeof admLoggedIn==="function" && !item.__noAdm){ admLoggedIn().then(function(ok){ if(ok) pwPass(item); else askPw(Object.assign(item,{__noAdm:true})); }); return; }
+  delete item.__noAdm;
   pwItem = item;
   $("#pw-title").textContent = `「${item.name}」`;
   $("#pw-input").value = ""; $("#pw-err").style.display = "none"; $(".pw-box").classList.remove("bad");
@@ -1846,7 +1855,17 @@ function askPw(item){
 }
 function pwSubmit(){
   if(!pwItem) return;
-  if($("#pw-input").value.trim() !== pwItem.pw){ const b=$(".pw-box"); b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); $("#pw-err").style.display = "block"; $("#pw-input").value=""; $("#pw-input").focus(); return; }
+  const _typed=$("#pw-input").value.trim();
+  if(_typed && _typed !== pwItem.pw && !pwItem.__admTried){
+    const it=pwItem; it.__admTried=true;
+    admRpc("mg_login",{p_user:"admin",p_pass:_typed}).then(function(d){
+      if(d&&d.ok&&d.account&&d.account.type==="super"){ try{ localStorage.setItem("miiragic_token",d.token); localStorage.setItem("portal-unlock-admin","1"); }catch(e){} delete it.__admTried; pwPass(it); }
+      else { pwSubmit(); }
+    }).catch(function(){ pwSubmit(); });
+    return;
+  }
+  if(pwItem.__admTried) delete pwItem.__admTried;
+  if(_typed !== pwItem.pw){ const b=$(".pw-box"); b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); $("#pw-err").style.display = "block"; $("#pw-input").value=""; $("#pw-input").focus(); return; }
   if(pwItem.onOk){ const f = pwItem.onOk; closeModal("pw-modal"); f(); return; }
   try{ localStorage.setItem(pwKey(pwItem), pwItem.pw); }catch(e){}
   closeModal("pw-modal");
@@ -2570,8 +2589,19 @@ document.querySelectorAll(".add-cat").forEach(btn=>{
    ============================================================ */
 $("#btn-edit").addEventListener("click", ()=>{
   if(editing) return;
-  const pw = prompt("請輸入編輯密碼：");
-  if(pw !== EDIT_PASSWORD){ if(pw!==null) alert("密碼錯誤"); return; }
+  const go=()=>{ editing = true; document.body.classList.add("editing");
+    $("#save-status").textContent = sbReady() ? "" : "單機模式：改完會存在這台裝置，設定 Supabase key 後才會全員同步"; renderAll(); };
+  admLoggedIn().then(ok=>{
+    if(ok) return go();   // 行政帳號登入過，直接進編輯模式
+    const pw = prompt("請輸入編輯密碼（或行政帳號 admin 的密碼）：");
+    if(pw===null) return;
+    if(pw === EDIT_PASSWORD) return go();
+    admRpc("mg_login",{p_user:"admin",p_pass:pw}).then(d=>{
+      if(d&&d.ok&&d.account&&d.account.type==="super"){ try{ localStorage.setItem("miiragic_token",d.token); }catch(e){} go(); }
+      else alert("密碼錯誤");
+    }).catch(()=>alert("密碼錯誤"));
+  });
+  return;
   editing = true;
   document.body.classList.add("editing");
   $("#save-status").textContent = sbReady() ? "" : "單機模式：改完會存在這台裝置，設定 Supabase key 後才會全員同步";
