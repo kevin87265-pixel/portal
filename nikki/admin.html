@@ -68,6 +68,6 @@ function draw(){
 }
 $("q").oninput=draw;
 $("impb").onclick=async()=>{let d;try{d=JSON.parse($("imp").value);}catch(e){$("im").textContent="JSON 格式不對";return;}
-  const r=await rpc("dg_admin_import",{p_key:K,p_data:d}); $("im").textContent=r.s==="ok"?("匯入 "+r.count+" 人，有變動 "+r.changed+" 人"):"匯入失敗"; load();};
+  const r=await rpc("dg_admin_import",{p_key:K,p_data:d}); $("im").textContent=r.s==="ok"?("匯入 "+r.count+" 人，有變動 "+r.changed+" 人"):r.s==="dup"?("沒有匯入：這些名字會被當成同一人，請先改成不同名字 → "+r.names.join("、")):"匯入失敗"; load();};
 if(!K)$("err").textContent="後台連結不對"; else load();
 </script></body></html>
