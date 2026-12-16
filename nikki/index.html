@@ -42,7 +42,7 @@
   <details class="card ofold hidden" id="ordbox"><summary>我的賣貨便訂單</summary><div class="osum" id="osum"></div><div id="ords"></div></details>
   <div class="card bill" id="bill">
    <h2>結單訊息</h2>
-   <p class="hint" id="bh">按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便</p>
+   <p class="hint" id="bh">按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便</p>
    <pre id="btxt"></pre>
    <button class="btn ok" id="cp">一鍵複製結單訊息</button>
   </div>
@@ -55,10 +55,10 @@
     <button class="btn" id="send">送出修改</button></div>
    <div class="msg" id="m3"></div>
   </div>
-  <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
+  <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Jacky</p>
  </div>
 </div>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=7"></script>
 <script>
 let NAME="",PIN="",MODE="",PH="";
 const $=id=>document.getElementById(id);
@@ -71,12 +71,12 @@ async function step1(){
   try{
     const r=await rpc("dg_open",{p_name:n,p_pin:null});
     if(r.s==="not_found"){$("phf").classList.remove("hidden");$("m1").textContent="找不到這個名字。可以改用下面的「用手機查」，用賣貨便的收件人全名＋手機後三碼一定查得到。";return;}
-    if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Nikki 幫你解鎖。";return;}
+    if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Jacky 幫你解鎖。";return;}
     NAME=n; PH=""; try{localStorage.setItem("nk_name",n);}catch(e){}
     $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
     MODE=r.s;
     if(r.s==="set_pin"){$("h2").textContent="第一次查詢，請設定你自己的 4 位數密碼，之後查詢都要用這組。";$("pl").textContent="設定 4 位數密碼";$("pin2f").classList.remove("hidden");}
-    else{$("h2").textContent="請輸入你之前設定的 4 位數密碼。忘記的話請私訊 Nikki 重設。";$("pl").textContent="4 位數密碼";$("pin2f").classList.add("hidden");}
+    else{$("h2").textContent="請輸入你之前設定的 4 位數密碼。忘記的話請私訊 Jacky 重設。";$("pl").textContent="4 位數密碼";$("pin2f").classList.add("hidden");}
     show("s2");
   }catch(e){$("m1").textContent=e.message;}finally{$("go1").disabled=false;}
 }
@@ -87,16 +87,16 @@ async function step1b(){
   $("go1b").disabled=true;
   try{
     const r=await rpc("dg_open2",{p_name:n,p_phone3:p,p_pin:null});
-    if(r.s==="not_found"){$("m1b").textContent="找不到這筆。請確認是賣貨便填的收件人名字和手機，還是找不到請私訊 Nikki。";return;}
+    if(r.s==="not_found"){$("m1b").textContent="找不到這筆。請確認是賣貨便填的收件人名字和手機，還是找不到請私訊 Jacky。";return;}
     if(r.s==="use_name"){$("m1b").textContent="你的訂單已經登記在 LINE 名字下面，請用上面的「LINE 名字」查詢。";return;}
-    if(r.s==="ambiguous"){$("m1b").textContent="有兩筆資料很像，系統分不出來，請私訊 Nikki 幫你查。";return;}
-    if(r.s==="locked"){$("m1b").textContent="密碼錯太多次已鎖住，請私訊 Nikki 幫你解鎖。";return;}
+    if(r.s==="ambiguous"){$("m1b").textContent="有兩筆資料很像，系統分不出來，請私訊 Jacky 幫你查。";return;}
+    if(r.s==="locked"){$("m1b").textContent="密碼錯太多次已鎖住，請私訊 Jacky 幫你解鎖。";return;}
     if(r.s!=="set_pin"&&r.s!=="need_pin"){$("m1b").textContent="查詢失敗，請再試一次";return;}
     NAME=n; PH=p;
     $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
     MODE=r.s;
     if(r.s==="set_pin"){$("h2").textContent="第一次查詢，請設定你自己的 4 位數密碼，之後查詢都要用這組。";$("pl").textContent="設定 4 位數密碼";$("pin2f").classList.remove("hidden");}
-    else{$("h2").textContent="請輸入你之前設定的 4 位數密碼。忘記的話請私訊 Nikki 重設。";$("pl").textContent="4 位數密碼";$("pin2f").classList.add("hidden");}
+    else{$("h2").textContent="請輸入你之前設定的 4 位數密碼。忘記的話請私訊 Jacky 重設。";$("pl").textContent="4 位數密碼";$("pin2f").classList.add("hidden");}
     show("s2");
   }catch(e){$("m1b").textContent=e.message;}finally{$("go1b").disabled=false;}
 }
@@ -108,7 +108,7 @@ async function step2(){
   try{
     const r=PH?await rpc("dg_open2",{p_name:NAME,p_phone3:PH,p_pin:p}):await rpc("dg_open",{p_name:NAME,p_pin:p});
     if(r.s==="wrong"){$("m2").textContent="密碼不對，還可以試 "+r.left+" 次";return;}
-    if(r.s==="locked"){$("m2").textContent="錯太多次已鎖住，請私訊 Nikki 解鎖";return;}
+    if(r.s==="locked"){$("m2").textContent="錯太多次已鎖住，請私訊 Jacky 解鎖";return;}
     if(r.s!=="ok"){$("m2").textContent="查詢失敗，請再試一次";return;}
     if(r.lname){NAME=r.lname;PH="";}
     PIN=p; render(r); show("s3");
@@ -122,7 +122,7 @@ function stat(list){const q=x=>+x.qty||1; const ok=list.filter(x=>x.state==="已
 function render(r){ R=r; const it=r.items||[]; const gs=groupsOf(it);
   if(!G||!gs.includes(G)){ G=gs.find(g=>{const s=stat(it.filter(x=>(x.grp||MAIN)===g));return s.on||s.wn;})||gs[0]; }
   $("nm3").textContent=r.name;
-  $("memo").classList.toggle("hidden",!r.memo); $("memo").textContent=r.memo?("Nikki 備註："+r.memo):"";
+  $("memo").classList.toggle("hidden",!r.memo); $("memo").textContent=r.memo?("Jacky 備註："+r.memo):"";
   setState(r.status,r.note);
   const T=$("tabs"), M=$("multi"); T.textContent="";
   if(gs.length>1){
@@ -162,12 +162,12 @@ function draw(list, all, gs, r){
   const others=gs.filter(g=>g!==G).map(g=>[g,stat(all.filter(x=>(x.grp||MAIN)===g))]).filter(([g,s])=>s.on||s.wn);
   if(others.length){ lines.push(""); others.forEach(([g,s])=>lines.push("⚠ 另外「"+g+"」還有未結："+(s.on?"已買 "+money(s.sum)+"（"+s.on+" 件）":"")+(s.on&&s.wn?"、":"")+(s.wn?"待買 "+s.wn+" 件":""))); }
   BILL=lines.join("\n");
-  if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
+  if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
   else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="這團目前還不能結單";$("bh").textContent="這團還沒有買到可以結單的商品"+(others.length?"，可以切換到其他團看看":"");}
 }
 let BILL="";
 function copyBill(){
-  const b=$("cp"); const done=()=>{b.textContent="已複製！貼到 LINE 給 Nikki";};
+  const b=$("cp"); const done=()=>{b.textContent="已複製！貼到 LINE 給 Jacky";};
   const fb=()=>{const a=document.createElement("textarea");a.value=BILL;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);a.select();a.setSelectionRange(0,99999);try{document.execCommand("copy");done();}catch(e){b.textContent="請長按上面的文字複製";}a.remove();};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(BILL).then(done,fb); else fb();
 }
@@ -175,7 +175,7 @@ function setState(s,note){
   const b=$("stt"); b.className="state";
   if(s==="ok"){b.textContent="✓ 你已確認無誤，謝謝！";b.classList.add("ok");}
   else if(s==="settled"){b.textContent="✓ 已幫你開好賣貨便，請記得下單";b.classList.add("ok");}
-  else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（Nikki 會跟你聯絡）";b.classList.add("edit");}
+  else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（Jacky 會跟你聯絡）";b.classList.add("edit");}
   else b.classList.add("hidden");
 }
 async function reply(st){
@@ -184,7 +184,7 @@ async function reply(st){
   $("m3").textContent="";
   try{const r=await rpc("dg_reply",{p_name:NAME,p_pin:PIN,p_status:st,p_note:note});
     if(r.s!=="ok")throw new Error("送出失敗，請重新查詢一次");
-    $("m3").className="msg good";$("m3").textContent=st==="ok"?"已送出，謝謝確認！":"已送出修改，Nikki 會再跟你聯絡";
+    $("m3").className="msg good";$("m3").textContent=st==="ok"?"已送出，謝謝確認！":"已送出修改，Jacky 會再跟你聯絡";
     $("edf").classList.add("hidden"); setState(st,note);
   }catch(e){$("m3").className="msg err";$("m3").textContent=e.message;}
 }
