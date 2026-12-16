@@ -11,7 +11,7 @@
   <button class="btn" id="go1">查詢</button>
   <div class="msg err" id="m1"></div>
   <div class="alt">
-   <button class="link" id="phb">直接在賣貨便商品頁下單、群組沒留言的？點這裡用手機查</button>
+   <button class="link" id="phb">名字查不到、或是直接在賣貨便下單的？點這裡用手機查</button>
    <div class="hidden" id="phf">
     <p class="hint">輸入<b>收件人全名</b>和<b>收件手機後三碼</b>（就是賣貨便取貨用的那支）</p>
     <div class="field"><label for="rn">收件人全名</label><input id="rn" autocomplete="off" placeholder="例：王小瑄"></div>
@@ -70,7 +70,7 @@ async function step1(){
   $("go1").disabled=true;
   try{
     const r=await rpc("dg_open",{p_name:n,p_pin:null});
-    if(r.s==="not_found"){$("m1").textContent="找不到這個名字。請打記事本留言的名字（圖案不用打），還是找不到請私訊 Nikki。";return;}
+    if(r.s==="not_found"){$("phf").classList.remove("hidden");$("m1").textContent="找不到這個名字。可以改用下面的「用手機查」，用賣貨便的收件人全名＋手機後三碼一定查得到。";return;}
     if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Nikki 幫你解鎖。";return;}
     NAME=n; PH=""; try{localStorage.setItem("nk_name",n);}catch(e){}
     $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
@@ -110,6 +110,7 @@ async function step2(){
     if(r.s==="wrong"){$("m2").textContent="密碼不對，還可以試 "+r.left+" 次";return;}
     if(r.s==="locked"){$("m2").textContent="錯太多次已鎖住，請私訊 Nikki 解鎖";return;}
     if(r.s!=="ok"){$("m2").textContent="查詢失敗，請再試一次";return;}
+    if(r.lname){NAME=r.lname;PH="";}
     PIN=p; render(r); show("s3");
   }catch(e){$("m2").textContent=e.message;}finally{$("go2").disabled=false;}
 }
