@@ -6,7 +6,7 @@
 <div class="wrap">
  <div class="card" id="s1">
   <h2>查詢我的明細</h2>
-  <p class="hint">請輸入你在群組記事本留言時的 LINE 名字</p>
+  <p class="hint">直接打你在記事本留言的 LINE 名字就好，<b>圖案、表情符號不用打</b>，大小寫也沒關係</p>
   <div class="field"><label for="nm">LINE 名字</label><input id="nm" autocomplete="off" placeholder="例：小美"></div>
   <button class="btn" id="go1">查詢</button>
   <div class="msg err" id="m1"></div>
@@ -57,7 +57,7 @@ async function step1(){
   $("go1").disabled=true;
   try{
     const r=await rpc("dg_open",{p_name:n,p_pin:null});
-    if(r.s==="not_found"){$("m1").textContent="找不到這個名字。請確認跟記事本留言的名字一模一樣，或私訊 Nikki 幫你查。";return;}
+    if(r.s==="not_found"){$("m1").textContent="找不到這個名字。請打記事本留言的名字（圖案不用打），還是找不到請私訊 Nikki。";return;}
     if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Nikki 幫你解鎖。";return;}
     NAME=n; try{localStorage.setItem("nk_name",n);}catch(e){}
     $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
