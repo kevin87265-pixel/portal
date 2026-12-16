@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
-<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=3"></head><body>
+<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=4"></head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
 <div class="wrap">
  <div class="card" id="s1">
@@ -29,6 +29,7 @@
    <div class="state hidden" id="stt"></div>
   </div>
   <div id="list"></div>
+  <details class="card ofold hidden" id="ordbox"><summary>我的賣貨便訂單</summary><div class="osum" id="osum"></div><div id="ords"></div></details>
   <div class="card bill" id="bill">
    <h2>結單訊息</h2>
    <p class="hint" id="bh">按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便</p>
@@ -47,7 +48,7 @@
   <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
  </div>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 let NAME="",PIN="",MODE="";
 const $=id=>document.getElementById(id);
@@ -102,6 +103,12 @@ function render(r){ R=r; const it=r.items||[]; const gs=groupsOf(it);
       b.onclick=()=>{G=g;render(R);}; T.appendChild(b);});
   } else {T.classList.add("hidden"); M.classList.add("hidden");}
   draw(it.filter(x=>(x.grp||MAIN)===G), it, gs, r);
+  const os=r.orders||[], O=$("ords"); O.textContent="";
+  if(os.length){ $("ordbox").classList.remove("hidden"); const s=orderSum(os);
+    $("osum").textContent="共 "+s.n+" 張，累計 "+money(s.sum)+"（不含取消／退回）";
+    os.slice().reverse().forEach(o=>O.appendChild(orderCard(o,false)));
+  } else $("ordbox").classList.add("hidden");
+  const none=!it.length; $("bill").classList.toggle("hidden",none); $("reply").classList.toggle("hidden",none);
 }
 function draw(list, all, gs, r){
   const q=x=>+x.qty||1; const st=stat(list);
@@ -113,7 +120,7 @@ function draw(list, all, gs, r){
     const h=el("div","sec"); const d=el("span","dot"); d.style.background=c; h.appendChild(d); h.appendChild(el("span",null,label)); h.appendChild(el("span","n",g.reduce((s,x)=>s+q(x),0)+" 件")); L.appendChild(h);
     g.forEach(x=>L.appendChild(itemRow(x)));
   });
-  if(!list.length) L.appendChild(el("p","hint","目前沒有品項"));
+  if(!list.length) L.appendChild(el("p","hint","目前沒有還沒結的商品"));
   const nm=x=>(x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"");
   const lines=["Nikki代購結單｜"+r.name,"團別："+G,"已買到："];
   st.ok.forEach(x=>lines.push(nm(x)+" ×"+q(x)+" "+money(x.price*q(x))));

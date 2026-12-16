@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
-<title>Nikki 代購｜客人核對後台</title><link rel="stylesheet" href="style.css?v=2">
+<title>Nikki 代購｜客人核對後台</title><link rel="stylesheet" href="style.css?v=4">
 <style>
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .stats button{background:#fff;border-radius:12px;padding:10px 4px;font-size:13px;color:var(--sub);font-weight:700;border:2px solid transparent}
@@ -24,6 +24,19 @@
 details.fold summary{font-size:17px;font-weight:800;cursor:pointer}
 .bl{border-top:1px solid var(--line);padding:8px 2px;font-size:14px;line-height:1.6}
 .bl .t{color:var(--sub);font-size:12px}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.mstats div{background:#f4f6fa;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--sub);font-weight:700}
+.mstats b{display:block;font-size:18px;color:var(--ink)}
+.mtabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mtabs button{background:#fff;border:2px solid var(--line);border-radius:20px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--sub)}
+.mtabs button.on{border-color:var(--blue);color:var(--blue)}
+.mm{background:#f7f8fb;border-radius:12px;margin-top:8px;overflow:hidden}
+.mh{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+.mh .n{flex:1;font-weight:800;font-size:16px;min-width:0;word-break:break-all}
+.mh .n small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.mh .s{font-weight:800;font-size:16px;text-align:right}
+.mh .s small{display:block;font-size:12px;color:var(--sub)}
+.mb{padding:0 10px 10px}
 </style></head><body>
 <header class="bar"><h1>客人核對後台</h1><p>這頁連結不要給客人</p></header>
 <div class="wrap">
@@ -38,11 +51,17 @@ details.fold summary{font-size:17px;font-weight:800;cursor:pointer}
  <div class="stats" id="stats"></div>
  <div class="field search"><input id="q" placeholder="搜尋名字"></div>
  <div id="rows"></div>
+ <details class="card fold" id="mfold"><summary>會員（賣貨便全部訂單）</summary>
+  <p class="hint">每位客人所有賣貨便訂單、明細、累計金額（不含取消／退回）。沒名字的單用收件人＋手機後三碼當一位。</p>
+  <div class="mstats" id="mst"></div>
+  <div class="field search"><input id="mq" placeholder="搜尋名字／收件人／手機後三碼"></div>
+  <div class="mtabs" id="mtab"></div>
+  <div id="mrows"></div><button class="btn ghost hidden" id="mmore">顯示更多</button></details>
  <details class="card fold"><summary>結單／核對紀錄（最近 300 筆）</summary><div id="bills"></div></details>
  <div class="card"><h2>匯入明細（Claude 用）</h2><p class="hint">貼上 JSON 後按匯入。內容有變的客人會變回「未確認」。</p>
   <textarea id="imp" rows="4"></textarea><button class="btn ghost" id="impb">匯入</button><div class="msg" id="im"></div></div>
 </div>
-<script>window.SHOWGRP=1</script><script src="common.js?v=4"></script>
+<script>window.SHOWGRP=1</script><script src="common.js?v=5"></script>
 <script>
 const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||"");
 const $=id=>document.getElementById(id);
@@ -120,6 +139,30 @@ async function loadBills(){
     d.appendChild(el("div","t",fmtTime(x.created_at)+"｜"+(x.kind==="settle"?"已結單":"核對")+(x.grp?"｜"+x.grp:"")));
     d.appendChild(el("div",null,(x.kind==="settle"?"🧾 ":(x.ok?"✅ ":"❌ "))+(x.name||"")+"　系統已買 "+money(x.actual_total)+(x.claimed_total!=null?"　訊息合計 "+money(x.claimed_total):"")+(x.code?"　碼 "+x.code:"")));
     B.appendChild(d);});
+}
+let MEM=null,MF="all",MSHOW=40;const MOPEN=new Set();
+$("mfold").addEventListener("toggle",async()=>{if(!$("mfold").open||MEM)return;$("mrows").textContent="載入中…";
+  const r=await rpc("dg_admin_members",{p_key:K}); if(r.s!=="ok"){$("mrows").textContent="載入失敗";return;} MEM=r.rows; mdraw();});
+$("mq").addEventListener("input",()=>{MSHOW=40;mdraw();}); $("mmore").onclick=()=>{MSHOW+=40;mdraw();};
+function mdraw(){
+  const tot=MEM.reduce((s,m)=>s+m.spent,0), op=MEM.filter(m=>m.openn>0).length;
+  const S=$("mst"); S.textContent="";
+  [["會員",MEM.length+" 位"],["累計",money(tot)],["有單未取",op+" 位"]].forEach(([l,v])=>{const d=el("div");d.appendChild(el("b",null,v));d.appendChild(document.createTextNode(l));S.appendChild(d);});
+  const T=$("mtab"); T.textContent="";
+  [["all","全部"],["open","有單還沒寄／取"],["unnamed","沒名字的單"],["unsure","明細待補"]].forEach(([k,l])=>{const b=el("button",MF===k?"on":null,l);b.onclick=()=>{MF=k;MSHOW=40;mdraw();};T.appendChild(b);});
+  const q=$("mq").value.trim().toLowerCase();
+  let L=MEM.filter(m=>MF==="all"||(MF==="open"&&m.openn>0)||(MF==="unnamed"&&m.unnamed&&!m.cid&&m.orders.every(o=>o.unsure==="名字不確定"))||(MF==="unsure"&&m.orders.some(o=>o.unsure==="品項查不到")));
+  if(q) L=L.filter(m=>[m.name,m.rcv,m.phone3].join(" ").toLowerCase().includes(q));
+  const R=$("mrows"); R.textContent="";
+  L.slice(0,MSHOW).forEach(m=>{const box=el("div","mm"),h=el("div","mh");
+    const n=el("div","n",m.name||"?"); n.appendChild(el("small",null,m.n+" 張單"+(m.openn?"・"+m.openn+" 張還沒寄／取":"")+(m.phone3?"・手機 …"+m.phone3:""))); h.appendChild(n);
+    const s=el("div","s",money(m.spent)); h.appendChild(s); box.appendChild(h);
+    const b=el("div","mb"+(MOPEN.has(m.k)?"":" hidden")); h.onclick=()=>{MOPEN.has(m.k)?MOPEN.delete(m.k):MOPEN.add(m.k);b.classList.toggle("hidden");
+      if(!b.childNodes.length) m.orders.slice().reverse().forEach(o=>b.appendChild(orderCard(o,true)));};
+    if(MOPEN.has(m.k)) m.orders.slice().reverse().forEach(o=>b.appendChild(orderCard(o,true)));
+    box.appendChild(b); R.appendChild(box);});
+  if(!L.length) R.appendChild(el("p","hint","沒有符合的會員"));
+  $("mmore").classList.toggle("hidden",L.length<=MSHOW);
 }
 if(!K)$("err").textContent="後台連結不對"; else {load();loadBills();}
 </script></body></html>

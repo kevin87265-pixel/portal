@@ -38,3 +38,23 @@ function itemRow(it){
 function fmtTime(t){if(!t)return "—";const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 // 欄位被點時捲到可見中央
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches("input,textarea")){setTimeout(()=>{(t.closest(".field")||t).scrollIntoView({block:"center",behavior:"smooth"});},300);}});
+
+// 賣貨便訂單卡
+const OST={"還沒出貨":"還沒寄出","待取貨":"到店待取","已取貨":"已取貨","已出貨":"已寄出","已完成":"已完成","取消":"已取消","退回":"退回"};
+function orderCard(o,admin){
+  const bad=o.status==="取消"||o.status==="退回";
+  const d=el("div","ocard"+(bad?" ocancel":""));
+  const h=el("div","oh");
+  h.appendChild(el("span","on",(o.no&&/^\d+$/.test(o.no)?"訂單 …"+o.no:(o.no||"訂單"))));
+  h.appendChild(el("span","ost s-"+(bad?"bad":/取貨|完成/.test(o.status||"")&&o.status!=="待取貨"?"done":"open"),OST[o.status]||o.status||""));
+  h.appendChild(el("span","oa",money(o.amount)));
+  d.appendChild(h);
+  d.appendChild(el("div","om",[o.date,o.grp,admin?o.account:null,admin&&o.rcv?"收件 "+o.rcv:null].filter(Boolean).join("｜")));
+  const its=o.items||[];
+  if(its.length) its.forEach(x=>d.appendChild(el("div","oi",((x.code&&!(x.title||"").startsWith(x.code))?x.code+" ":"")+(x.title||"")+" ×"+(x.qty||1)+(x.price?" "+money(x.price*(x.qty||1)):""))));
+  else d.appendChild(el("div","oi oe",admin&&o.spec?"明細：「"+o.spec+"」":"這張單只有金額紀錄，明細請問 Nikki"));
+  if(admin&&o.note) d.appendChild(el("div","oi oe","備註："+o.note));
+  if(admin&&o.unsure) d.appendChild(el("div","oi ow","⚠ "+o.unsure));
+  return d;
+}
+function orderSum(os){const ok=(os||[]).filter(o=>o.status!=="取消"&&o.status!=="退回");return {n:ok.length,sum:ok.reduce((s,o)=>s+(+o.amount||0),0)};}
