@@ -97,7 +97,10 @@ function render(r){
   if(!it.length) L.appendChild(el("p","hint","目前沒有品項"));
   const lines=["Nikki代購結單｜"+r.name,"已買到："];
   ok.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+money(x.price*q(x))));
-  lines.push("合計 "+money(sum)+"（"+on+" 件）"); if(wn) lines.push("待買 "+wn+" 件之後再結");
+  lines.push("合計 "+money(sum)+"（"+on+" 件）");
+  if(wait.length){ lines.push("","還在待買（之後再結，不算在合計）：");
+    wait.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+(x.price?money(x.price*q(x)):"價格確認中")));
+    lines.push("待買共 "+wn+" 件"); }
   BILL=lines.join("\n");
   if(ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便";}
   else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="目前還不能結單";$("bh").textContent="目前還沒有買到可以結單的商品，買到後這裡就能結單";}
