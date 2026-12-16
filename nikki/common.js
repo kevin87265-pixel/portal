@@ -17,7 +17,7 @@ function imgOf(it){
   return box;
 }
 function itemRow(it){
-  const row=el("div","item st-"+(it.state==="已買"?"done":it.state==="沒買到"?"miss":"wait"));
+  const row=el("div","item st-"+(it.state==="已買"?"done":it.state==="沒買到"?"miss":it.state==="已結"?"settled":"wait"));
   row.appendChild(imgOf(it));
   const mid=el("div","mid");
   const top=el("div","top");
@@ -30,7 +30,7 @@ function itemRow(it){
   const right=el("div","right");
   if(it.qty>1){right.appendChild(el("div","qty big","×"+it.qty));}
   else right.appendChild(el("div","qty","×1"));
-  right.appendChild(el("div","sub",it.state==="沒買到"?"不收":money(it.qty*it.price)));
+  right.appendChild(el("div","sub",it.state==="沒買到"?"不收":it.state==="已結"?"已結":money(it.qty*it.price)));
   row.appendChild(right);
   return row;
 }

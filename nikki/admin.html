@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
-<title>Nikki 代購｜客人核對後台</title><link rel="stylesheet" href="style.css?v=1">
+<title>Nikki 代購｜客人核對後台</title><link rel="stylesheet" href="style.css?v=2">
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .stats button{background:#fff;border-radius:12px;padding:10px 4px;font-size:13px;color:var(--sub);font-weight:700;border:2px solid transparent}
 .stats button b{display:block;font-size:22px;color:var(--ink)}
 .stats button.on{border-color:var(--blue)}
@@ -11,7 +11,7 @@
 .ch .n{flex:1;font-size:17px;font-weight:800;min-width:0;word-break:break-all}
 .ch .m{font-size:17px;font-weight:800}
 .chip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
-.c-none{background:#eceef2;color:var(--sub)} .c-view{background:#e6eeff;color:var(--blue)} .c-ok{background:#e3f5ea;color:var(--green)} .c-edit{background:#fff1de;color:var(--orange)}
+.c-none{background:#eceef2;color:var(--sub)} .c-view{background:#e6eeff;color:var(--blue)} .c-ok{background:#e3f5ea;color:var(--green)} .c-settled{background:#eceef2;color:#555} .c-edit{background:#fff1de;color:var(--orange)}
 .cb{padding:0 12px 12px;border-top:1px solid var(--line)}
 .meta{font-size:13px;color:var(--sub);margin:10px 2px;line-height:1.7}
 .note{background:#fff1de;border-radius:10px;padding:8px 10px;font-weight:700;color:#8a4b00;margin:8px 0}
@@ -27,35 +27,39 @@
  <div class="card"><h2>匯入明細（Claude 用）</h2><p class="hint">貼上 JSON 後按匯入。內容有變的客人會變回「未確認」。</p>
   <textarea id="imp" rows="4"></textarea><button class="btn ghost" id="impb">匯入</button><div class="msg" id="im"></div></div>
 </div>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=2"></script>
 <script>
 const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||"");
 const $=id=>document.getElementById(id);
 let ROWS=[],F="all",OPEN=new Set();
-function kind(r){if(r.status==="ok")return"ok";if(r.status==="edit")return"edit";if(r.viewed_at&&(!r.replied_at||r.viewed_at>r.updated_at))return"view";return"none";}
-const LBL={none:"還沒看",view:"看了沒回",ok:"已確認",edit:"要修改"};
+function kind(r){if(r.status==="settled")return"settled";if(r.status==="ok")return"ok";if(r.status==="edit")return"edit";if(r.viewed_at&&(!r.replied_at||r.viewed_at>r.updated_at))return"view";return"none";}
+const LBL={none:"還沒看",view:"看了沒回",ok:"已確認",edit:"要修改",settled:"已結單"};
 async function load(){
   try{const r=await rpc("dg_admin_list",{p_key:K}); if(r.s!=="ok"){$("err").textContent="後台連結不對";return;} ROWS=r.rows; draw();}
   catch(e){$("err").textContent=e.message;}
 }
 function draw(){
-  const cnt={all:ROWS.length,none:0,view:0,ok:0,edit:0}; ROWS.forEach(r=>cnt[kind(r)]++);
+  const cnt={all:ROWS.length,none:0,view:0,ok:0,edit:0,settled:0}; ROWS.forEach(r=>cnt[kind(r)]++);
   const S=$("stats"); S.textContent="";
-  [["edit","要修改"],["none","還沒看"],["view","看了沒回"],["ok","已確認"]].forEach(([k,l])=>{
+  [["edit","要修改"],["none","還沒看"],["view","看了沒回"],["ok","已確認"],["settled","已結單"]].forEach(([k,l])=>{
     const b=el("button",F===k?"on":null); b.appendChild(el("b",null,cnt[k])); b.appendChild(document.createTextNode(l));
     b.onclick=()=>{F=(F===k?"all":k);draw();}; S.appendChild(b);});
   const q=$("q").value.trim().toLowerCase(); const R=$("rows"); R.textContent="";
-  const order={edit:0,none:1,view:2,ok:3};
+  const order={edit:0,none:1,view:2,ok:3,settled:4};
   ROWS.filter(r=>(F==="all"||kind(r)===F)&&(!q||r.name.toLowerCase().includes(q)))
    .sort((a,b)=>order[kind(a)]-order[kind(b)]||a.name.localeCompare(b.name,"zh-Hant"))
    .forEach(r=>{
     const k=kind(r); const c=el("div","cust"); const h=el("div","ch");
-    h.appendChild(el("span","n",r.name)); h.appendChild(el("span","chip c-"+k,LBL[k])); h.appendChild(el("span","m",money(r.total)));
+    h.appendChild(el("span","n",r.name)); h.appendChild(el("span","chip c-"+k,LBL[k])); h.appendChild(el("span","m",money(r.bought)));
     c.appendChild(h); const body=el("div","cb"+(OPEN.has(r.id)?"":" hidden"));
     h.onclick=()=>{OPEN.has(r.id)?OPEN.delete(r.id):OPEN.add(r.id);body.classList.toggle("hidden");};
     if(r.status==="edit"&&r.note) body.appendChild(el("div","note","客人要改："+r.note));
     body.appendChild(el("div","meta","最後查看 "+fmtTime(r.viewed_at)+"｜回覆 "+fmtTime(r.replied_at)+"｜明細更新 "+fmtTime(r.updated_at)+"｜"+(r.has_pin?"已設密碼":"還沒設密碼")+(r.fails>=8?"｜⚠ 已鎖住":"")));
+    body.appendChild(el("div","meta","已買可結單 "+money(r.bought)+"｜待買 "+r.waitn+" 件"));
     (r.items||[]).forEach(x=>body.appendChild(itemRow(x)));
+    if(r.bought>0){const sb=el("button","small","已開好賣貨便 → 把已買的標成「已結」");sb.style.background="#e3f5ea";sb.style.color="var(--green)";
+      sb.onclick=async e=>{e.stopPropagation(); if(!confirm(r.name+" 的已買商品全部標成已結？"))return; const x=await rpc("dg_admin_settle",{p_key:K,p_id:r.id}); if(x.s==="ok")load();};
+      body.appendChild(sb);}
     if(r.has_pin){const b=el("button","small","重設密碼（客人忘記或被鎖住時）");
       b.onclick=async e=>{e.stopPropagation(); if(!confirm("確定重設 "+r.name+" 的密碼？"))return; const x=await rpc("dg_admin_reset",{p_key:K,p_id:r.id}); if(x.s==="ok")load();};
       body.appendChild(b);}

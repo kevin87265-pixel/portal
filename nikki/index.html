@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
-<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=1"></head><body>
+<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=2"></head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
 <div class="wrap">
  <div class="card" id="s1">
@@ -22,16 +22,21 @@
  <div class="hidden" id="s3">
   <div class="card">
    <div class="who"><div class="nm" id="nm3"></div><button class="link" id="out">登出</button></div>
-   <div class="sumbox"><div><small>已買到</small><b id="t1"></b></div><div><small>待買</small><b id="t2"></b></div></div>
-   <div class="total"><span>目前合計</span><b id="tt"></b></div>
+   <div class="sumbox"><div><small>已買到・可結單</small><b id="t1" style="color:var(--green)"></b></div><div><small>還在待買</small><b id="t2" style="color:var(--orange)"></b></div></div>
    <div class="memo hidden" id="memo"></div>
    <div class="state hidden" id="stt"></div>
   </div>
   <div id="list"></div>
+  <div class="card bill" id="bill">
+   <h2>結單訊息</h2>
+   <p class="hint" id="bh">按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便</p>
+   <pre id="btxt"></pre>
+   <button class="btn ok" id="cp">一鍵複製結單訊息</button>
+  </div>
   <div class="card" id="reply">
-   <h2>核對沒問題嗎？</h2>
-   <p class="hint">沒問題按「確認無誤」；數量、品項不對請按「我要修改」並寫下哪裡要改</p>
-   <button class="btn ok" id="okb">確認無誤</button>
+   <h2>明細不對嗎？</h2>
+   <p class="hint">數量、品項不對請按「我要修改」並寫下哪裡要改；都正確可以按「確認無誤」</p>
+   <button class="btn ghost" id="okb">確認無誤</button>
    <button class="btn edit" id="edb">我要修改</button>
    <div class="hidden" id="edf"><div class="field"><label for="note">哪裡要修改？</label><textarea id="note" rows="4" placeholder="例：BM01 只要 1 個"></textarea></div>
     <button class="btn" id="send">送出修改</button></div>
@@ -40,7 +45,7 @@
   <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
  </div>
 </div>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=2"></script>
 <script>
 let NAME="",PIN="",MODE="";
 const $=id=>document.getElementById(id);
@@ -77,22 +82,36 @@ async function step2(){
 }
 function render(r){
   $("nm3").textContent=r.name;
-  const it=r.items||[]; let a=0,b=0;
-  it.forEach(x=>{const s=x.qty*x.price; if(x.state==="已買")a+=s; else if(x.state!=="沒買到")b+=s;});
-  $("t1").textContent=money(a);$("t2").textContent=money(b);$("tt").textContent=money(a+b);
+  const it=r.items||[]; const q=x=>+x.qty||1;
+  const ok=it.filter(x=>x.state==="已買"), wait=it.filter(x=>x.state==="待買"||!["已買","沒買到","已結"].includes(x.state));
+  const sum=ok.reduce((s,x)=>s+x.price*q(x),0), wn=wait.reduce((s,x)=>s+q(x),0), on=ok.reduce((s,x)=>s+q(x),0);
+  $("t1").textContent=money(sum); $("t2").textContent=wn+" 件";
   $("memo").classList.toggle("hidden",!r.memo); $("memo").textContent=r.memo?("Nikki 備註："+r.memo):"";
   setState(r.status,r.note);
   const L=$("list"); L.textContent="";
-  [["已買","已買到","var(--green)"],["待買","待買（還在找）","var(--orange)"],["沒買到","沒買到（不收錢）","var(--gray)"]].forEach(([k,label,c])=>{
-    const g=it.filter(x=>k==="待買"?(x.state!=="已買"&&x.state!=="沒買到"):x.state===k); if(!g.length)return;
-    const h=el("div","sec"); const d=el("span","dot"); d.style.background=c; h.appendChild(d); h.appendChild(el("span",null,label)); h.appendChild(el("span","n",g.length+" 項")); L.appendChild(h);
+  [["已買","已買到","var(--green)",ok],["待買","還在待買","var(--orange)",wait],["沒買到","沒買到（不收錢）","var(--gray)",it.filter(x=>x.state==="沒買到")],["已結","已經結過單","var(--gray)",it.filter(x=>x.state==="已結")]].forEach(([k,label,c,g])=>{
+    if(!g.length)return;
+    const h=el("div","sec"); const d=el("span","dot"); d.style.background=c; h.appendChild(d); h.appendChild(el("span",null,label)); h.appendChild(el("span","n",g.reduce((s,x)=>s+q(x),0)+" 件")); L.appendChild(h);
     g.forEach(x=>L.appendChild(itemRow(x)));
   });
   if(!it.length) L.appendChild(el("p","hint","目前沒有品項"));
+  const lines=["Nikki代購結單｜"+r.name,"已買到："];
+  ok.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+money(x.price*q(x))));
+  lines.push("合計 "+money(sum)+"（"+on+" 件）"); if(wn) lines.push("待買 "+wn+" 件之後再結");
+  BILL=lines.join("\n");
+  if(ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便";}
+  else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="目前還不能結單";$("bh").textContent="目前還沒有買到可以結單的商品，買到後這裡就能結單";}
+}
+let BILL="";
+function copyBill(){
+  const b=$("cp"); const done=()=>{b.textContent="已複製！貼到 LINE 給 Nikki";};
+  const fb=()=>{const a=document.createElement("textarea");a.value=BILL;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);a.select();a.setSelectionRange(0,99999);try{document.execCommand("copy");done();}catch(e){b.textContent="請長按上面的文字複製";}a.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(BILL).then(done,fb); else fb();
 }
 function setState(s,note){
   const b=$("stt"); b.className="state";
   if(s==="ok"){b.textContent="✓ 你已確認無誤，謝謝！";b.classList.add("ok");}
+  else if(s==="settled"){b.textContent="✓ 已幫你開好賣貨便，請記得下單";b.classList.add("ok");}
   else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（Nikki 會跟你聯絡）";b.classList.add("edit");}
   else b.classList.add("hidden");
 }
@@ -113,4 +132,5 @@ $("out").onclick=()=>{PIN="";show("s1");};
 $("okb").onclick=()=>reply("ok");
 $("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};
 $("send").onclick=()=>reply("edit");
+$("cp").onclick=copyBill;
 </script></body></html>

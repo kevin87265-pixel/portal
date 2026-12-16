@@ -53,3 +53,9 @@ button{font-family:inherit;font-size:17px;font-weight:700;border:0;border-radius
 .state{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:15px}
 .state.ok{background:#e3f5ea;color:var(--green)} .state.edit{background:#fff1de;color:var(--orange)}
 .foot{color:var(--sub);font-size:13px;text-align:center;margin-top:24px;line-height:1.7}
+
+.bill{border:2px dashed #c9d4ea;background:#f7f9fd}
+.bill pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;line-height:1.6}
+.btn:disabled{background:#c4c7cf}
+.item.st-settled{border-left-color:var(--gray);opacity:.65}
+.title,.bill pre,.hint{text-wrap:pretty}
