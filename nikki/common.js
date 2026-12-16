@@ -1,0 +1,39 @@
+const SB="https://plgrsxtlaznajzqgcuqr.supabase.co/rest/v1/rpc/";
+const KEY="sb_publishable_q4naGu7Q2X145rONg0yYow_EMEYci2D";
+async function rpc(fn,args){
+  const r=await fetch(SB+fn,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  if(!r.ok) throw new Error("連線失敗（"+r.status+"）");
+  return r.json();
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US");}
+function imgOf(it){
+  const box=el("div","pic");
+  if(it.img && (/^img\//.test(it.img)||/^https:\/\//.test(it.img))){
+    const im=new Image();im.loading="lazy";im.alt="";im.src=it.img;
+    im.onerror=()=>{box.textContent=it.code||"";box.classList.add("noimg");im.remove();};
+    box.appendChild(im);
+  } else {box.textContent=it.code||"";box.classList.add("noimg");}
+  return box;
+}
+function itemRow(it){
+  const row=el("div","item st-"+(it.state==="已買"?"done":it.state==="沒買到"?"miss":"wait"));
+  row.appendChild(imgOf(it));
+  const mid=el("div","mid");
+  const top=el("div","top");
+  top.appendChild(el("span","code",it.code||""));
+  top.appendChild(el("span","tag",it.state));
+  mid.appendChild(top);
+  mid.appendChild(el("div","title",it.title||""));
+  mid.appendChild(el("div","unit",money(it.price)+" / 個"));
+  row.appendChild(mid);
+  const right=el("div","right");
+  if(it.qty>1){right.appendChild(el("div","qty big","×"+it.qty));}
+  else right.appendChild(el("div","qty","×1"));
+  right.appendChild(el("div","sub",it.state==="沒買到"?"不收":money(it.qty*it.price)));
+  row.appendChild(right);
+  return row;
+}
+function fmtTime(t){if(!t)return "—";const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+// 欄位被點時捲到可見中央
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches("input,textarea")){setTimeout(()=>{(t.closest(".field")||t).scrollIntoView({block:"center",behavior:"smooth"});},300);}});

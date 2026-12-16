@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
+<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=1"></head><body>
+<header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
+<div class="wrap">
+ <div class="card" id="s1">
+  <h2>查詢我的明細</h2>
+  <p class="hint">請輸入你在群組記事本留言時的 LINE 名字</p>
+  <div class="field"><label for="nm">LINE 名字</label><input id="nm" autocomplete="off" placeholder="例：小美"></div>
+  <button class="btn" id="go1">查詢</button>
+  <div class="msg err" id="m1"></div>
+ </div>
+ <div class="card hidden" id="s2">
+  <div class="who"><div class="nm" id="nm2"></div><button class="link" id="back2">換名字</button></div>
+  <p class="hint" id="h2"></p>
+  <div class="field"><label for="pin" id="pl">4 位數密碼</label><input id="pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="field hidden" id="pin2f"><label for="pin2">再輸入一次</label><input id="pin2" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <button class="btn" id="go2">確定</button>
+  <div class="msg err" id="m2"></div>
+ </div>
+ <div class="hidden" id="s3">
+  <div class="card">
+   <div class="who"><div class="nm" id="nm3"></div><button class="link" id="out">登出</button></div>
+   <div class="sumbox"><div><small>已買到</small><b id="t1"></b></div><div><small>待買</small><b id="t2"></b></div></div>
+   <div class="total"><span>目前合計</span><b id="tt"></b></div>
+   <div class="memo hidden" id="memo"></div>
+   <div class="state hidden" id="stt"></div>
+  </div>
+  <div id="list"></div>
+  <div class="card" id="reply">
+   <h2>核對沒問題嗎？</h2>
+   <p class="hint">沒問題按「確認無誤」；數量、品項不對請按「我要修改」並寫下哪裡要改</p>
+   <button class="btn ok" id="okb">確認無誤</button>
+   <button class="btn edit" id="edb">我要修改</button>
+   <div class="hidden" id="edf"><div class="field"><label for="note">哪裡要修改？</label><textarea id="note" rows="4" placeholder="例：BM01 只要 1 個"></textarea></div>
+    <button class="btn" id="send">送出修改</button></div>
+   <div class="msg" id="m3"></div>
+  </div>
+  <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
+ </div>
+</div>
+<script src="common.js?v=1"></script>
+<script>
+let NAME="",PIN="",MODE="";
+const $=id=>document.getElementById(id);
+function show(id){["s1","s2","s3"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
+try{$("nm").value=localStorage.getItem("nk_name")||"";}catch(e){}
+async function step1(){
+  const n=$("nm").value.trim(); $("m1").textContent="";
+  if(!n){$("m1").textContent="請輸入名字";return;}
+  $("go1").disabled=true;
+  try{
+    const r=await rpc("dg_open",{p_name:n,p_pin:null});
+    if(r.s==="not_found"){$("m1").textContent="找不到這個名字。請確認跟記事本留言的名字一模一樣，或私訊 Nikki 幫你查。";return;}
+    if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Nikki 幫你解鎖。";return;}
+    NAME=n; try{localStorage.setItem("nk_name",n);}catch(e){}
+    $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
+    MODE=r.s;
+    if(r.s==="set_pin"){$("h2").textContent="第一次查詢，請設定你自己的 4 位數密碼，之後查詢都要用這組。";$("pl").textContent="設定 4 位數密碼";$("pin2f").classList.remove("hidden");}
+    else{$("h2").textContent="請輸入你之前設定的 4 位數密碼。忘記的話請私訊 Nikki 重設。";$("pl").textContent="4 位數密碼";$("pin2f").classList.add("hidden");}
+    show("s2");
+  }catch(e){$("m1").textContent=e.message;}finally{$("go1").disabled=false;}
+}
+async function step2(){
+  const p=$("pin").value.trim(); $("m2").textContent="";
+  if(!/^\d{4}$/.test(p)){$("m2").textContent="密碼要是 4 個數字";return;}
+  if(MODE==="set_pin"&&p!==$("pin2").value.trim()){$("m2").textContent="兩次輸入的密碼不一樣";return;}
+  $("go2").disabled=true;
+  try{
+    const r=await rpc("dg_open",{p_name:NAME,p_pin:p});
+    if(r.s==="wrong"){$("m2").textContent="密碼不對，還可以試 "+r.left+" 次";return;}
+    if(r.s==="locked"){$("m2").textContent="錯太多次已鎖住，請私訊 Nikki 解鎖";return;}
+    if(r.s!=="ok"){$("m2").textContent="查詢失敗，請再試一次";return;}
+    PIN=p; render(r); show("s3");
+  }catch(e){$("m2").textContent=e.message;}finally{$("go2").disabled=false;}
+}
+function render(r){
+  $("nm3").textContent=r.name;
+  const it=r.items||[]; let a=0,b=0;
+  it.forEach(x=>{const s=x.qty*x.price; if(x.state==="已買")a+=s; else if(x.state!=="沒買到")b+=s;});
+  $("t1").textContent=money(a);$("t2").textContent=money(b);$("tt").textContent=money(a+b);
+  $("memo").classList.toggle("hidden",!r.memo); $("memo").textContent=r.memo?("Nikki 備註："+r.memo):"";
+  setState(r.status,r.note);
+  const L=$("list"); L.textContent="";
+  [["已買","已買到","var(--green)"],["待買","待買（還在找）","var(--orange)"],["沒買到","沒買到（不收錢）","var(--gray)"]].forEach(([k,label,c])=>{
+    const g=it.filter(x=>k==="待買"?(x.state!=="已買"&&x.state!=="沒買到"):x.state===k); if(!g.length)return;
+    const h=el("div","sec"); const d=el("span","dot"); d.style.background=c; h.appendChild(d); h.appendChild(el("span",null,label)); h.appendChild(el("span","n",g.length+" 項")); L.appendChild(h);
+    g.forEach(x=>L.appendChild(itemRow(x)));
+  });
+  if(!it.length) L.appendChild(el("p","hint","目前沒有品項"));
+}
+function setState(s,note){
+  const b=$("stt"); b.className="state";
+  if(s==="ok"){b.textContent="✓ 你已確認無誤，謝謝！";b.classList.add("ok");}
+  else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（Nikki 會跟你聯絡）";b.classList.add("edit");}
+  else b.classList.add("hidden");
+}
+async function reply(st){
+  const note=st==="edit"?$("note").value.trim():"";
+  if(st==="edit"&&!note){$("m3").className="msg err";$("m3").textContent="請寫下哪裡要修改";return;}
+  $("m3").textContent="";
+  try{const r=await rpc("dg_reply",{p_name:NAME,p_pin:PIN,p_status:st,p_note:note});
+    if(r.s!=="ok")throw new Error("送出失敗，請重新查詢一次");
+    $("m3").className="msg good";$("m3").textContent=st==="ok"?"已送出，謝謝確認！":"已送出修改，Nikki 會再跟你聯絡";
+    $("edf").classList.add("hidden"); setState(st,note);
+  }catch(e){$("m3").className="msg err";$("m3").textContent=e.message;}
+}
+$("go1").onclick=step1; $("nm").addEventListener("keydown",e=>{if(e.key==="Enter")step1();});
+$("go2").onclick=step2; $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")step2();});
+$("back2").onclick=()=>show("s1");
+$("out").onclick=()=>{PIN="";show("s1");};
+$("okb").onclick=()=>reply("ok");
+$("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};
+$("send").onclick=()=>reply("edit");
+</script></body></html>
