@@ -84,3 +84,6 @@ details.ofold{margin-top:14px} details.ofold summary{font-size:17px;font-weight:
 details.ofold summary::after{content:"　點開看 ▾";font-size:13px;color:var(--blue);font-weight:700}
 details.ofold[open] summary::after{content:"　收起 ▴"}
 .osum{font-size:14px;color:var(--sub);font-weight:700;margin-top:4px}
+
+.alt{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.alt .link{font-size:14px;text-align:left;line-height:1.5}
