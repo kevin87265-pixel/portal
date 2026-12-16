@@ -51,9 +51,12 @@ function orderCard(o,admin){
   d.appendChild(h);
   d.appendChild(el("div","om",[o.date,o.grp,admin?o.account:null,admin&&o.rcv?"收件 "+o.rcv:null].filter(Boolean).join("｜")));
   const its=o.items||[];
-  if(its.length) its.forEach(x=>d.appendChild(el("div","oi",((x.code&&!(x.title||"").startsWith(x.code))?x.code+" ":"")+(x.title||"")+" ×"+(x.qty||1)+(x.price?" "+money(x.price*(x.qty||1)):""))));
+  const guess=/推定|待 ?K ?確認|還沒確認/.test((o.note||"")+its.map(x=>x.title||"").join(" "));
+  if(guess&&!admin) d.appendChild(el("div","oi oe","明細確認中，有問題請問 Nikki"));
+  else if(its.length) its.forEach(x=>d.appendChild(el("div","oi",((x.code&&!(x.title||"").startsWith(x.code))?x.code+" ":"")+(x.title||"")+" ×"+(x.qty||1)+(x.price?" "+money(x.price*(x.qty||1)):""))));
   else d.appendChild(el("div","oi oe",admin&&o.spec?"明細：「"+o.spec+"」":"這張單只有金額紀錄，明細請問 Nikki"));
   if(admin&&o.note) d.appendChild(el("div","oi oe","備註："+o.note));
+  if(admin&&guess) d.appendChild(el("div","oi ow","⚠ 品項是推定的，客人那邊先顯示「明細確認中」"));
   if(admin&&o.unsure) d.appendChild(el("div","oi ow","⚠ "+o.unsure));
   return d;
 }
