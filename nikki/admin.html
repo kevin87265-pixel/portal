@@ -17,17 +17,32 @@
 .note{background:#fff1de;border-radius:10px;padding:8px 10px;font-weight:700;color:#8a4b00;margin:8px 0}
 .small{font-size:14px;padding:9px 12px;margin-top:8px;background:#eef2fb;color:var(--blue)}
 .search{margin-top:12px}
+.vres{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7}
+.vres.ok{background:#e3f5ea;border:2px solid #9fd8b6} .vres.bad{background:#fdeceb;border:2px solid #f2b3b0}
+.vres b.big{font-size:20px;display:block;margin-bottom:4px}
+.vres .it{font-size:14px;color:#333}
+details.fold summary{font-size:17px;font-weight:800;cursor:pointer}
+.bl{border-top:1px solid var(--line);padding:8px 2px;font-size:14px;line-height:1.6}
+.bl .t{color:var(--sub);font-size:12px}
 </style></head><body>
 <header class="bar"><h1>客人核對後台</h1><p>這頁連結不要給客人</p></header>
 <div class="wrap">
  <div class="msg err" id="err"></div>
+ <div class="card vbox">
+  <h2>核對結單訊息</h2>
+  <p class="hint">把客人傳來的結單訊息整段貼上，按「核對」</p>
+  <textarea id="vin" rows="4" placeholder="Nikki代購結單｜名字…"></textarea>
+  <button class="btn" id="vbtn">核對</button>
+  <div id="vout"></div>
+ </div>
  <div class="stats" id="stats"></div>
  <div class="field search"><input id="q" placeholder="搜尋名字"></div>
  <div id="rows"></div>
+ <details class="card fold"><summary>結單／核對紀錄（最近 300 筆）</summary><div id="bills"></div></details>
  <div class="card"><h2>匯入明細（Claude 用）</h2><p class="hint">貼上 JSON 後按匯入。內容有變的客人會變回「未確認」。</p>
   <textarea id="imp" rows="4"></textarea><button class="btn ghost" id="impb">匯入</button><div class="msg" id="im"></div></div>
 </div>
-<script src="common.js?v=2"></script>
+<script src="common.js?v=3"></script>
 <script>
 const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||"");
 const $=id=>document.getElementById(id);
@@ -58,7 +73,7 @@ function draw(){
     body.appendChild(el("div","meta","已買可結單 "+money(r.bought)+"｜待買 "+r.waitn+" 件"));
     (r.items||[]).forEach(x=>body.appendChild(itemRow(x)));
     if(r.bought>0){const sb=el("button","small","已開好賣貨便 → 把已買的標成「已結」");sb.style.background="#e3f5ea";sb.style.color="var(--green)";
-      sb.onclick=async e=>{e.stopPropagation(); if(!confirm(r.name+" 的已買商品全部標成已結？"))return; const x=await rpc("dg_admin_settle",{p_key:K,p_id:r.id}); if(x.s==="ok")load();};
+      sb.onclick=async e=>{e.stopPropagation(); if(!confirm(r.name+" 的已買商品全部標成已結？"))return; const x=await rpc("dg_admin_settle",{p_key:K,p_id:r.id}); if(x.s==="ok"){load();loadBills();}};
       body.appendChild(sb);}
     if(r.has_pin){const b=el("button","small","重設密碼（客人忘記或被鎖住時）");
       b.onclick=async e=>{e.stopPropagation(); if(!confirm("確定重設 "+r.name+" 的密碼？"))return; const x=await rpc("dg_admin_reset",{p_key:K,p_id:r.id}); if(x.s==="ok")load();};
@@ -69,5 +84,39 @@ function draw(){
 $("q").oninput=draw;
 $("impb").onclick=async()=>{let d;try{d=JSON.parse($("imp").value);}catch(e){$("im").textContent="JSON 格式不對";return;}
   const r=await rpc("dg_admin_import",{p_key:K,p_data:d}); $("im").textContent=r.s==="ok"?("匯入 "+r.count+" 人，有變動 "+r.changed+" 人"):r.s==="dup"?("沒有匯入：這些名字會被當成同一人，請先改成不同名字 → "+r.names.join("、")):"匯入失敗"; load();};
-if(!K)$("err").textContent="後台連結不對"; else load();
+
+function parseBill(t){
+  const name=(t.match(/結單[｜|]\s*(.+)/)||[])[1]; 
+  const tot=(t.match(/合計\s*\$?([\d,]+)/)||[])[1];
+  const code=(t.match(/核對碼[：:]\s*([0-9A-Za-z]{6})/)||[])[1];
+  return {name:name&&name.trim(), total:tot?parseInt(tot.replace(/,/g,'')):null, code:code||""};
+}
+$("vbtn").onclick=async()=>{
+  const o=$("vout"); o.textContent="";
+  const b=parseBill($("vin").value);
+  if(!b.name){o.appendChild(el("div","vres bad","看不到客人名字，請貼整段結單訊息"));return;}
+  const r=await rpc("dg_admin_verify",{p_key:K,p_name:b.name,p_total:b.total,p_code:b.code});
+  const box=el("div","vres "+(r.s==="ok"&&r.match?"ok":"bad"));
+  if(r.s==="not_found"){box.appendChild(el("b","big","❌ 查不到「"+b.name+"」"));}
+  else if(r.s!=="ok"){box.appendChild(el("b","big","核對失敗"));}
+  else{
+    box.appendChild(el("b","big",r.match?"✅ 金額正確，可以開賣貨便":"❌ 對不上，先不要開"));
+    box.appendChild(el("div",null,"客人："+r.name+"｜訊息合計 "+(b.total!=null?money(b.total):"（沒寫）")+"｜系統已買 "+money(r.actual_total)));
+    if(!b.code) box.appendChild(el("div",null,"⚠ 訊息裡沒有核對碼（可能是舊版訊息或被刪掉），請請客人重新複製"));
+    else if(!r.code_ok) box.appendChild(el("div",null,"⚠ 核對碼不符：訊息被改過，或你後來有更新他的明細，請客人重新複製"));
+    if(!r.total_ok) box.appendChild(el("div",null,"⚠ 金額不符"));
+    if(r.status==="settled") box.appendChild(el("div",null,"⚠ 這位客人之前已經結過單"));
+    (r.items||[]).forEach(x=>box.appendChild(el("div","it",(x.state==="已買"?"✔ ":x.state==="已結"?"（已結）":"（待買）")+x.code+" "+x.title+" ×"+x.qty+" "+money(x.price*x.qty))));
+  }
+  o.appendChild(box); loadBills();
+};
+async function loadBills(){
+  const r=await rpc("dg_admin_bills",{p_key:K}); const B=$("bills"); B.textContent="";
+  if(r.s!=="ok")return; if(!r.rows.length){B.appendChild(el("p","hint","還沒有紀錄"));return;}
+  r.rows.forEach(x=>{const d=el("div","bl");
+    d.appendChild(el("div","t",fmtTime(x.created_at)+"｜"+(x.kind==="settle"?"已結單":"核對")));
+    d.appendChild(el("div",null,(x.kind==="settle"?"🧾 ":(x.ok?"✅ ":"❌ "))+(x.name||"")+"　系統已買 "+money(x.actual_total)+(x.claimed_total!=null?"　訊息合計 "+money(x.claimed_total):"")+(x.code?"　碼 "+x.code:"")));
+    B.appendChild(d);});
+}
+if(!K)$("err").textContent="後台連結不對"; else {load();loadBills();}
 </script></body></html>

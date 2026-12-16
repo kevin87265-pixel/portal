@@ -45,7 +45,7 @@
   <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
  </div>
 </div>
-<script src="common.js?v=2"></script>
+<script src="common.js?v=3"></script>
 <script>
 let NAME="",PIN="",MODE="";
 const $=id=>document.getElementById(id);
@@ -98,6 +98,7 @@ function render(r){
   const lines=["Nikki代購結單｜"+r.name,"已買到："];
   ok.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+money(x.price*q(x))));
   lines.push("合計 "+money(sum)+"（"+on+" 件）");
+  if(r.vcode) lines.push("核對碼："+r.vcode);
   if(wait.length){ lines.push("","還在待買（之後再結，不算在合計）：");
     wait.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+(x.price?money(x.price*q(x)):"價格確認中")));
     lines.push("待買共 "+wn+" 件"); }
