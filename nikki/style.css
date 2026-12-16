@@ -59,3 +59,13 @@ button{font-family:inherit;font-size:17px;font-weight:700;border:0;border-radius
 .btn:disabled{background:#c4c7cf}
 .item.st-settled{border-left-color:var(--gray);opacity:.65}
 .title,.bill pre,.hint{text-wrap:pretty}
+
+.multi{margin-top:12px;background:#eef3ff;border:2px solid #b9cdf5;color:#1d3d8f;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.5}
+.tabs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tab{flex:1 1 140px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:var(--ink)}
+.tab.on{border-color:var(--blue);background:#eef3ff}
+.tab .tn{display:block;font-size:16px;font-weight:800}
+.tab .tb{display:block;font-size:13px;color:var(--orange);margin-top:2px;font-weight:700}
+.gtitle{margin:18px 2px 0;font-size:18px;font-weight:800;color:var(--blue)}
+
+.tag.gtag{background:#eef3ff;color:#2457c5}

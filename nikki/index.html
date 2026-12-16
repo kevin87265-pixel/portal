@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
-<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=2"></head><body>
+<title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=3"></head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
 <div class="wrap">
  <div class="card" id="s1">
@@ -24,6 +24,8 @@
    <div class="who"><div class="nm" id="nm3"></div><button class="link" id="out">登出</button></div>
    <div class="sumbox"><div><small>已買到・可結單</small><b id="t1" style="color:var(--green)"></b></div><div><small>還在待買</small><b id="t2" style="color:var(--orange)"></b></div></div>
    <div class="memo hidden" id="memo"></div>
+   <div class="multi hidden" id="multi"></div>
+   <div class="tabs hidden" id="tabs"></div>
    <div class="state hidden" id="stt"></div>
   </div>
   <div id="list"></div>
@@ -45,7 +47,7 @@
   <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Nikki</p>
  </div>
 </div>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 let NAME="",PIN="",MODE="";
 const $=id=>document.getElementById(id);
@@ -80,31 +82,50 @@ async function step2(){
     PIN=p; render(r); show("s3");
   }catch(e){$("m2").textContent=e.message;}finally{$("go2").disabled=false;}
 }
-function render(r){
+let R=null, G=null;
+const MAIN="12/11–18 東京";
+function groupsOf(it){const gs=[...new Set(it.map(x=>x.grp||MAIN))]; gs.sort((a,b)=>(a===MAIN?-1:b===MAIN?1:a.localeCompare(b,"zh-Hant"))); return gs;}
+function stat(list){const q=x=>+x.qty||1; const ok=list.filter(x=>x.state==="已買"), wait=list.filter(x=>x.state==="待買"||!["已買","沒買到","已結"].includes(x.state));
+  return {ok,wait,sum:ok.reduce((s,x)=>s+x.price*q(x),0),on:ok.reduce((s,x)=>s+q(x),0),wn:wait.reduce((s,x)=>s+q(x),0)};}
+function render(r){ R=r; const it=r.items||[]; const gs=groupsOf(it);
+  if(!G||!gs.includes(G)){ G=gs.find(g=>{const s=stat(it.filter(x=>(x.grp||MAIN)===g));return s.on||s.wn;})||gs[0]; }
   $("nm3").textContent=r.name;
-  const it=r.items||[]; const q=x=>+x.qty||1;
-  const ok=it.filter(x=>x.state==="已買"), wait=it.filter(x=>x.state==="待買"||!["已買","沒買到","已結"].includes(x.state));
-  const sum=ok.reduce((s,x)=>s+x.price*q(x),0), wn=wait.reduce((s,x)=>s+q(x),0), on=ok.reduce((s,x)=>s+q(x),0);
-  $("t1").textContent=money(sum); $("t2").textContent=wn+" 件";
   $("memo").classList.toggle("hidden",!r.memo); $("memo").textContent=r.memo?("Nikki 備註："+r.memo):"";
   setState(r.status,r.note);
+  const T=$("tabs"), M=$("multi"); T.textContent="";
+  if(gs.length>1){
+    T.classList.remove("hidden");
+    const open=gs.filter(g=>{const s=stat(it.filter(x=>(x.grp||MAIN)===g));return s.on||s.wn;});
+    M.classList.remove("hidden"); M.textContent="📌 你有 "+gs.length+" 團的訂單"+(open.length>1?"，其中 "+open.length+" 團還沒結清":"")+"，點下面切換查看";
+    gs.forEach(g=>{const s=stat(it.filter(x=>(x.grp||MAIN)===g)); const b=el("button","tab"+(g===G?" on":""));
+      b.appendChild(el("span","tn",g)); b.appendChild(el("span","tb",(s.on||s.wn)?("未結 "+(s.on+s.wn)+" 件"):"已結清"));
+      b.onclick=()=>{G=g;render(R);}; T.appendChild(b);});
+  } else {T.classList.add("hidden"); M.classList.add("hidden");}
+  draw(it.filter(x=>(x.grp||MAIN)===G), it, gs, r);
+}
+function draw(list, all, gs, r){
+  const q=x=>+x.qty||1; const st=stat(list);
+  $("t1").textContent=money(st.sum); $("t2").textContent=st.wn+" 件";
   const L=$("list"); L.textContent="";
-  [["已買","已買到","var(--green)",ok],["待買","還在待買","var(--orange)",wait],["沒買到","沒買到（不收錢）","var(--gray)",it.filter(x=>x.state==="沒買到")],["已結","已經結過單","var(--gray)",it.filter(x=>x.state==="已結")]].forEach(([k,label,c,g])=>{
+  if(gs.length>1) L.appendChild(el("div","gtitle","【"+G+"】"));
+  [["已買到","var(--green)",st.ok],["還在待買","var(--orange)",st.wait],["沒買到（不收錢）","var(--gray)",list.filter(x=>x.state==="沒買到")],["已經結過單","var(--gray)",list.filter(x=>x.state==="已結")]].forEach(([label,c,g])=>{
     if(!g.length)return;
     const h=el("div","sec"); const d=el("span","dot"); d.style.background=c; h.appendChild(d); h.appendChild(el("span",null,label)); h.appendChild(el("span","n",g.reduce((s,x)=>s+q(x),0)+" 件")); L.appendChild(h);
     g.forEach(x=>L.appendChild(itemRow(x)));
   });
-  if(!it.length) L.appendChild(el("p","hint","目前沒有品項"));
-  const lines=["Nikki代購結單｜"+r.name,"已買到："];
-  ok.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+money(x.price*q(x))));
-  lines.push("合計 "+money(sum)+"（"+on+" 件）");
-  if(r.vcode) lines.push("核對碼："+r.vcode);
-  if(wait.length){ lines.push("","還在待買（之後再結，不算在合計）：");
-    wait.forEach(x=>lines.push((x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"")+" ×"+q(x)+" "+(x.price?money(x.price*q(x)):"價格確認中")));
-    lines.push("待買共 "+wn+" 件"); }
+  if(!list.length) L.appendChild(el("p","hint","目前沒有品項"));
+  const nm=x=>(x.code&&!(x.title||"").startsWith(x.code)?x.code+" ":"")+(x.title||"");
+  const lines=["Nikki代購結單｜"+r.name,"團別："+G,"已買到："];
+  st.ok.forEach(x=>lines.push(nm(x)+" ×"+q(x)+" "+money(x.price*q(x))));
+  lines.push("合計 "+money(st.sum)+"（"+st.on+" 件）");
+  if(r.vcodes&&r.vcodes[G]) lines.push("核對碼："+r.vcodes[G]);
+  if(st.wait.length){ lines.push("","還在待買（之後再結，不算在合計）：");
+    st.wait.forEach(x=>lines.push(nm(x)+" ×"+q(x)+" "+(x.price?money(x.price*q(x)):"價格確認中"))); lines.push("待買共 "+st.wn+" 件"); }
+  const others=gs.filter(g=>g!==G).map(g=>[g,stat(all.filter(x=>(x.grp||MAIN)===g))]).filter(([g,s])=>s.on||s.wn);
+  if(others.length){ lines.push(""); others.forEach(([g,s])=>lines.push("⚠ 另外「"+g+"」還有未結："+(s.on?"已買 "+money(s.sum)+"（"+s.on+" 件）":"")+(s.on&&s.wn?"、":"")+(s.wn?"待買 "+s.wn+" 件":""))); }
   BILL=lines.join("\n");
-  if(ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便";}
-  else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="目前還不能結單";$("bh").textContent="目前還沒有買到可以結單的商品，買到後這裡就能結單";}
+  if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Nikki，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
+  else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="這團目前還不能結單";$("bh").textContent="這團還沒有買到可以結單的商品"+(others.length?"，可以切換到其他團看看":"");}
 }
 let BILL="";
 function copyBill(){

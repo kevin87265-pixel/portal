@@ -23,6 +23,7 @@ function itemRow(it){
   const top=el("div","top");
   top.appendChild(el("span","code",it.code||""));
   top.appendChild(el("span","tag",it.state));
+  if(it.grp&&it.grp!=="12/11–18 東京"&&window.SHOWGRP) top.appendChild(el("span","tag gtag",it.grp));
   mid.appendChild(top);
   mid.appendChild(el("div","title",it.title||""));
   mid.appendChild(el("div","unit",money(it.price)+" / 個"));
