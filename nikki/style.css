@@ -87,3 +87,6 @@ details.ofold[open] summary::after{content:"　收起 ▴"}
 
 .alt{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .alt .link{font-size:14px;text-align:left;line-height:1.5}
+
+.miss{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e5;color:#8a5a00;font-size:14px;line-height:1.6;text-wrap:pretty}
+.miss b{color:#b35c00;white-space:nowrap}
