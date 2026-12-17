@@ -49,7 +49,7 @@
   </div>
   <div class="card" id="reply">
    <h2>明細不對嗎？</h2>
-   <p class="hint">數量、品項不對請按「我要修改」並寫下哪裡要改；都正確可以按「確認無誤」</p>
+   <p class="hint">數量、品項不對請按「我要修改」並寫下哪裡要改；都正確可以按「確認無誤」<br><b>修改後麻煩私訊通知 Jacky 確認，避免遺漏</b></p>
    <button class="btn ghost" id="okb">確認無誤</button>
    <button class="btn edit" id="edb">我要修改</button>
    <div class="hidden" id="edf"><div class="field"><label for="note">哪裡要修改？</label><textarea id="note" rows="4" placeholder="例：BM01 只要 1 個"></textarea></div>
@@ -176,7 +176,7 @@ function setState(s,note){
   const b=$("stt"); b.className="state";
   if(s==="ok"){b.textContent="✓ 你已確認無誤，謝謝！";b.classList.add("ok");}
   else if(s==="settled"){b.textContent="✓ 已幫你開好賣貨便，請記得下單";b.classList.add("ok");}
-  else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（Jacky 會跟你聯絡）";b.classList.add("edit");}
+  else if(s==="edit"){b.textContent="已送出修改："+(note||"")+"（修改後麻煩私訊通知 Jacky 確認，避免遺漏）";b.classList.add("edit");}
   else b.classList.add("hidden");
 }
 async function reply(st){
@@ -185,7 +185,7 @@ async function reply(st){
   $("m3").textContent="";
   try{const r=await rpc("dg_reply",{p_name:NAME,p_pin:PIN,p_status:st,p_note:note});
     if(r.s!=="ok")throw new Error("送出失敗，請重新查詢一次");
-    $("m3").className="msg good";$("m3").textContent=st==="ok"?"已送出，謝謝確認！":"已送出修改，Jacky 會再跟你聯絡";
+    $("m3").className="msg good";$("m3").textContent=st==="ok"?"已送出，謝謝確認！":"已送出修改，麻煩私訊通知 Jacky 確認，避免遺漏";
     $("edf").classList.add("hidden"); setState(st,note);
   }catch(e){$("m3").className="msg err";$("m3").textContent=e.message;}
 }
