@@ -64,8 +64,32 @@
 .chd{font-size:15px;font-weight:800;color:#14285a;margin:14px 4px 0;display:flex;justify-content:space-between}
 .chd span{font-size:12px;color:var(--sub);font-weight:400}
 .live{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
+
+.gbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:10px 0 8px;margin-top:6px}
+.gseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gseg::-webkit-scrollbar{display:none}
+.gseg button{flex:none;font-size:14px;padding:9px 13px;border-radius:12px;background:#fff;color:#14285a;border:1.5px solid var(--line);font-weight:800}
+.gseg button.on{background:#14285a;color:#fff;border-color:#14285a}
+.gseg button small{display:block;font-size:11px;font-weight:400;opacity:.75}
+.srch{margin-top:8px;position:relative}
+.srch input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tile{background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,40,90,.06)}
+.tile.out{opacity:.5}
+.tile .pic{width:100%;height:auto;aspect-ratio:1/1}
+.tile .ptop{margin-top:6px}
+.tile .pcode{font-size:14px}
+.tile .ktag{font-size:11px;padding:1px 6px}
+.tile .ptitle{font-size:14px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.tile .psub{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tile .pprice{font-size:18px;margin-top:auto;padding-top:4px}
+.tile .step{flex-direction:row;justify-content:space-between;margin-top:6px}
+.tile .step button{width:40px;height:36px;font-size:22px}
+.tile .step .q{font-size:18px}
+.tile .soldout{margin-top:6px;text-align:center;font-size:13px;color:var(--gray);padding:8px 0}
+.empty{background:#fff;border-radius:14px;padding:16px;margin-top:10px;color:var(--sub);text-align:center}
 </style></head><body>
-<header class="bar"><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p><div class="tabs hidden" id="tabs"></div></header>
+<header class="bar"><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></header>
 <div class="wrap">
  <div class="card" id="L1">
   <h2>先登入</h2>
@@ -88,7 +112,8 @@
    <div class="sumbox"><div><small>已買到・可結單</small><b id="s1" style="color:var(--green)">—</b></div><div><small>還在待買</small><b id="s2" style="color:var(--orange)">—</b></div></div>
    <a class="btn ghost golist" href="index.html">看我的明細・結單 →</a>
   </div>
-  <div class="how"><b>怎麼登記：</b>按 ＋ 選數量 → 下面按「確認登記」就好。<br>現貨會直接幫你保留；預購 1/12 開賣，買到才收款。</div>
+  <div class="how"><b>怎麼登記：</b>按 ＋ 選數量 → 下面按「確認登記」就好。<br>先點上面選團，再點記事本那篇；可以直接搜尋編號。現貨會直接幫你保留；預購買到才收款。</div>
+  <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號或品名（例：T150、維尼）" autocomplete="off"></div></div>
   <div class="live" id="live"></div><div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
   <p class="foot">有問題請私訊 Jacky</p>
  </div>
@@ -117,37 +142,39 @@ function keep(){try{localStorage.setItem('nikki_cart',JSON.stringify(CART))}catc
 function picOf(p){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
 function maxOf(p){let m=20;if(p.left!=null)m=Math.min(m,p.left);if(p.limit)m=Math.min(m,p.limit);return m}
 function prodRow(p){
-  const out=p.left===0;const row=el('div','prod'+(out?' out':''));row.appendChild(picOf(p));
-  const m=el('div','mid');const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
+  const out=p.left===0;const row=el('div','tile'+(out?' out':''));row.appendChild(picOf(p));
+  const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
   top.appendChild(el('span','ktag '+(p.kind==='現貨'?'now':'pre'),p.kind));
-  if(p.left!=null)top.appendChild(el('span','ktag '+(out?'sold':'left'),out?'已售完':'剩 '+p.left));
-  if(p.limit)top.appendChild(el('span','ktag left','每人限 '+p.limit));
-  m.appendChild(top);m.appendChild(el('div','ptitle',p.title));if(p.sub)m.appendChild(el('div','psub',p.sub));m.appendChild(el('div','pprice',money(p.price)));row.appendChild(m);
-  const st=el('div','step');
-  if(!out){const plus=el('button','add','＋');const q=el('div','q'+(CART[p.code]?'':' z'),CART[p.code]||'0');const minus=el('button',null,'－');
-    plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
-    minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
-    st.appendChild(plus);st.appendChild(q);st.appendChild(minus)}
-  row.appendChild(st);return row}
-let OPEN={},CATSEL={};
+  if(p.left!=null&&!out)top.appendChild(el('span','ktag left','剩 '+p.left));
+  if(p.limit)top.appendChild(el('span','ktag left','限 '+p.limit));
+  row.appendChild(top);row.appendChild(el('div','ptitle',p.title));if(p.sub)row.appendChild(el('div','psub',p.sub));row.appendChild(el('div','pprice',money(p.price)));
+  if(out){row.appendChild(el('div','soldout','已售完'));return row}
+  const st=el('div','step');const plus=el('button','add','＋');const q=el('div','q'+(CART[p.code]?'':' z'),CART[p.code]||'0');const minus=el('button',null,'－');
+  plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
+  minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
+  st.appendChild(minus);st.appendChild(q);st.appendChild(plus);row.appendChild(st);return row}
+let OPEN=null,CATSEL={},GSEL=null,QS='';
+function grid(items){const g=el('div','grid');items.forEach(p=>g.appendChild(prodRow(p)));return g}
 function render(){
-  const L=$('list');document.querySelectorAll('details.post').forEach(d=>{OPEN[d.dataset.k]=d.open});L.innerHTML='';const tabs=$('tabs');tabs.innerHTML='';
-  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});
-  let lastG=null,first=Object.keys(OPEN).length===0;
-  posts.forEach((g,i)=>{
-    if(g.grp!==lastG){L.appendChild(el('div','grp',g.grp||'其他'));lastG=g.grp}
-    const id='p'+i;const a=el('a',null,(g.date?g.date+' ':'')+g.name.replace(/（.*）/,''));a.href='#'+id;a.onclick=()=>{$(id).open=true};tabs.appendChild(a);
-    const d=el('details','post');d.id=id;d.dataset.k=g.name;d.open=first?i<2:!!OPEN[g.name];
+  const L=$('list');L.innerHTML='';
+  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});
+  const grps=[...new Set(posts.map(x=>x.grp))];if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
+  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const n=CAT.filter(x=>(x.grp||'其他')===gn).length;const b=el('button',gn===GSEL&&!QS?'on':null,gn);b.appendChild(el('small',null,n+' 款'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';OPEN=null;render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
+  if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')).toLowerCase().replace(/[.\s]/g,'').includes(k));
+    if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
+  posts.filter(g=>g.grp===GSEL).forEach((g,i)=>{
+    const d=el('details','post');d.dataset.k=g.name;d.open=OPEN===null?i===0:OPEN===g.name;
+    d.addEventListener('toggle',()=>{if(d.open){OPEN=g.name;L.querySelectorAll('details.post').forEach(x=>{if(x!==d)x.open=false});setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),30)}else if(OPEN===g.name)OPEN='';});
     const s=el('summary');const t=el('span','ptitle2');if(g.date)t.appendChild(el('span','date',g.date+' 上架'));t.appendChild(document.createTextNode(g.name));
     const r=el('span','cnt',g.items.length+' 款 ');r.appendChild(el('span','arr','›'));s.appendChild(t);s.appendChild(r);d.appendChild(s);
     if(g.items[0].note)d.appendChild(el('div','pnote',g.items[0].note));
     const cats=[...new Set(g.items.map(x=>x.cat||'其他'))];const body=el('div');
-    const draw=()=>{body.innerHTML='';const cs=CATSEL[g.name]||'全部';
-      cats.filter(c=>cs==='全部'||c===cs).forEach(c=>{const its=g.items.filter(x=>(x.cat||'其他')===c);if(cats.length>1){const h=el('div','chd',c);h.appendChild(el('span',null,its.length+' 款'));body.appendChild(h)}its.forEach(p=>body.appendChild(prodRow(p)))})};
-    if(cats.length>1){const cb=el('div','cats');['全部',...cats].forEach(c=>{const b=el('button',(CATSEL[g.name]||'全部')===c?'on':null,c);b.onclick=()=>{CATSEL[g.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});d.appendChild(cb)}
+    const draw=()=>{body.innerHTML='';const cs=CATSEL[g.name]||cats[0];body.appendChild(grid(g.items.filter(x=>cats.length<2||(x.cat||'其他')===cs)))};
+    if(cats.length>1){const cb=el('div','cats');cats.forEach(c=>{const n=g.items.filter(x=>(x.cat||'其他')===c).length;const b=el('button',(CATSEL[g.name]||cats[0])===c?'on':null,c+' '+n);b.onclick=()=>{CATSEL[g.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});d.appendChild(cb)}
     draw();d.appendChild(body);L.appendChild(d)});
-  const t=new Date();$('live').textContent='即時庫存・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新（每分鐘自動更新）';
-  sum()}
+  stamp();sum()}
+function stamp(){const t=new Date();$('live').textContent='即時庫存・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新'}
+let qt;document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(qt);qt=setTimeout(()=>{QS=e.target.value.trim();render()},250)});
 function sel(){return Object.entries(CART).map(([c,q])=>({p:CAT.find(x=>x.code===c),q})).filter(x=>x.p&&x.p.left!==0)}
 function sum(){const s=sel();const n=s.reduce((a,x)=>a+x.q,0),t=s.reduce((a,x)=>a+x.q*x.p.price,0);$('cnum').textContent=n?'已選 '+n+' 件':'還沒選';$('csum').textContent=money(t);$('go').disabled=!n}
 let ME=null;
@@ -155,8 +182,8 @@ function store(n,p){try{localStorage.setItem('nk_name',n);localStorage.setItem('
 function creds(){try{return [localStorage.getItem('nk_name'),localStorage.getItem('nk_pin')]}catch(e){return [null,null]}}
 function summary(items){const q=x=>+x.qty||1;const ok=(items||[]).filter(x=>x.state==='已買'),w=(items||[]).filter(x=>x.state==='待買');
   $('s1').textContent=money(ok.reduce((a,x)=>a+x.price*q(x),0));$('s2').textContent=w.reduce((a,x)=>a+q(x),0)+' 件'}
-function showMain(r){ME=r;$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');$('tabs').classList.remove('hidden');$('cartbar').classList.remove('hidden');loadCat()}
-function showLogin(){$('main').classList.add('hidden');$('tabs').classList.add('hidden');$('cartbar').classList.add('hidden');$('L2').classList.add('hidden');$('L1').classList.remove('hidden');window.scrollTo(0,0)}
+function showMain(r){ME=r;$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');$('cartbar').classList.remove('hidden');loadCat()}
+function showLogin(){$('main').classList.add('hidden');$('cartbar').classList.add('hidden');$('L2').classList.add('hidden');$('L1').classList.remove('hidden');window.scrollTo(0,0)}
 $('lgo').onclick=async()=>{const n=$('ln').value.trim();$('lm1').textContent='';if(!n){$('lm1').textContent='請輸入 LINE 名字';return}
   $('lgo').disabled=true;try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;$('lwho').textContent=r.name||n;$('lp').value='';$('lp2').value='';$('lm2').textContent='';
    if(mode==='need_pin'){$('lpl').textContent='4 位數密碼';$('lhint').textContent='輸入你之前設定的 4 位數密碼（查詢頁同一組）。忘記請私訊 Jacky 重設。';$('lp2f').classList.add('hidden')}
