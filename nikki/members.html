@@ -68,7 +68,7 @@ function pend(c,os){const ok=os.filter(o=>!BAD(o)&&!OPENB(o)),its=c?c.items||[]:
   os.filter(OPENB).forEach(o=>(o.items||[]).length?o.items.forEach(x=>wt.push({...x,img:"img/"+x.code+".jpg"})):wt.push({code:"",title:o.spec,qty:1,price:+o.amount,img:""}));
   return {un,wt,unA:[...un,...wt].reduce((s,i)=>s+i.price*i.qty,0)};}
 const CAT=[["a","1 萬以上",m=>m.spent>=10000],["b","5 千～1 萬",m=>m.spent>=5000&&m.spent<10000],["c","2～5 千",m=>m.spent>=2000&&m.spent<5000],["d","2 千以下",m=>m.spent<2000],
- ["all","全部",()=>true],["un","還沒結單",m=>m.unA>0],["noname","沒名字",m=>m.noname],["chk","要核對",m=>m.who||m.gaps>0]];
+ ["all","全部",()=>true],["un","還沒結單",m=>m.unA>0],["noname","賣貨便",m=>m.noname],["chk","要核對",m=>m.who||m.gaps>0]];
 // 還沒有任何賣貨便訂單、但有東西還沒結的人
 function extra(C,rows){const has=new Set(rows.map(m=>m.cid));return Object.values(C).filter(c=>!has.has(c.id)).map(c=>{const P=pend(c,[]);
   return {k:"c"+c.id,name:c.name,orders:[],ok:[],badl:[],spent:P.unA,paid:0,done:0,open:0,...P,noname:false,last:0,rc:[],same:[],gaps:0,who:false,phone3:""};}).filter(m=>m.unA>0&&m.name!=="很ㄋ一ㄡ的妞妞");}
