@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>網頁下單後台</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+.o{background:#fff;border-radius:14px;padding:12px;margin-top:8px;display:flex;gap:10px;align-items:center}
+.o.c{opacity:.5}
+.o .mid{flex:1;min-width:0}
+.o .n{font-size:18px;font-weight:800}
+.o .t{font-size:14px;margin-top:2px;line-height:1.4}
+.o .s{font-size:12px;color:var(--sub);margin-top:2px}
+.o .r{text-align:right}
+.o .r b{font-size:18px}
+.o button{background:#fff1f1;color:var(--red);font-size:14px;padding:8px 12px;margin-top:6px}
+.newtag{font-size:12px;background:#fff1de;color:var(--orange);border-radius:20px;padding:2px 8px;font-weight:700;margin-left:6px}
+.filter{display:flex;gap:8px;margin-top:12px}
+.filter button{flex:1;background:#fff;color:var(--sub);font-size:15px;padding:10px}
+.filter button.on{background:var(--blue);color:#fff}
+</style></head><body>
+<header class="bar"><h1>網頁下單後台</h1><p>客人在下單網頁的登記；刪除會把現貨庫存加回去</p></header>
+<div class="wrap">
+  <div class="sumbox"><div><small>有效登記</small><b id="n1">—</b></div><div><small>金額</small><b id="n2">—</b></div></div>
+  <div class="filter"><button class="on" data-f="ok">有效</button><button data-f="all">全部</button><button data-f="cx">已刪除</button></div>
+  <div id="list"></div>
+  <p class="foot"><a href="shop.html">打開下單網頁</a></p>
+</div>
+<script src="common.js?v=6"></script>
+<script>
+const K=new URLSearchParams(location.hash.slice(1)).get('k')||'';let O=[],F='ok';
+function disp(c){return /^NO\d/.test(c)?'NO.'+c.slice(2):c}
+function draw(){const L=document.getElementById('list');L.innerHTML='';
+  const v=O.filter(o=>F==='all'||(F==='ok'?!o.cancelled:o.cancelled));
+  const ok=O.filter(o=>!o.cancelled);document.getElementById('n1').textContent=ok.length+' 筆';document.getElementById('n2').textContent=money(ok.reduce((a,o)=>a+o.qty*o.price,0));
+  if(!v.length)L.appendChild(el('p','hint','目前沒有'));
+  v.forEach(o=>{const d=el('div','o'+(o.cancelled?' c':''));const m=el('div','mid');const n=el('div','n',o.name);if(o.is_new_name)n.appendChild(el('span','newtag','新名字'));m.appendChild(n);
+    m.appendChild(el('div','t',disp(o.code)+'｜'+o.title+'（'+o.kind+'）'));m.appendChild(el('div','s',fmtTime(o.created_at)+(o.imported?'｜已進明細':'｜還沒進明細')+(o.cancelled?'｜已刪除':'')));d.appendChild(m);
+    const r=el('div','r');r.appendChild(el('b',null,'×'+o.qty));r.appendChild(el('div','s',money(o.qty*o.price)));
+    if(!o.cancelled){const b=el('button',null,'刪除');b.onclick=async()=>{if(!confirm('刪除「'+o.name+' '+disp(o.code)+' ×'+o.qty+'」？'))return;await rpc('dg_admin_shop_cancel',{p_key:K,p_id:o.id});go()};r.appendChild(b)}
+    d.appendChild(r);L.appendChild(d)})}
+document.querySelectorAll('.filter button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('.filter button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+async function go(){const r=await rpc('dg_admin_shop_orders',{p_key:K});if(r.s!=='ok'){document.getElementById('list').appendChild(el('p','msg err','網址不對'));return}O=r.orders;draw()}
+go();
+</script></body></html>

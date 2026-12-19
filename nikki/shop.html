@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>Nikki 代購｜線上下單</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+.bar .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bar .tabs a{font-size:13px;color:#14285a;background:#dfe7fb;border-radius:20px;padding:5px 10px;text-decoration:none;font-weight:700}
+.how{background:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7;color:var(--sub)}
+.how b{color:var(--ink)}
+.post{margin-top:18px}
+.post>summary{list-style:none;cursor:pointer;background:#14285a;color:#fff;border-radius:14px;padding:13px 14px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.post>summary::-webkit-details-marker{display:none}
+.post>summary .cnt{font-size:13px;font-weight:400;color:#c8d4f5;white-space:nowrap}
+.post>summary .arr{transition:transform .2s}
+.post[open]>summary .arr{transform:rotate(90deg)}
+.pnote{font-size:13px;color:var(--sub);margin:8px 4px 4px}
+.prod{display:flex;gap:12px;background:#fff;border-radius:14px;padding:10px;margin-top:8px;align-items:center;box-shadow:0 1px 2px rgba(20,40,90,.06)}
+.prod .pic{width:96px;height:96px}
+.prod.out{opacity:.55}
+.prod .mid{flex:1;min-width:0}
+.ptop{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pcode{font-weight:800;font-size:15px;color:var(--blue)}
+.ktag{font-size:12px;padding:2px 8px;border-radius:20px;font-weight:700}
+.ktag.now{background:#e3f5ea;color:var(--green)} .ktag.pre{background:#eef2fb;color:var(--blue)}
+.ktag.left{background:#fff1de;color:var(--orange)} .ktag.sold{background:#eceef2;color:var(--gray)}
+.ptitle{font-size:16px;font-weight:700;margin-top:4px;line-height:1.4}
+.psub{font-size:13px;color:var(--sub);margin-top:2px}
+.pprice{font-size:20px;font-weight:800;color:var(--red);margin-top:4px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.step button{width:42px;height:42px;padding:0;border-radius:12px;font-size:24px;line-height:1;background:#eef2fb;color:var(--blue)}
+.step button.add{background:var(--blue);color:#fff}
+.step .q{font-size:20px;font-weight:800;min-width:30px;text-align:center}
+.step .q.z{color:var(--gray);font-weight:400}
+.cart{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(20,40,90,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.cart .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.cart .info{flex:1}
+.cart .info small{display:block;color:var(--sub);font-size:13px}
+.cart .info b{font-size:22px;color:var(--red)}
+.cart button{background:var(--red);color:#fff;padding:14px 20px}
+.cart button:disabled{background:#c4c7cf}
+.sheet{position:fixed;inset:0;background:rgba(10,20,45,.45);z-index:30;overflow-y:auto}
+.sheet .box{background:var(--bg);max-width:560px;margin:40px auto 0;border-radius:20px 20px 0 0;min-height:calc(100% - 40px);padding:0 14px 60px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 4px 4px}
+.sheet .hd h2{margin:0;font-size:21px}
+.x{background:#fff;color:var(--sub);padding:8px 14px;font-size:15px}
+.line{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px;margin-top:8px}
+.line .pic{width:58px;height:58px}
+.line .t{flex:1;font-size:14px;line-height:1.4}
+.line .t b{display:block;font-size:13px;color:var(--blue)}
+.line .r{text-align:right;font-weight:800}
+.line .r small{display:block;color:var(--sub);font-weight:400}
+.res .good{background:#e3f5ea;color:var(--green);border-radius:12px;padding:12px;font-weight:700;line-height:1.6}
+.res .bad{background:#fff1f1;color:var(--red);border-radius:12px;padding:12px;font-weight:700;line-height:1.6;margin-top:10px}
+</style></head><body>
+<header class="bar"><h1>Nikki 代購｜線上下單</h1><p>選好數量按下單，會直接登記到你的明細</p><div class="tabs" id="tabs"></div></header>
+<div class="wrap">
+  <div class="how"><b>怎麼下單：</b>按 ＋ 選數量 → 下面按「去下單」→ 打你的 <b>LINE 名字</b>＋<b>4 位數密碼</b>（跟查詢頁同一組）。<br>現貨會直接幫你保留；預購 1/12 開賣，買到才收款。</div>
+  <div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
+  <p class="foot">有問題請私訊 Jacky<br><a href="index.html">查我的訂單 →</a></p>
+</div>
+<div class="cart"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>去下單</button></div></div>
+
+<div class="sheet hidden" id="sheet"><div class="box">
+  <div class="hd"><h2 id="shTitle">確認下單</h2><button class="x" id="close">關閉</button></div>
+  <div id="step1">
+    <div id="lines"></div>
+    <div class="total"><span>合計（不含運費）</span><b id="tsum">$0</b></div>
+    <div class="card">
+      <div class="field"><label for="nm">你的 LINE 名字（照群組裡的名字）</label><input id="nm" autocomplete="off" placeholder="例：小美"></div>
+      <button class="btn" id="next">下一步</button>
+      <div class="msg err" id="m1"></div>
+    </div>
+  </div>
+  <div id="step2" class="hidden">
+    <div class="card">
+      <div class="who"><span class="nm" id="who"></span><button class="link" id="back">不是我</button></div>
+      <p class="hint" id="pinHint"></p>
+      <div class="field"><label for="pin" id="pl">4 位數密碼</label><input id="pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <div class="field hidden" id="pin2f"><label for="pin2">再輸入一次</label><input id="pin2" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <button class="btn ok" id="send">確認下單</button>
+      <div class="msg err" id="m2"></div>
+    </div>
+  </div>
+  <div id="step3" class="hidden res"></div>
+</div></div>
+
+<script src="common.js?v=6"></script>
+<script>
+let CAT=[],CART={},mode=null,who='';
+const $=id=>document.getElementById(id);
+function disp(c){return /^NO\d/.test(c)?'NO.'+c.slice(2):c}
+function load(){try{CART=JSON.parse(localStorage.getItem('nikki_cart')||'{}')}catch(e){CART={}}}
+function keep(){try{localStorage.setItem('nikki_cart',JSON.stringify(CART))}catch(e){}}
+function picOf(p){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
+function maxOf(p){let m=20;if(p.left!=null)m=Math.min(m,p.left);if(p.limit)m=Math.min(m,p.limit);return m}
+function render(){
+  const L=$('list');L.innerHTML='';const tabs=$('tabs');tabs.innerHTML='';
+  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,items:[]};posts.push(g)}g.items.push(p)});
+  posts.forEach((g,i)=>{
+    const id='p'+i;const a=el('a',null,g.name.replace(/（.*）/,''));a.href='#'+id;a.onclick=()=>{$(id).open=true};tabs.appendChild(a);
+    const d=el('details','post');d.id=id;if(i<2)d.open=true;
+    const s=el('summary');const t=el('span',null,g.name);const r=el('span','cnt',g.items.length+' 款 ');const ar=el('span','arr','›');r.appendChild(ar);s.appendChild(t);s.appendChild(r);d.appendChild(s);
+    if(g.items[0].note)d.appendChild(el('div','pnote',g.items[0].note));
+    g.items.forEach(p=>{
+      const out=p.left===0;const row=el('div','prod'+(out?' out':''));row.appendChild(picOf(p));
+      const m=el('div','mid');const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
+      top.appendChild(el('span','ktag '+(p.kind==='現貨'?'now':'pre'),p.kind));
+      if(p.left!=null)top.appendChild(el('span','ktag '+(out?'sold':'left'),out?'已售完':'剩 '+p.left));
+      if(p.limit)top.appendChild(el('span','ktag left','每人限 '+p.limit));
+      m.appendChild(top);m.appendChild(el('div','ptitle',p.title));if(p.sub)m.appendChild(el('div','psub',p.sub));m.appendChild(el('div','pprice',money(p.price)));row.appendChild(m);
+      const st=el('div','step');
+      if(!out){const plus=el('button','add','＋');const q=el('div','q'+(CART[p.code]?'':' z'),CART[p.code]||'0');const minus=el('button',null,'－');
+        plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
+        minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
+        st.appendChild(plus);st.appendChild(q);st.appendChild(minus)}
+      row.appendChild(st);d.appendChild(row)});
+    L.appendChild(d)});
+  sum()}
+function sel(){return Object.entries(CART).map(([c,q])=>({p:CAT.find(x=>x.code===c),q})).filter(x=>x.p&&x.p.left!==0)}
+function sum(){const s=sel();const n=s.reduce((a,x)=>a+x.q,0),t=s.reduce((a,x)=>a+x.q*x.p.price,0);$('cnum').textContent=n?'已選 '+n+' 件':'還沒選';$('csum').textContent=money(t);$('go').disabled=!n}
+function openSheet(){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
+  s.forEach(({p,q})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+p.kind));tt.appendChild(document.createTextNode(p.title));r.appendChild(tt);const rr=el('div','r','×'+q);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
+  $('tsum').textContent=money(t);['step2','step3'].forEach(i=>$(i).classList.add('hidden'));$('step1').classList.remove('hidden');$('shTitle').textContent='確認下單';$('m1').textContent='';
+  try{$('nm').value=localStorage.getItem('nikki_name')||''}catch(e){}
+  $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
+function closeSheet(){$('sheet').classList.add('hidden');document.body.style.overflow=''}
+$('go').onclick=openSheet;$('close').onclick=closeSheet;
+$('next').onclick=async()=>{const n=$('nm').value.trim();if(!n){$('m1').textContent='請輸入 LINE 名字';return}
+  $('next').disabled=true;$('m1').textContent='';
+  try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;who=r.name||n;
+    $('who').textContent=who;$('pin').value='';$('pin2').value='';$('m2').textContent='';
+    if(mode==='need_pin'){$('pl').textContent='4 位數密碼';$('pinHint').textContent='輸入你在查詢頁設定的 4 位數密碼。';$('pin2f').classList.add('hidden')}
+    else{$('pl').textContent='設定 4 位數密碼';$('pinHint').textContent=(mode==='new'?'第一次在這裡下單，請確認名字跟 LINE 群組裡一樣，':'第一次使用，')+'請設定一組 4 位數密碼，之後下單、查訂單都用這組。';$('pin2f').classList.remove('hidden')}
+    $('step1').classList.add('hidden');$('step2').classList.remove('hidden')}
+  catch(e){$('m1').textContent=e.message}finally{$('next').disabled=false}};
+$('back').onclick=()=>{$('step2').classList.add('hidden');$('step1').classList.remove('hidden')};
+$('send').onclick=async()=>{const pin=$('pin').value.trim();
+  if(!/^\d{4}$/.test(pin)){$('m2').textContent='密碼要 4 位數字';return}
+  if(mode!=='need_pin'&&pin!==$('pin2').value.trim()){$('m2').textContent='兩次密碼不一樣';return}
+  const items=sel().map(x=>({code:x.p.code,qty:x.q}));$('send').disabled=true;$('m2').textContent='';
+  try{const r=await rpc('dg_shop_order',{p_name:$('nm').value.trim(),p_pin:pin,p_items:items});
+    if(r.s==='wrong'){$('m2').textContent='密碼不對（還可以試 '+r.left+' 次）。忘記密碼請私訊 Jacky';return}
+    if(r.s==='locked'){$('m2').textContent='錯太多次，請私訊 Jacky 重設密碼';return}
+    if(r.s!=='ok'){$('m2').textContent='沒有成功（'+r.s+'），請私訊 Jacky';return}
+    try{localStorage.setItem('nikki_name',r.name)}catch(e){}
+    const box=$('step3');box.innerHTML='';const got=r.got||[],bad=r.bad||[];
+    if(got.length){const g=el('div','good');g.appendChild(document.createTextNode('✅ '+r.name+'，已幫你登記：'));got.forEach(x=>{g.appendChild(document.createElement('br'));g.appendChild(document.createTextNode(disp(x.code)+' '+x.title+' ×'+x.qty+'（'+x.kind+'）'))});box.appendChild(g)}
+    if(bad.length){const b=el('div','bad');b.appendChild(document.createTextNode('⚠ 這些沒有登記到：'));bad.forEach(x=>{b.appendChild(document.createElement('br'));b.appendChild(document.createTextNode(disp(x.code)+' '+(x.title||'')+'：'+x.why))});box.appendChild(b)}
+    box.appendChild(el('p','hint','明細會同步到查詢頁；現貨會開賣貨便給你，預購買到才收款。'));
+    const back=el('button','btn ghost','繼續逛');back.onclick=()=>{closeSheet();boot()};box.appendChild(back);
+    got.forEach(x=>{delete CART[x.code]});keep();
+    $('shTitle').textContent='下單完成';$('step2').classList.add('hidden');box.classList.remove('hidden')}
+  catch(e){$('m2').textContent=e.message}finally{$('send').disabled=false}};
+async function boot(){load();try{CAT=await rpc('dg_catalog_list',{});render()}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
+boot();
+</script></body></html>
