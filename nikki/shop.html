@@ -144,6 +144,8 @@ body.in .hdme{display:flex}
 .totop small{font-size:10px;font-weight:700;margin-top:2px}
 .psec>summary .rt{display:flex;align-items:center;gap:6px}
 .psec>summary .od{font-size:12px;font-weight:700;color:#14285a;background:#fff;border:1px solid #d5def3;border-radius:20px;padding:1px 8px}
+.nowtip{background:#fff6e5;border:1.5px solid #f3d29a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.65;color:#7a4b00}
+.nowtip b{color:#b35c00}
 </style></head><body>
 <header class="bar"><div><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></div><div class="hdme">嗨，<b id="mename"></b><button id="logout">登出</button></div></header>
 <div class="wrap">
@@ -223,7 +225,7 @@ function render(){
     if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
   if(cur){ // 單篇
     const h=el('div','pv-hd');const bk=el('button',null,'‹ 回目錄');bk.onclick=closePost;h.appendChild(bk);
-    h.appendChild(el('h3',null,cur.name));h.appendChild(el('small',null,(cur.date?cur.date+' 上架・':'')+cur.items.length+' 款'+(cur.items[0].note?'・'+cur.items[0].note:'')));L.appendChild(h);
+    h.appendChild(el('h3',null,cur.name));h.appendChild(el('small',null,(cur.date?cur.date+' 上架・':'')+cur.items.length+' 款'+(cur.items[0].note?'・'+cur.items[0].note:'')));L.appendChild(h);if(cur.items.some(x=>x.kind==='現貨'))L.appendChild(nowTip());
     const cats=[...new Set(cur.items.map(x=>x.cat||'其他'))];const body=el('div');
     const draw=()=>{body.innerHTML='';const cs=CATSEL[cur.name]||'全部';body.appendChild(grid(cur.items.filter(x=>cs==='全部'||(x.cat||'其他')===cs)))};
     if(cats.length>1){const cb=el('div','cats one');['全部',...cats].forEach(c=>{const n=c==='全部'?cur.items.length:cur.items.filter(x=>(x.cat||'其他')===c).length;const b=el('button',(CATSEL[cur.name]||'全部')===c?'on':null,c+' '+n);b.onclick=()=>{CATSEL[cur.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});L.appendChild(cb)}
@@ -234,7 +236,7 @@ function render(){
     if(i<same.length-1){const n=el('button',null,same[i+1].name+' ›');n.onclick=()=>openPost(same[i+1].name);nav.appendChild(n)}
     L.appendChild(nav);stamp();sum();return}
   // 目錄：分區 → 記事本卡片
-  const mine=posts.filter(x=>x.grp===GSEL);const secs=[...new Set(mine.map(x=>x.sec))];
+  const mine=posts.filter(x=>x.grp===GSEL);if(mine.some(p=>p.items.some(x=>x.kind==='現貨')))L.appendChild(nowTip());const secs=[...new Set(mine.map(x=>x.sec))];
   secs.forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
     const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(secs.length<=3||si===0);d.addEventListener('toggle',()=>{SECO[key]=d.open});
     const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));sm.appendChild(r);d.appendChild(sm);
@@ -245,6 +247,7 @@ function render(){
       c.onclick=()=>openPost(pst.name);g.appendChild(c)});
     d.appendChild(g);L.appendChild(d)});
   stamp();sum()}
+function nowTip(){const d=el('div','nowtip');d.innerHTML='<b>⚠ 現貨在台・數量有限</b><br>同時在記事本、網頁、賣貨便一起賣，照<b>登記／下單時間先後</b>分配。剩餘數量會即時更新，但若同一時間被搶先，Jacky 會私訊你。';return d}
 function openDate(ps){const ds=[...new Set(ps.map(x=>x.date).filter(Boolean))].sort();if(!ds.length)return '';return (ds.length>1?ds[0]+'–'+ds[ds.length-1]:ds[0])+' 開'}
 function stamp(){const t=new Date();$('live').innerHTML='';$('live').appendChild(document.createTextNode('即時庫存'));$('live').appendChild(document.createElement('br'));$('live').appendChild(document.createTextNode(String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新'))}
 let qt;document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(qt);qt=setTimeout(()=>{QS=e.target.value.trim();render()},250)});
@@ -274,7 +277,7 @@ $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$
 $('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
 function openSheet(){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
   s.forEach(({p,q})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title));r.appendChild(tt);const rr=el('div','r','×'+q);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
-  $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。現貨直接幫你保留，預購買到才收款。';
+  $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。'+(s.some(x=>x.p.kind==='現貨')?'現貨照登記時間先後分配（記事本、賣貨便同時在賣），若被搶先 Jacky 會私訊你。':'')+(s.some(x=>x.p.kind!=='現貨')?'預購買到才收款。':'');
   $('step3').classList.add('hidden');$('step1').classList.remove('hidden');$('shTitle').textContent='確認登記';$('m2').textContent='';
   $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeSheet(){$('sheet').classList.add('hidden');document.body.style.overflow=''}
@@ -292,7 +295,7 @@ function showResult(got,bad){const box=$('step3');box.innerHTML='';
       const tot=el('div','total');tot.appendChild(el('span',null,'這次合計'));tot.appendChild(el('b',null,money(t)));box.appendChild(tot);
       const nx=el('div','next');const hasNow=got.some(x=>x.kind==='現貨'),hasPre=got.some(x=>x.kind!=='現貨');
       nx.appendChild(el('b',null,'接下來'));
-      if(hasNow)nx.appendChild(el('div',null,'① 現貨已幫你保留 → 到「明細・結單」一鍵複製結單訊息，私訊 Jacky 開賣貨便'));
+      if(hasNow)nx.appendChild(el('div',null,'① 現貨照登記時間先後幫你保留（記事本、賣貨便同時在賣，若被搶先 Jacky 會私訊你）→ 到「明細・結單」一鍵複製結單訊息，私訊 Jacky 開賣貨便'));
       if(hasPre)nx.appendChild(el('div',null,(hasNow?'② ':'① ')+'預購買到後會改成「已買」，到時候再一起結單'));
       box.appendChild(nx)}
     if(bad.length){const b=el('div','bad');b.appendChild(document.createTextNode('⚠ 這些沒有登記到：'));bad.forEach(x=>{b.appendChild(document.createElement('br'));b.appendChild(document.createTextNode(disp(x.code)+' '+(x.title||'')+'：'+x.why))});box.appendChild(b)}
