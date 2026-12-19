@@ -52,11 +52,21 @@
 .line .r small{display:block;color:var(--sub);font-weight:400}
 .res .good{background:#e3f5ea;color:var(--green);border-radius:12px;padding:12px;font-weight:700;line-height:1.6}
 .res .bad{background:#fff1f1;color:var(--red);border-radius:12px;padding:12px;font-weight:700;line-height:1.6;margin-top:10px}
+.grp{margin-top:22px;font-size:20px;font-weight:900;color:#14285a;display:flex;align-items:center;gap:8px}
+.grp:before{content:"";width:6px;height:22px;border-radius:3px;background:var(--red)}
+.date{font-size:12px;font-weight:700;background:#fff;color:#14285a;border-radius:20px;padding:2px 8px;margin-right:6px;white-space:nowrap}
+.ptitle2{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 2px 2px}
+.cats button{font-size:13px;padding:6px 10px;border-radius:20px;background:#fff;color:var(--sub);border:1.5px solid var(--line)}
+.cats button.on{background:#14285a;color:#fff;border-color:#14285a}
+.chd{font-size:15px;font-weight:800;color:#14285a;margin:14px 4px 0;display:flex;justify-content:space-between}
+.chd span{font-size:12px;color:var(--sub);font-weight:400}
+.live{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
 </style></head><body>
 <header class="bar"><h1>Nikki 代購｜線上下單</h1><p>選好數量按下單，會直接登記到你的明細</p><div class="tabs" id="tabs"></div></header>
 <div class="wrap">
   <div class="how"><b>怎麼下單：</b>按 ＋ 選數量 → 下面按「去下單」→ 打你的 <b>LINE 名字</b>＋<b>4 位數密碼</b>（跟查詢頁同一組）。<br>現貨會直接幫你保留；預購 1/12 開賣，買到才收款。</div>
-  <div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
+  <div class="live" id="live"></div><div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
   <p class="foot">有問題請私訊 Jacky<br><a href="index.html">查我的訂單 →</a></p>
 </div>
 <div class="cart"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>去下單</button></div></div>
@@ -94,28 +104,37 @@ function load(){try{CART=JSON.parse(localStorage.getItem('nikki_cart')||'{}')}ca
 function keep(){try{localStorage.setItem('nikki_cart',JSON.stringify(CART))}catch(e){}}
 function picOf(p){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
 function maxOf(p){let m=20;if(p.left!=null)m=Math.min(m,p.left);if(p.limit)m=Math.min(m,p.limit);return m}
+function prodRow(p){
+  const out=p.left===0;const row=el('div','prod'+(out?' out':''));row.appendChild(picOf(p));
+  const m=el('div','mid');const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
+  top.appendChild(el('span','ktag '+(p.kind==='現貨'?'now':'pre'),p.kind));
+  if(p.left!=null)top.appendChild(el('span','ktag '+(out?'sold':'left'),out?'已售完':'剩 '+p.left));
+  if(p.limit)top.appendChild(el('span','ktag left','每人限 '+p.limit));
+  m.appendChild(top);m.appendChild(el('div','ptitle',p.title));if(p.sub)m.appendChild(el('div','psub',p.sub));m.appendChild(el('div','pprice',money(p.price)));row.appendChild(m);
+  const st=el('div','step');
+  if(!out){const plus=el('button','add','＋');const q=el('div','q'+(CART[p.code]?'':' z'),CART[p.code]||'0');const minus=el('button',null,'－');
+    plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
+    minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
+    st.appendChild(plus);st.appendChild(q);st.appendChild(minus)}
+  row.appendChild(st);return row}
+let OPEN={},CATSEL={};
 function render(){
-  const L=$('list');L.innerHTML='';const tabs=$('tabs');tabs.innerHTML='';
-  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,items:[]};posts.push(g)}g.items.push(p)});
+  const L=$('list');document.querySelectorAll('details.post').forEach(d=>{OPEN[d.dataset.k]=d.open});L.innerHTML='';const tabs=$('tabs');tabs.innerHTML='';
+  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});
+  let lastG=null,first=Object.keys(OPEN).length===0;
   posts.forEach((g,i)=>{
-    const id='p'+i;const a=el('a',null,g.name.replace(/（.*）/,''));a.href='#'+id;a.onclick=()=>{$(id).open=true};tabs.appendChild(a);
-    const d=el('details','post');d.id=id;if(i<2)d.open=true;
-    const s=el('summary');const t=el('span',null,g.name);const r=el('span','cnt',g.items.length+' 款 ');const ar=el('span','arr','›');r.appendChild(ar);s.appendChild(t);s.appendChild(r);d.appendChild(s);
+    if(g.grp!==lastG){L.appendChild(el('div','grp',g.grp||'其他'));lastG=g.grp}
+    const id='p'+i;const a=el('a',null,(g.date?g.date+' ':'')+g.name.replace(/（.*）/,''));a.href='#'+id;a.onclick=()=>{$(id).open=true};tabs.appendChild(a);
+    const d=el('details','post');d.id=id;d.dataset.k=g.name;d.open=first?i<2:!!OPEN[g.name];
+    const s=el('summary');const t=el('span','ptitle2');if(g.date)t.appendChild(el('span','date',g.date+' 上架'));t.appendChild(document.createTextNode(g.name));
+    const r=el('span','cnt',g.items.length+' 款 ');r.appendChild(el('span','arr','›'));s.appendChild(t);s.appendChild(r);d.appendChild(s);
     if(g.items[0].note)d.appendChild(el('div','pnote',g.items[0].note));
-    g.items.forEach(p=>{
-      const out=p.left===0;const row=el('div','prod'+(out?' out':''));row.appendChild(picOf(p));
-      const m=el('div','mid');const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
-      top.appendChild(el('span','ktag '+(p.kind==='現貨'?'now':'pre'),p.kind));
-      if(p.left!=null)top.appendChild(el('span','ktag '+(out?'sold':'left'),out?'已售完':'剩 '+p.left));
-      if(p.limit)top.appendChild(el('span','ktag left','每人限 '+p.limit));
-      m.appendChild(top);m.appendChild(el('div','ptitle',p.title));if(p.sub)m.appendChild(el('div','psub',p.sub));m.appendChild(el('div','pprice',money(p.price)));row.appendChild(m);
-      const st=el('div','step');
-      if(!out){const plus=el('button','add','＋');const q=el('div','q'+(CART[p.code]?'':' z'),CART[p.code]||'0');const minus=el('button',null,'－');
-        plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
-        minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
-        st.appendChild(plus);st.appendChild(q);st.appendChild(minus)}
-      row.appendChild(st);d.appendChild(row)});
-    L.appendChild(d)});
+    const cats=[...new Set(g.items.map(x=>x.cat||'其他'))];const body=el('div');
+    const draw=()=>{body.innerHTML='';const cs=CATSEL[g.name]||'全部';
+      cats.filter(c=>cs==='全部'||c===cs).forEach(c=>{const its=g.items.filter(x=>(x.cat||'其他')===c);if(cats.length>1){const h=el('div','chd',c);h.appendChild(el('span',null,its.length+' 款'));body.appendChild(h)}its.forEach(p=>body.appendChild(prodRow(p)))})};
+    if(cats.length>1){const cb=el('div','cats');['全部',...cats].forEach(c=>{const b=el('button',(CATSEL[g.name]||'全部')===c?'on':null,c);b.onclick=()=>{CATSEL[g.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});d.appendChild(cb)}
+    draw();d.appendChild(body);L.appendChild(d)});
+  const t=new Date();$('live').textContent='即時庫存・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新（每分鐘自動更新）';
   sum()}
 function sel(){return Object.entries(CART).map(([c,q])=>({p:CAT.find(x=>x.code===c),q})).filter(x=>x.p&&x.p.left!==0)}
 function sum(){const s=sel();const n=s.reduce((a,x)=>a+x.q,0),t=s.reduce((a,x)=>a+x.q*x.p.price,0);$('cnum').textContent=n?'已選 '+n+' 件':'還沒選';$('csum').textContent=money(t);$('go').disabled=!n}
@@ -154,4 +173,5 @@ $('send').onclick=async()=>{const pin=$('pin').value.trim();
   catch(e){$('m2').textContent=e.message}finally{$('send').disabled=false}};
 async function boot(){load();try{CAT=await rpc('dg_catalog_list',{});render()}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
 boot();
+setInterval(async()=>{if(!$('sheet').classList.contains('hidden'))return;try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});render();window.scrollTo(0,y)}catch(e){}},60000);
 </script></body></html>
