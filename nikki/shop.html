@@ -88,6 +88,32 @@
 .tile .step .q{font-size:18px}
 .tile .soldout{margin-top:6px;text-align:center;font-size:13px;color:var(--gray);padding:8px 0}
 .empty{background:#fff;border-radius:14px;padding:16px;margin-top:10px;color:var(--sub);text-align:center}
+
+.psec{margin-top:14px}
+.psec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:2px solid #d5def3}
+.psec>summary::-webkit-details-marker{display:none}
+.psec>summary b{font-size:18px;color:#14285a;display:flex;align-items:center;gap:8px}
+.psec>summary b:before{content:"";width:5px;height:18px;border-radius:3px;background:var(--red)}
+.psec>summary span{font-size:13px;color:var(--sub)}
+.psec>summary .arr{display:inline-block;margin-left:6px;transition:transform .2s;font-size:16px}
+.psec[open]>summary .arr{transform:rotate(90deg)}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pc{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,40,90,.06);cursor:pointer;display:flex;flex-direction:column}
+.pc .mos{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#eef2fb;aspect-ratio:4/3}.pc .mos.one{grid-template-columns:1fr}
+.pc .mos img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.pc .pt{padding:8px 10px 10px}
+.pc .pt .date{background:#eef2fb;font-size:11px}
+.pc .pt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;margin-top:5px;color:var(--ink);min-height:2.8em}
+.pc .pt small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+.pv-hd{background:#14285a;color:#fff;border-radius:14px;padding:12px 14px;margin-top:6px}
+.pv-hd button{background:rgba(255,255,255,.16);color:#fff;font-size:14px;padding:7px 12px;border-radius:10px}
+.pv-hd h3{margin:10px 0 0;font-size:19px;line-height:1.4}
+.pv-hd small{display:block;color:#c8d4f5;font-size:13px;margin-top:4px}
+.cats.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats.one::-webkit-scrollbar{display:none}
+.cats.one button{flex:none}
+.pnav{display:flex;gap:8px;margin-top:14px}
+.pnav button{flex:1;background:#fff;color:#14285a;border:1.5px solid var(--line);font-size:14px;padding:10px 6px;border-radius:12px;line-height:1.3}
 </style></head><body>
 <header class="bar"><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></header>
 <div class="wrap">
@@ -112,7 +138,7 @@
    <div class="sumbox"><div><small>已買到・可結單</small><b id="s1" style="color:var(--green)">—</b></div><div><small>還在待買</small><b id="s2" style="color:var(--orange)">—</b></div></div>
    <a class="btn ghost golist" href="index.html">看我的明細・結單 →</a>
   </div>
-  <div class="how"><b>怎麼登記：</b>按 ＋ 選數量 → 下面按「確認登記」就好。<br>先點上面選團，再點記事本那篇；可以直接搜尋編號。現貨會直接幫你保留；預購買到才收款。</div>
+  <div class="how"><b>怎麼登記：</b>按 ＋ 選數量 → 下面按「確認登記」就好。<br>先點上面選團，再點想看的記事本；也可以直接搜尋編號。現貨會直接幫你保留；預購買到才收款。</div>
   <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號或品名（例：T150、維尼）" autocomplete="off"></div></div>
   <div class="live" id="live"></div><div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
   <p class="foot">有問題請私訊 Jacky</p>
@@ -153,25 +179,42 @@ function prodRow(p){
   plus.onclick=()=>{const n=(CART[p.code]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[p.code]=n;keep();q.textContent=n;q.className='q';sum()};
   minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
   st.appendChild(minus);st.appendChild(q);st.appendChild(plus);row.appendChild(st);return row}
-let OPEN=null,CATSEL={},GSEL=null,QS='';
+let CATSEL={},GSEL=null,QS='',PV=null,SECO={};
 function grid(items){const g=el('div','grid');[...items.filter(p=>p.left!==0),...items.filter(p=>p.left===0)].forEach(p=>g.appendChild(prodRow(p)));return g}
+function postsOf(){const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'其他',sec:p.sec||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});return posts}
+function openPost(name,push){PV=name;if(push!==false){try{history.pushState({pv:name},'','#'+encodeURIComponent(name))}catch(e){}}render();window.scrollTo(0,$('gbar').offsetTop-4)}
+function closePost(){if(history.state&&history.state.pv){history.back()}else{PV=null;render()}}
+window.addEventListener('popstate',e=>{PV=e.state&&e.state.pv||null;render();window.scrollTo(0,$('gbar').offsetTop-4)});
 function render(){
-  const L=$('list');L.innerHTML='';
-  const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});
+  const L=$('list');L.innerHTML='';const posts=postsOf();
   const grps=[...new Set(posts.map(x=>x.grp))];if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
-  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const n=CAT.filter(x=>(x.grp||'其他')===gn).length;const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,n+' 款'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';OPEN=null;render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
-  if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')).toLowerCase().replace(/[.\s]/g,'').includes(k));
+  const cur=PV&&posts.find(x=>x.name===PV);if(PV&&!cur)PV=null;if(cur)GSEL=cur.grp;
+  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const ps=posts.filter(x=>x.grp===gn);const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,ps.length+' 篇'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';if(PV){PV=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
+  if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')+p.post).toLowerCase().replace(/[.\s]/g,'').includes(k));
     if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
-  posts.filter(g=>g.grp===GSEL).forEach((g,i)=>{
-    const d=el('details','post');d.dataset.k=g.name;d.open=OPEN===null?i===0:OPEN===g.name;
-    d.addEventListener('toggle',()=>{if(d.open){OPEN=g.name;L.querySelectorAll('details.post').forEach(x=>{if(x!==d)x.open=false});setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),30)}else if(OPEN===g.name)OPEN='';});
-    const s=el('summary');const t=el('span','ptitle2');if(g.date)t.appendChild(el('span','date',g.date+' 上架'));t.appendChild(document.createTextNode(g.name));
-    const r=el('span','cnt',g.items.length+' 款 ');r.appendChild(el('span','arr','›'));s.appendChild(t);s.appendChild(r);d.appendChild(s);
-    if(g.items[0].note)d.appendChild(el('div','pnote',g.items[0].note));
-    const cats=[...new Set(g.items.map(x=>x.cat||'其他'))];const body=el('div');
-    const draw=()=>{body.innerHTML='';const cs=CATSEL[g.name]||cats[0];body.appendChild(grid(g.items.filter(x=>cats.length<2||(x.cat||'其他')===cs)))};
-    if(cats.length>1){const cb=el('div','cats');cats.forEach(c=>{const n=g.items.filter(x=>(x.cat||'其他')===c).length;const b=el('button',(CATSEL[g.name]||cats[0])===c?'on':null,c+' '+n);b.onclick=()=>{CATSEL[g.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});d.appendChild(cb)}
-    draw();d.appendChild(body);L.appendChild(d)});
+  if(cur){ // 單篇
+    const h=el('div','pv-hd');const bk=el('button',null,'‹ 回目錄');bk.onclick=closePost;h.appendChild(bk);
+    h.appendChild(el('h3',null,cur.name));h.appendChild(el('small',null,(cur.date?cur.date+' 上架・':'')+cur.items.length+' 款'+(cur.items[0].note?'・'+cur.items[0].note:'')));L.appendChild(h);
+    const cats=[...new Set(cur.items.map(x=>x.cat||'其他'))];const body=el('div');
+    const draw=()=>{body.innerHTML='';const cs=CATSEL[cur.name]||'全部';body.appendChild(grid(cur.items.filter(x=>cs==='全部'||(x.cat||'其他')===cs)))};
+    if(cats.length>1){const cb=el('div','cats one');['全部',...cats].forEach(c=>{const n=c==='全部'?cur.items.length:cur.items.filter(x=>(x.cat||'其他')===c).length;const b=el('button',(CATSEL[cur.name]||'全部')===c?'on':null,c+' '+n);b.onclick=()=>{CATSEL[cur.name]=c;cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};cb.appendChild(b)});L.appendChild(cb)}
+    draw();L.appendChild(body);
+    const same=posts.filter(x=>x.grp===cur.grp);const i=same.indexOf(cur);const nav=el('div','pnav');
+    if(i>0){const p=el('button',null,'‹ '+same[i-1].name);p.onclick=()=>openPost(same[i-1].name);nav.appendChild(p)}
+    const m=el('button',null,'回目錄');m.onclick=closePost;nav.appendChild(m);
+    if(i<same.length-1){const n=el('button',null,same[i+1].name+' ›');n.onclick=()=>openPost(same[i+1].name);nav.appendChild(n)}
+    L.appendChild(nav);stamp();sum();return}
+  // 目錄：分區 → 記事本卡片
+  const mine=posts.filter(x=>x.grp===GSEL);const secs=[...new Set(mine.map(x=>x.sec))];
+  secs.forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
+    const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(secs.length<=3||si===0);d.addEventListener('toggle',()=>{SECO[key]=d.open});
+    const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span',null,ps.length+' 篇・'+n+' 款');r.appendChild(el('span','arr','›'));sm.appendChild(r);d.appendChild(sm);
+    const g=el('div','dir');ps.forEach(pst=>{const c=el('div','pc');const mos=el('div','mos');
+      {const av4=pst.items.filter(x=>x.left!==0);const pick=av4.length>=4?av4.slice(0,4):av4.slice(0,1);if(pick.length<4)mos.classList.add('one');pick.forEach(x=>{const im=new Image();im.loading='lazy';im.alt='';im.src=x.img;im.onerror=()=>{im.style.visibility='hidden'};mos.appendChild(im)})};c.appendChild(mos);
+      const pt=el('div','pt');if(pst.date)pt.appendChild(el('span','date',pst.date+' 上架'));pt.appendChild(el('b',null,pst.name));
+      const av=pst.items.filter(x=>x.left!==0).length;pt.appendChild(el('small',null,pst.items.length+' 款'+(av<pst.items.length?'・可買 '+av:'')));c.appendChild(pt);
+      c.onclick=()=>openPost(pst.name);g.appendChild(c)});
+    d.appendChild(g);L.appendChild(d)});
   stamp();sum()}
 function stamp(){const t=new Date();$('live').textContent='即時庫存・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新'}
 let qt;document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(qt);qt=setTimeout(()=>{QS=e.target.value.trim();render()},250)});
@@ -222,7 +265,7 @@ $('send').onclick=async()=>{const [n,pin]=creds();const items=sel().map(x=>({cod
 async function refreshMe(){const [n,p]=creds();if(!n||!p)return;try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){ME=r;summary(r.items)}}catch(e){}}
 async function loadCat(){try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});render();window.scrollTo(0,y)}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
 async function boot(){load();const [n,p]=creds();$('ln').value=n||'';
-  if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){showMain(r);return}}catch(e){}}
+  if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){const h=decodeURIComponent(location.hash.slice(1));if(h){PV=h;try{history.replaceState({pv:h},'',location.hash)}catch(e){}}showMain(r);return}}catch(e){}}
   showLogin()}
 boot();
 setInterval(()=>{if(ME&&$('sheet').classList.contains('hidden'))loadCat()},60000);
