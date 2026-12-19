@@ -57,12 +57,12 @@ async function load(){
     const [a,b]=await Promise.all([rpc("dg_admin_members",{p_key:K}),rpc("dg_admin_list",{p_key:K})]);
     if(a.s!=="ok"){$("err").textContent="後台連結不對";$("cnt").textContent="";return;}
     const C={};(b.rows||[]).forEach(r=>{if(!ALIAS.has(r.name))C[r.id]=r;});
-    const P={};a.rows.forEach(m=>m.orders.forEach(o=>{if(o.rcv&&m.phone&&o.rcv===m.rcv){const k=m.rcv+"|"+m.phone;(P[k]=P[k]||new Set()).add(m.name);}}));
+    const nn=m=>m.unnamed&&m.name===m.rcv?"沒掛名字的單":m.name;const P={};a.rows.forEach(m=>m.orders.forEach(o=>{if(o.rcv&&m.phone&&o.rcv===m.rcv){const k=m.rcv+"|"+m.phone;(P[k]=P[k]||new Set()).add(nn(m));}}));
     M=a.rows.filter(m=>m.name!=="Nikki 自己").map(m=>{
       const os=m.orders,ok=os.filter(o=>!BAD(o)),c=C[m.cid];
       return {...m,real:ok.length,spent:sum(os,o=>!BAD(o)),done:sum(os,DONE),open:sum(os,o=>!BAD(o)&&!DONE(o)),bad:sum(os,BAD),badn:os.filter(BAD).length,
         un:c?c.bought||0:0,noname:os.every(o=>o.unsure==="名字不確定"),last:Math.max(0,...ok.map(o=>dk(o.date))),first:Math.min(...os.map(o=>dk(o.date))),
-        rc:[...new Set(os.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==m.name)};
+        rc:[...new Set(os.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==nn(m))};
     }).filter(m=>m.real>0).sort((x,y)=>y.spent-x.spent);
     M.forEach((m,i)=>m.rank=i+1); draw();
   }catch(e){$("err").textContent=e.message;$("cnt").textContent="";}
