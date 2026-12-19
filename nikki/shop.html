@@ -68,7 +68,7 @@
 .gbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:10px 0 8px;margin-top:6px}
 .gseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .gseg::-webkit-scrollbar{display:none}
-.gseg button{font-size:14px;padding:8px 4px;line-height:1.3;border-radius:12px;background:#fff;color:#14285a;border:1.5px solid var(--line);font-weight:800}
+.gseg button{font-size:13px;padding:8px 4px;line-height:1.3;border-radius:12px;background:#fff;color:#14285a;border:1.5px solid var(--line);font-weight:800}
 .gseg button.on{background:#14285a;color:#fff;border-color:#14285a}
 .gseg button small{display:block;font-size:11px;font-weight:400;opacity:.75}
 .srch{margin-top:8px;position:relative}
@@ -162,7 +162,8 @@
 <script>
 let CAT=[],CART={},mode=null,who='';
 const $=id=>document.getElementById(id);
-function disp(c){return /^NO\d/.test(c)?'NO.'+c.slice(2):c}
+const DEMO=/demo/.test(location.search);
+function disp(c){c=c.replace(/^DEMO_/,'');return /^NO\d/.test(c)?'NO.'+c.slice(2):c}
 function load(){try{CART=JSON.parse(localStorage.getItem('nikki_cart')||'{}')}catch(e){CART={}}}
 function keep(){try{localStorage.setItem('nikki_cart',JSON.stringify(CART))}catch(e){}}
 function picOf(p){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
@@ -181,15 +182,16 @@ function prodRow(p){
   st.appendChild(minus);st.appendChild(q);st.appendChild(plus);row.appendChild(st);return row}
 let CATSEL={},GSEL=null,QS='',PV=null,SECO={};
 function grid(items){const g=el('div','grid');[...items.filter(p=>p.left!==0),...items.filter(p=>p.left===0)].forEach(p=>g.appendChild(prodRow(p)));return g}
-function postsOf(){const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'其他',sec:p.sec||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});return posts}
-function openPost(name,push){PV=name;if(push!==false){try{history.pushState({pv:name},'','#'+encodeURIComponent(name))}catch(e){}}render();window.scrollTo(0,$('gbar').offsetTop-4)}
+function postsOf(){const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post&&x.grp===(p.grp||'其他'));if(!g){g={name:p.post,grp:p.grp||'其他',sec:p.sec||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});return posts}
+function openPost(name,push){PV=name;if(push!==false){try{history.pushState({pv:name},'','#'+encodeURIComponent(name))}catch(e){}}render();toTop()}
 function closePost(){if(history.state&&history.state.pv){history.back()}else{PV=null;render()}}
-window.addEventListener('popstate',e=>{PV=e.state&&e.state.pv||null;render();window.scrollTo(0,$('gbar').offsetTop-4)});
+window.addEventListener('popstate',e=>{PV=e.state&&e.state.pv||null;render();toTop()});
+function toTop(){const y=$('list').getBoundingClientRect().top+window.scrollY-$('gbar').offsetHeight-6;window.scrollTo(0,Math.max(0,y))}
 function render(){
   const L=$('list');L.innerHTML='';const posts=postsOf();
   const grps=[...new Set(posts.map(x=>x.grp))];if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
-  const cur=PV&&posts.find(x=>x.name===PV);if(PV&&!cur)PV=null;if(cur)GSEL=cur.grp;
-  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const ps=posts.filter(x=>x.grp===gn);const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,ps.length+' 篇'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';if(PV){PV=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
+  const cur=PV&&(posts.find(x=>x.name===PV&&x.grp===GSEL)||posts.find(x=>x.name===PV));if(PV&&!cur)PV=null;if(cur)GSEL=cur.grp;
+  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const ps=posts.filter(x=>x.grp===gn);const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,ps.length+' 篇'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';if(PV){PV=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}render();toTop()};seg.appendChild(b)});
   if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')+p.post).toLowerCase().replace(/[.\s]/g,'').includes(k));
     if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
   if(cur){ // 單篇
@@ -249,7 +251,7 @@ function openSheet(){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
   $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeSheet(){$('sheet').classList.add('hidden');document.body.style.overflow=''}
 $('go').onclick=openSheet;$('close').onclick=closeSheet;
-$('send').onclick=async()=>{const [n,pin]=creds();const items=sel().map(x=>({code:x.p.code,qty:x.q}));$('send').disabled=true;$('m2').textContent='';
+$('send').onclick=async()=>{if(DEMO){$('m2').textContent='這是示範畫面，不會真的登記';return}const [n,pin]=creds();const items=sel().map(x=>({code:x.p.code,qty:x.q}));$('send').disabled=true;$('m2').textContent='';
   try{const r=await rpc('dg_shop_order',{p_name:n,p_pin:pin,p_items:items});
     if(r.s==='wrong'||r.s==='locked'||r.s==='need_pin'){$('m2').textContent='登入過期，請重新登入';try{localStorage.removeItem('nk_pin')}catch(e){};setTimeout(()=>{closeSheet();showLogin()},1200);return}
     if(r.s!=='ok'){$('m2').textContent='沒有成功（'+r.s+'），請私訊 Jacky';return}
@@ -263,8 +265,8 @@ $('send').onclick=async()=>{const [n,pin]=creds();const items=sel().map(x=>({cod
     refreshMe();loadCat()}
   catch(e){$('m2').textContent=e.message}finally{$('send').disabled=false}};
 async function refreshMe(){const [n,p]=creds();if(!n||!p)return;try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){ME=r;summary(r.items)}}catch(e){}}
-async function loadCat(){try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});render();window.scrollTo(0,y)}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
-async function boot(){load();const [n,p]=creds();$('ln').value=n||'';
+async function loadCat(){try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});if(DEMO){try{const dm=await (await fetch('shop/demo.json?v=2')).json();const G='東京團（示範）';const cp=CAT.map(x=>Object.assign({},x,{code:'DEMO_'+x.code,grp:G}));dm.forEach(x=>x.grp=G);CAT=cp.concat(dm).concat(CAT);CAT.sort((a,b)=>(a.grp===G?0:1)-(b.grp===G?0:1))}catch(e){}}render();window.scrollTo(0,y)}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
+async function boot(){load();if(DEMO){document.querySelector('.bar p').textContent='⚠ 示範畫面：模擬一團 30 篇記事本，不能真的下單';showMain({s:'ok',name:'示範',items:[]});return}const [n,p]=creds();$('ln').value=n||'';
   if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){const h=decodeURIComponent(location.hash.slice(1));if(h){PV=h;try{history.replaceState({pv:h},'',location.hash)}catch(e){}}showMain(r);return}}catch(e){}}
   showLogin()}
 boot();
