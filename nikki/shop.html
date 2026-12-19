@@ -51,6 +51,8 @@
 .line .r{text-align:right;font-weight:800}
 .line .r small{display:block;color:var(--sub);font-weight:400}
 .res .good{background:#e3f5ea;color:var(--green);border-radius:12px;padding:12px;font-weight:700;line-height:1.6}
+.golist{display:block;text-align:center;text-decoration:none;margin-top:12px}
+.me .nm:before{content:"嗨，";font-weight:400;font-size:16px}
 .res .bad{background:#fff1f1;color:var(--red);border-radius:12px;padding:12px;font-weight:700;line-height:1.6;margin-top:10px}
 .grp{margin-top:22px;font-size:20px;font-weight:900;color:#14285a;display:flex;align-items:center;gap:8px}
 .grp:before{content:"";width:6px;height:22px;border-radius:3px;background:var(--red)}
@@ -63,34 +65,44 @@
 .chd span{font-size:12px;color:var(--sub);font-weight:400}
 .live{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
 </style></head><body>
-<header class="bar"><h1>Nikki 代購｜線上下單</h1><p>選好數量按下單，會直接登記到你的明細</p><div class="tabs" id="tabs"></div></header>
+<header class="bar"><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p><div class="tabs hidden" id="tabs"></div></header>
 <div class="wrap">
-  <div class="how"><b>怎麼下單：</b>按 ＋ 選數量 → 下面按「去下單」→ 打你的 <b>LINE 名字</b>＋<b>4 位數密碼</b>（跟查詢頁同一組）。<br>現貨會直接幫你保留；預購 1/12 開賣，買到才收款。</div>
+ <div class="card" id="L1">
+  <h2>先登入</h2>
+  <p class="hint">打你在 LINE 群組的名字＋4 位數密碼（跟查詢頁同一組）。<b>登入一次就會記住</b>，下次打開直接選商品。</p>
+  <div class="field"><label for="ln">LINE 名字</label><input id="ln" autocomplete="off" placeholder="例：小美"></div>
+  <button class="btn" id="lgo">下一步</button>
+  <div class="msg err" id="lm1"></div>
+ </div>
+ <div class="card hidden" id="L2">
+  <div class="who"><span class="nm" id="lwho"></span><button class="link" id="lback">換名字</button></div>
+  <p class="hint" id="lhint"></p>
+  <div class="field"><label for="lp" id="lpl">4 位數密碼</label><input id="lp" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="field hidden" id="lp2f"><label for="lp2">再輸入一次</label><input id="lp2" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <button class="btn ok" id="lok">登入</button>
+  <div class="msg err" id="lm2"></div>
+ </div>
+ <div class="hidden" id="main">
+  <div class="card me">
+   <div class="who"><span class="nm" id="mename"></span><button class="link" id="logout">登出</button></div>
+   <div class="sumbox"><div><small>已買到・可結單</small><b id="s1" style="color:var(--green)">—</b></div><div><small>還在待買</small><b id="s2" style="color:var(--orange)">—</b></div></div>
+   <a class="btn ghost golist" href="index.html">看我的明細・結單 →</a>
+  </div>
+  <div class="how"><b>怎麼登記：</b>按 ＋ 選數量 → 下面按「確認登記」就好。<br>現貨會直接幫你保留；預購 1/12 開賣，買到才收款。</div>
   <div class="live" id="live"></div><div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
-  <p class="foot">有問題請私訊 Jacky<br><a href="index.html">查我的訂單 →</a></p>
+  <p class="foot">有問題請私訊 Jacky</p>
+ </div>
 </div>
-<div class="cart"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>去下單</button></div></div>
+<div class="cart hidden" id="cartbar"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>確認登記</button></div></div>
 
 <div class="sheet hidden" id="sheet"><div class="box">
   <div class="hd"><h2 id="shTitle">確認下單</h2><button class="x" id="close">關閉</button></div>
   <div id="step1">
     <div id="lines"></div>
     <div class="total"><span>合計（不含運費）</span><b id="tsum">$0</b></div>
-    <div class="card">
-      <div class="field"><label for="nm">你的 LINE 名字（照群組裡的名字）</label><input id="nm" autocomplete="off" placeholder="例：小美"></div>
-      <button class="btn" id="next">下一步</button>
-      <div class="msg err" id="m1"></div>
-    </div>
-  </div>
-  <div id="step2" class="hidden">
-    <div class="card">
-      <div class="who"><span class="nm" id="who"></span><button class="link" id="back">不是我</button></div>
-      <p class="hint" id="pinHint"></p>
-      <div class="field"><label for="pin" id="pl">4 位數密碼</label><input id="pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
-      <div class="field hidden" id="pin2f"><label for="pin2">再輸入一次</label><input id="pin2" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
-      <button class="btn ok" id="send">確認下單</button>
-      <div class="msg err" id="m2"></div>
-    </div>
+    <p class="hint" style="margin-top:10px" id="forwho"></p>
+    <button class="btn ok" id="send">確認登記</button>
+    <div class="msg err" id="m2"></div>
   </div>
   <div id="step3" class="hidden res"></div>
 </div></div>
@@ -138,40 +150,53 @@ function render(){
   sum()}
 function sel(){return Object.entries(CART).map(([c,q])=>({p:CAT.find(x=>x.code===c),q})).filter(x=>x.p&&x.p.left!==0)}
 function sum(){const s=sel();const n=s.reduce((a,x)=>a+x.q,0),t=s.reduce((a,x)=>a+x.q*x.p.price,0);$('cnum').textContent=n?'已選 '+n+' 件':'還沒選';$('csum').textContent=money(t);$('go').disabled=!n}
+let ME=null;
+function store(n,p){try{localStorage.setItem('nk_name',n);localStorage.setItem('nk_pin',p)}catch(e){}}
+function creds(){try{return [localStorage.getItem('nk_name'),localStorage.getItem('nk_pin')]}catch(e){return [null,null]}}
+function summary(items){const q=x=>+x.qty||1;const ok=(items||[]).filter(x=>x.state==='已買'),w=(items||[]).filter(x=>x.state==='待買');
+  $('s1').textContent=money(ok.reduce((a,x)=>a+x.price*q(x),0));$('s2').textContent=w.reduce((a,x)=>a+q(x),0)+' 件'}
+function showMain(r){ME=r;$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');$('tabs').classList.remove('hidden');$('cartbar').classList.remove('hidden');loadCat()}
+function showLogin(){$('main').classList.add('hidden');$('tabs').classList.add('hidden');$('cartbar').classList.add('hidden');$('L2').classList.add('hidden');$('L1').classList.remove('hidden');window.scrollTo(0,0)}
+$('lgo').onclick=async()=>{const n=$('ln').value.trim();$('lm1').textContent='';if(!n){$('lm1').textContent='請輸入 LINE 名字';return}
+  $('lgo').disabled=true;try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;$('lwho').textContent=r.name||n;$('lp').value='';$('lp2').value='';$('lm2').textContent='';
+   if(mode==='need_pin'){$('lpl').textContent='4 位數密碼';$('lhint').textContent='輸入你之前設定的 4 位數密碼（查詢頁同一組）。忘記請私訊 Jacky 重設。';$('lp2f').classList.add('hidden')}
+   else{$('lpl').textContent='設定 4 位數密碼';$('lhint').textContent=(mode==='new'?'第一次使用，請確認名字跟 LINE 群組裡一樣。':'第一次使用。')+'請設定一組 4 位數密碼，之後登記、查明細都用這組。';$('lp2f').classList.remove('hidden')}
+   $('L1').classList.add('hidden');$('L2').classList.remove('hidden')}catch(e){$('lm1').textContent=e.message}finally{$('lgo').disabled=false}};
+$('lback').onclick=()=>{$('L2').classList.add('hidden');$('L1').classList.remove('hidden')};
+$('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$('lm2').textContent='';
+  if(!/^\d{4}$/.test(p)){$('lm2').textContent='密碼要 4 位數字';return}
+  if(mode!=='need_pin'&&p!==$('lp2').value.trim()){$('lm2').textContent='兩次密碼不一樣';return}
+  $('lok').disabled=true;try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});
+   if(r.s==='wrong'){$('lm2').textContent='密碼不對（還可以試 '+r.left+' 次）。忘記請私訊 Jacky';return}
+   if(r.s==='locked'){$('lm2').textContent='錯太多次已鎖住，請私訊 Jacky 解鎖';return}
+   if(r.s!=='ok'){$('lm2').textContent='登入失敗，請再試一次';return}
+   store(r.name,p);showMain(r)}catch(e){$('lm2').textContent=e.message}finally{$('lok').disabled=false}};
+$('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
 function openSheet(){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
   s.forEach(({p,q})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+p.kind));tt.appendChild(document.createTextNode(p.title));r.appendChild(tt);const rr=el('div','r','×'+q);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
-  $('tsum').textContent=money(t);['step2','step3'].forEach(i=>$(i).classList.add('hidden'));$('step1').classList.remove('hidden');$('shTitle').textContent='確認下單';$('m1').textContent='';
-  try{$('nm').value=localStorage.getItem('nikki_name')||''}catch(e){}
+  $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。現貨直接幫你保留，預購買到才收款。';
+  $('step3').classList.add('hidden');$('step1').classList.remove('hidden');$('shTitle').textContent='確認登記';$('m2').textContent='';
   $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeSheet(){$('sheet').classList.add('hidden');document.body.style.overflow=''}
 $('go').onclick=openSheet;$('close').onclick=closeSheet;
-$('next').onclick=async()=>{const n=$('nm').value.trim();if(!n){$('m1').textContent='請輸入 LINE 名字';return}
-  $('next').disabled=true;$('m1').textContent='';
-  try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;who=r.name||n;
-    $('who').textContent=who;$('pin').value='';$('pin2').value='';$('m2').textContent='';
-    if(mode==='need_pin'){$('pl').textContent='4 位數密碼';$('pinHint').textContent='輸入你在查詢頁設定的 4 位數密碼。';$('pin2f').classList.add('hidden')}
-    else{$('pl').textContent='設定 4 位數密碼';$('pinHint').textContent=(mode==='new'?'第一次在這裡下單，請確認名字跟 LINE 群組裡一樣，':'第一次使用，')+'請設定一組 4 位數密碼，之後下單、查訂單都用這組。';$('pin2f').classList.remove('hidden')}
-    $('step1').classList.add('hidden');$('step2').classList.remove('hidden')}
-  catch(e){$('m1').textContent=e.message}finally{$('next').disabled=false}};
-$('back').onclick=()=>{$('step2').classList.add('hidden');$('step1').classList.remove('hidden')};
-$('send').onclick=async()=>{const pin=$('pin').value.trim();
-  if(!/^\d{4}$/.test(pin)){$('m2').textContent='密碼要 4 位數字';return}
-  if(mode!=='need_pin'&&pin!==$('pin2').value.trim()){$('m2').textContent='兩次密碼不一樣';return}
-  const items=sel().map(x=>({code:x.p.code,qty:x.q}));$('send').disabled=true;$('m2').textContent='';
-  try{const r=await rpc('dg_shop_order',{p_name:$('nm').value.trim(),p_pin:pin,p_items:items});
-    if(r.s==='wrong'){$('m2').textContent='密碼不對（還可以試 '+r.left+' 次）。忘記密碼請私訊 Jacky';return}
-    if(r.s==='locked'){$('m2').textContent='錯太多次，請私訊 Jacky 重設密碼';return}
+$('send').onclick=async()=>{const [n,pin]=creds();const items=sel().map(x=>({code:x.p.code,qty:x.q}));$('send').disabled=true;$('m2').textContent='';
+  try{const r=await rpc('dg_shop_order',{p_name:n,p_pin:pin,p_items:items});
+    if(r.s==='wrong'||r.s==='locked'||r.s==='need_pin'){$('m2').textContent='登入過期，請重新登入';try{localStorage.removeItem('nk_pin')}catch(e){};setTimeout(()=>{closeSheet();showLogin()},1200);return}
     if(r.s!=='ok'){$('m2').textContent='沒有成功（'+r.s+'），請私訊 Jacky';return}
-    try{localStorage.setItem('nikki_name',r.name)}catch(e){}
     const box=$('step3');box.innerHTML='';const got=r.got||[],bad=r.bad||[];
-    if(got.length){const g=el('div','good');g.appendChild(document.createTextNode('✅ '+r.name+'，已幫你登記：'));got.forEach(x=>{g.appendChild(document.createElement('br'));g.appendChild(document.createTextNode(disp(x.code)+' '+x.title+' ×'+x.qty+'（'+x.kind+'）'))});box.appendChild(g)}
+    if(got.length){const g=el('div','good');g.appendChild(document.createTextNode('✅ 已幫你登記：'));got.forEach(x=>{g.appendChild(document.createElement('br'));g.appendChild(document.createTextNode(disp(x.code)+' '+x.title+' ×'+x.qty+'（'+x.kind+'）'))});box.appendChild(g)}
     if(bad.length){const b=el('div','bad');b.appendChild(document.createTextNode('⚠ 這些沒有登記到：'));bad.forEach(x=>{b.appendChild(document.createElement('br'));b.appendChild(document.createTextNode(disp(x.code)+' '+(x.title||'')+'：'+x.why))});box.appendChild(b)}
-    box.appendChild(el('p','hint','明細會同步到查詢頁；現貨會開賣貨便給你，預購買到才收款。'));
-    const back=el('button','btn ghost','繼續逛');back.onclick=()=>{closeSheet();boot()};box.appendChild(back);
+    const go2=el('a','btn ghost golist','看我的明細・結單 →');go2.href='index.html';box.appendChild(go2);
+    const back=el('button','btn','繼續逛');back.onclick=()=>{closeSheet()};box.appendChild(back);
     got.forEach(x=>{delete CART[x.code]});keep();
-    $('shTitle').textContent='下單完成';$('step2').classList.add('hidden');box.classList.remove('hidden')}
+    $('shTitle').textContent='登記完成';$('step1').classList.add('hidden');box.classList.remove('hidden');
+    refreshMe();loadCat()}
   catch(e){$('m2').textContent=e.message}finally{$('send').disabled=false}};
-async function boot(){load();try{CAT=await rpc('dg_catalog_list',{});render()}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
+async function refreshMe(){const [n,p]=creds();if(!n||!p)return;try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){ME=r;summary(r.items)}}catch(e){}}
+async function loadCat(){try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});render();window.scrollTo(0,y)}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
+async function boot(){load();const [n,p]=creds();$('ln').value=n||'';
+  if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){showMain(r);return}}catch(e){}}
+  showLogin()}
 boot();
-setInterval(async()=>{if(!$('sheet').classList.contains('hidden'))return;try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});render();window.scrollTo(0,y)}catch(e){}},60000);
+setInterval(()=>{if(ME&&$('sheet').classList.contains('hidden'))loadCat()},60000);
 </script></body></html>

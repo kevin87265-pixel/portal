@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
 <title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=6"></head><body>
-<header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
+<header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細　<a href="shop.html" style="color:#ffd76a;font-weight:700">去選商品登記 →</a></p></header>
 <div class="wrap">
  <div class="card" id="s1">
   <h2>查詢我的明細</h2>
@@ -112,7 +112,7 @@ async function step2(){
     if(r.s==="locked"){$("m2").textContent="錯太多次已鎖住，請私訊 Jacky 解鎖";return;}
     if(r.s!=="ok"){$("m2").textContent="查詢失敗，請再試一次";return;}
     if(r.lname){NAME=r.lname;PH="";}
-    PIN=p; render(r); show("s3");
+    PIN=p; if(!PH){try{localStorage.setItem("nk_name",r.name||NAME);localStorage.setItem("nk_pin",p);}catch(e){}} render(r); show("s3");
   }catch(e){$("m2").textContent=e.message;}finally{$("go2").disabled=false;}
 }
 let R=null, G=null;
@@ -194,7 +194,8 @@ $("go2").onclick=step2;
 $("phb").onclick=()=>{$("phf").classList.toggle("hidden");};
 $("go1b").onclick=step1b; $("p3").addEventListener("keydown",e=>{if(e.key==="Enter")step1b();}); $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")step2();});
 $("back2").onclick=()=>show("s1");
-$("out").onclick=()=>{PIN="";show("s1");};
+$("out").onclick=()=>{PIN="";try{localStorage.removeItem("nk_pin");}catch(e){}show("s1");};
+(async()=>{try{const n=localStorage.getItem("nk_name"),p=localStorage.getItem("nk_pin");if(n&&p){const r=await rpc("dg_open",{p_name:n,p_pin:p});if(r.s==="ok"){NAME=n;PH="";PIN=p;render(r);show("s3");}}}catch(e){}})();
 $("okb").onclick=()=>reply("ok");
 $("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};
 $("send").onclick=()=>reply("edit");
