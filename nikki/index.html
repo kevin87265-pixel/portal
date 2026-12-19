@@ -2,6 +2,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
 <title>Nikki 代購｜我的訂單</title><link rel="stylesheet" href="style.css?v=6"><style>.btn.goshop{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;margin-top:12px;box-shadow:0 3px 10px rgba(36,87,197,.25)}.miss{white-space:nowrap;font-size:13px;text-align:center}</style>
+<style>.btn.billtop{background:var(--green);color:#fff;font-size:19px;font-weight:800;margin-top:12px;box-shadow:0 3px 10px rgba(26,138,82,.25)}
+.billbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(20,40,90,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.billbar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.billbar .info{flex:1}.billbar small{display:block;color:var(--sub);font-size:13px}.billbar b{font-size:22px;color:var(--green)}
+.billbar button{background:var(--green);color:#fff;padding:14px 22px;font-size:18px}
+.bsheet{position:fixed;inset:0;background:rgba(10,20,45,.45);z-index:30;display:flex;align-items:flex-end}
+.bsheet .box{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.bsheet h3{margin:0 0 4px;font-size:21px}.bsheet p{margin:0 0 10px;color:var(--sub);font-size:14px;line-height:1.6}
+.bsheet pre{background:#fff;border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;max-height:34vh;overflow:auto;margin:0 0 10px}
+.bsheet .step{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin:6px 0}
+.bsheet .step i{font-style:normal;background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+</style>
 </head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
 <div class="wrap">
@@ -35,6 +47,7 @@
    <div class="who"><div class="nm" id="nm3"></div><button class="link" id="out">登出</button></div>
    <div class="sumbox"><div><small>已買到・可結單</small><b id="t1" style="color:var(--green)"></b></div><div><small>還在待買</small><b id="t2" style="color:var(--orange)"></b></div></div>
    <div class="memo hidden" id="memo"></div>
+   <button class="btn billtop hidden" id="billtop">✅ 我要結單</button>
    <a class="btn goshop" href="shop.html">＋ 去選商品登記</a>
    <p class="miss">沒看到或數量不對？<b>請私訊 Jacky</b></p>
    <div class="multi hidden" id="multi"></div>
@@ -58,6 +71,7 @@
     <button class="btn" id="send">送出修改</button></div>
    <div class="msg" id="m3"></div>
   </div>
+  <div class="billbar hidden" id="billbar"><div class="in"><div class="info"><small id="bbn"></small><b id="bbs"></b></div><button id="bbgo">結單 ›</button></div></div>
   <p class="foot">待買的商品如果最後沒買到，不會收這筆錢<br>有問題請直接私訊 Jacky</p>
  </div>
 </div>
@@ -165,10 +179,18 @@ function draw(list, all, gs, r){
   const others=gs.filter(g=>g!==G).map(g=>[g,stat(all.filter(x=>(x.grp||MAIN)===g))]).filter(([g,s])=>s.on||s.wn);
   if(others.length){ lines.push(""); others.forEach(([g,s])=>lines.push("⚠ 另外「"+g+"」還有未結："+(s.on?"已買 "+money(s.sum)+"（"+s.on+" 件）":"")+(s.on&&s.wn?"、":"")+(s.wn?"待買 "+s.wn+" 件":""))); }
   BILL=lines.join("\n");
-  if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
+  BST=st;showBill(st);if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
   else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="這團目前還不能結單";$("bh").textContent="這團還沒有買到可以結單的商品"+(others.length?"，可以切換到其他團看看":"");}
 }
-let BILL="";
+let BILL="",BST=null;
+function showBill(st){const on=st&&st.ok.length;$("billtop").classList.toggle("hidden",!on);$("billbar").classList.toggle("hidden",!on);document.body.style.paddingBottom=on?"84px":"";
+  if(on){$("billtop").textContent="✅ 我要結單 "+money(st.sum);$("bbn").textContent="已買到・可結單 "+st.on+" 件";$("bbs").textContent=money(st.sum);}}
+function openBill(){const w=document.createElement("div");w.className="bsheet";w.innerHTML='<div class="box"><h3>結單</h3><p>按下面綠色按鈕，會打開 LINE，選「Jacky」送出就完成，Jacky 收到會幫你開賣貨便。</p><pre></pre><div class="step"><i>1</i>按「用 LINE 傳給 Jacky」</div><div class="step"><i>2</i>選 Jacky（Nikki 代購）→ 傳送</div><button class="btn ok" id="bl">用 LINE 傳給 Jacky</button><button class="btn ghost" id="bc">只複製文字（自己貼）</button><button class="btn ghost" id="bx" style="margin-top:8px">先不要</button></div>';
+  w.querySelector("pre").textContent=BILL;document.body.appendChild(w);
+  const cp=()=>{try{navigator.clipboard.writeText(BILL)}catch(e){}};
+  w.querySelector("#bl").onclick=()=>{cp();location.href="https://line.me/R/share?text="+encodeURIComponent(BILL)};
+  w.querySelector("#bc").onclick=()=>{copyBill();w.querySelector("#bc").textContent="已複製！貼到 LINE 私訊 Jacky"};
+  w.querySelector("#bx").onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()}}
 function copyBill(){
   const b=$("cp"); const done=()=>{b.textContent="已複製！貼到 LINE 給 Jacky";};
   const fb=()=>{const a=document.createElement("textarea");a.value=BILL;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);a.select();a.setSelectionRange(0,99999);try{document.execCommand("copy");done();}catch(e){b.textContent="請長按上面的文字複製";}a.remove();};
@@ -201,5 +223,5 @@ $("out").onclick=()=>{PIN="";try{localStorage.removeItem("nk_pin");}catch(e){}sh
 $("okb").onclick=()=>reply("ok");
 $("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};
 $("send").onclick=()=>reply("edit");
-$("cp").onclick=copyBill;
+$("cp").onclick=copyBill;$("billtop").onclick=openBill;$("bbgo").onclick=openBill;
 </script></body></html>
