@@ -137,6 +137,9 @@ body.in .hdme{display:flex}
 .next b{display:block;font-size:15px;color:#14285a;margin-bottom:2px}
 .total{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:12px 14px;margin-top:8px}
 .total b{font-size:22px;color:var(--red)}
+.srch{display:flex;align-items:center;gap:10px}
+.srch input{flex:1;min-width:0;padding:8px 12px}
+.srch .live{flex:none;margin:0;text-align:right;font-size:11px;line-height:1.35;color:var(--sub)}
 </style></head><body>
 <header class="bar"><div><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></div><div class="hdme">嗨，<b id="mename"></b><button id="logout">登出</button></div></header>
 <div class="wrap">
@@ -157,8 +160,8 @@ body.in .hdme{display:flex}
  </div>
  <div class="hidden" id="main">
   <div class="mebar"><div><small>已買到・可結單</small><b id="s1" style="color:var(--green)">—</b></div><div><small>還在待買</small><b id="s2" style="color:var(--orange)">—</b></div><a href="index.html">明細・結單 ›</a></div>
-  <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號或品名（例：T150、維尼）" autocomplete="off"></div></div>
-  <div class="live" id="live"></div><div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
+  <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號／品名" autocomplete="off"><div class="live" id="live"></div></div></div>
+  <div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
   <p class="foot">有問題請私訊 Jacky</p>
  </div>
 </div>
@@ -236,7 +239,7 @@ function render(){
       c.onclick=()=>openPost(pst.name);g.appendChild(c)});
     d.appendChild(g);L.appendChild(d)});
   stamp();sum()}
-function stamp(){const t=new Date();$('live').textContent='即時庫存・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新'}
+function stamp(){const t=new Date();$('live').innerHTML='';$('live').appendChild(document.createTextNode('即時庫存'));$('live').appendChild(document.createElement('br'));$('live').appendChild(document.createTextNode(String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' 更新'))}
 let qt;document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(qt);qt=setTimeout(()=>{QS=e.target.value.trim();render()},250)});
 function sel(){return Object.entries(CART).map(([c,q])=>({p:CAT.find(x=>x.code===c),q})).filter(x=>x.p&&x.p.left!==0)}
 function sum(){const s=sel();const n=s.reduce((a,x)=>a+x.q,0),t=s.reduce((a,x)=>a+x.q*x.p.price,0);$('cnum').textContent=n?'已選 '+n+' 件':'還沒選';$('csum').textContent=money(t);$('go').disabled=!n}
