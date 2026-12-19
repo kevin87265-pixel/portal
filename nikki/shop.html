@@ -8,7 +8,7 @@
 .bar .tabs a{font-size:13px;color:#14285a;background:#dfe7fb;border-radius:20px;padding:5px 10px;text-decoration:none;font-weight:700}
 .how{background:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7;color:var(--sub)}
 .how b{color:var(--ink)}
-.post{margin-top:18px}
+.post{margin-top:18px;scroll-margin-top:118px}
 .post>summary{list-style:none;cursor:pointer;background:#14285a;color:#fff;border-radius:14px;padding:13px 14px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .post>summary::-webkit-details-marker{display:none}
 .post>summary .cnt{font-size:13px;font-weight:400;color:#c8d4f5;white-space:nowrap}
@@ -66,9 +66,9 @@
 .live{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
 
 .gbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:10px 0 8px;margin-top:6px}
-.gseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .gseg::-webkit-scrollbar{display:none}
-.gseg button{flex:none;font-size:14px;padding:9px 13px;border-radius:12px;background:#fff;color:#14285a;border:1.5px solid var(--line);font-weight:800}
+.gseg button{font-size:14px;padding:8px 4px;line-height:1.3;border-radius:12px;background:#fff;color:#14285a;border:1.5px solid var(--line);font-weight:800}
 .gseg button.on{background:#14285a;color:#fff;border-color:#14285a}
 .gseg button small{display:block;font-size:11px;font-weight:400;opacity:.75}
 .srch{margin-top:8px;position:relative}
@@ -154,12 +154,12 @@ function prodRow(p){
   minus.onclick=()=>{const n=(CART[p.code]||0)-1;if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
   st.appendChild(minus);st.appendChild(q);st.appendChild(plus);row.appendChild(st);return row}
 let OPEN=null,CATSEL={},GSEL=null,QS='';
-function grid(items){const g=el('div','grid');items.forEach(p=>g.appendChild(prodRow(p)));return g}
+function grid(items){const g=el('div','grid');[...items.filter(p=>p.left!==0),...items.filter(p=>p.left===0)].forEach(p=>g.appendChild(prodRow(p)));return g}
 function render(){
   const L=$('list');L.innerHTML='';
   const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post);if(!g){g={name:p.post,grp:p.grp||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});
   const grps=[...new Set(posts.map(x=>x.grp))];if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
-  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const n=CAT.filter(x=>(x.grp||'其他')===gn).length;const b=el('button',gn===GSEL&&!QS?'on':null,gn);b.appendChild(el('small',null,n+' 款'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';OPEN=null;render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
+  const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const n=CAT.filter(x=>(x.grp||'其他')===gn).length;const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,n+' 款'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';OPEN=null;render();window.scrollTo(0,$('gbar').offsetTop-4)};seg.appendChild(b)});
   if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')).toLowerCase().replace(/[.\s]/g,'').includes(k));
     if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
   posts.filter(g=>g.grp===GSEL).forEach((g,i)=>{
