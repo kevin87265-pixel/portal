@@ -2,104 +2,118 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
 <title>Nikki 代購｜會員累計</title><link rel="stylesheet" href="style.css?v=4">
 <style>
-.top3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.top3 .big{grid-column:1/3;background:#14285a;color:#fff;border-radius:16px;padding:16px 18px}
-.top3 .big small{display:block;font-size:14px;color:#c8d4f5;font-weight:700}
-.top3 .big b{font-size:34px;letter-spacing:.5px}
-.top3 .s{background:#fff;border-radius:14px;padding:12px 14px}
-.top3 .s small{display:block;font-size:13px;color:var(--sub);font-weight:700}
-.top3 .s b{font-size:20px}
-.upd{font-size:13px;color:var(--sub);margin:10px 2px 0;line-height:1.6}
-.sb{margin-top:12px}
-.tb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-.tb button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 2px;font-size:14px;color:var(--sub);white-space:nowrap}
+.wrap{padding-bottom:30px}
+header.bar{padding:12px 16px;display:flex;align-items:baseline;gap:10px}
+header.bar h1{font-size:20px} header.bar p{margin:0;font-size:12px}
+.sum{display:grid;grid-template-columns:1.25fr 1fr 1fr;background:#fff;border-radius:14px;margin-top:10px;padding:10px 4px}
+.sum div{text-align:center;border-left:1px solid var(--line);padding:0 2px}.sum div:first-child{border:0}
+.sum small{display:block;font-size:12px;color:var(--sub);font-weight:700}.sum b{font-size:16px}.sum div:first-child b{font-size:19px;color:var(--blue)}
+#q{margin-top:10px;padding:10px 14px;font-size:16px}
+.cat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cat button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 2px;font-size:14px;line-height:1.3;color:var(--ink);white-space:nowrap}
+.cat button small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.cat button.on{background:var(--blue);border-color:var(--blue);color:#fff}.cat button.on small{color:#d6e2ff}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:14px;font-weight:700}
+.ln select{font:700 14px inherit;font-family:inherit;color:var(--blue);background:#eef2fb;border:0;border-radius:10px;padding:7px 8px}
+.list{background:#fff;border-radius:14px;overflow:hidden}
+.r{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;min-height:50px}.r:first-child{border:0}
+.rk{flex:none;width:30px;font-size:13px;font-weight:800;color:var(--sub);text-align:center}.rk.t{color:#b37400}
+.nm{flex:1;min-width:0}.nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{font-size:12px;color:var(--sub);font-weight:600}
+.am{font-size:17px;font-weight:800;white-space:nowrap}.ar{color:#b8c0d0;font-weight:800}
+.pg{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:10px}
+.pg button{background:#fff;border:2px solid var(--line);color:var(--blue);padding:10px;font-size:15px}.pg button:disabled{color:#c4cad6}.pg span{font-size:14px;font-weight:700;color:var(--sub)}
+.bk{background:#fff;color:var(--blue);padding:9px 14px;font-size:15px;margin-top:10px;border:2px solid var(--line)}
+.hd{background:#14285a;color:#fff;border-radius:16px;padding:14px 16px;margin-top:8px}
+.hd .n{font-size:20px;font-weight:800;word-break:break-word}.hd .a{font-size:30px;font-weight:800}.hd small{font-size:13px;color:#c8d4f5;font-weight:600}
+.tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tb button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 2px;font-size:14px;line-height:1.3;white-space:nowrap}.tb button small{display:block;font-size:13px;color:var(--sub)}
 .tb button.on{border-color:var(--blue);color:var(--blue);background:#eef3ff}
-.cntl{font-size:13px;color:var(--sub);font-weight:700;margin:12px 2px 0}
-.m{background:#fff;border-radius:14px;margin-top:8px;overflow:hidden}
-.mh{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
-.rk{flex:none;min-width:30px;height:30px;border-radius:10px;background:#eef2fb;color:var(--blue);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 5px}
-.rk.t{background:#ffe9b8;color:#8a5a00}
-.nm{flex:1;min-width:0}
-.nm b{display:block;font-size:17px;word-break:break-word;line-height:1.35}
-.nm small{font-size:13px;color:var(--sub);font-weight:600}
-.am{font-size:19px;font-weight:800;text-align:right;white-space:nowrap}
-.mb{padding:0 12px 14px;border-top:1px solid var(--line)}
-.br{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-.br div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--sub);font-weight:700}
-.br b{display:block;font-size:17px;color:var(--ink)}
 .fl{background:#fff6e5;color:#8a5a00;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6;margin-top:8px;text-wrap:pretty}
-.wn{display:inline-block;font-size:12px;font-weight:700;color:#8a5a00;background:#fff1cf;border-radius:20px;padding:1px 8px;margin-left:6px}
-#up{position:fixed;right:14px;bottom:18px;background:#14285a;color:#fff;border-radius:24px;padding:12px 16px;font-size:15px;box-shadow:0 3px 10px rgba(20,40,90,.3)}
+.o{background:#fff;border-radius:12px;margin-top:8px;overflow:hidden}
+.oh2{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer}.oh2 .d{flex:1;min-width:0}.oh2 .d b{font-size:15px}.oh2 .d small{display:block;font-size:12px;color:var(--sub)}
+.oh2 .oa{font-size:17px;font-weight:800}
+.ob{padding:0 12px 10px}.it{display:flex;gap:8px;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding:5px 0}.it span:first-child{flex:1;min-width:0;word-break:break-word}.it b{white-space:nowrap}.it em{font-style:normal;color:#fff;background:var(--red);border-radius:6px;padding:0 6px;font-weight:800;margin-left:4px}
+.nt{font-size:13px;color:var(--sub);border-top:1px dashed var(--line);padding-top:5px;line-height:1.5}.nt.w{color:#b35c00;font-weight:700}
+.emp{padding:22px;text-align:center;color:var(--sub);font-size:15px}
 </style></head><body>
-<header class="bar"><h1>會員累計</h1><p>每個人從第一張單到現在買了多少（這頁不要給客人）</p></header>
+<header class="bar"><h1>會員累計</h1><p>自己看的，不要給客人</p></header>
 <div class="wrap">
  <div class="msg err" id="err"></div>
- <div class="top3" id="top"></div>
- <p class="upd" id="upd"></p>
- <div class="field sb"><input id="q" placeholder="搜尋名字、收件人、手機後三碼"></div>
- <div class="tb" id="tb"></div>
- <p class="cntl" id="cnt">載入中…</p>
- <div id="rows"></div><button class="btn ghost hidden" id="more">再顯示 40 位</button>
+ <div id="home">
+  <div class="sum" id="sum"></div>
+  <input id="q" placeholder="搜尋名字、收件人、手機後三碼">
+  <div class="cat" id="cat"></div>
+  <div class="ln"><span id="cnt">載入中…</span><select id="so"><option value="amt">金額高到低</option><option value="new">最近下單</option><option value="n">買最多次</option></select></div>
+  <div class="list" id="rows"></div>
+  <div class="pg" id="pg"></div>
+ </div>
+ <div id="one" class="hidden"></div>
 </div>
-<button id="up" class="hidden">回頂部</button>
 <script src="common.js?v=7"></script>
 <script>
 const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||""),$=id=>document.getElementById(id);
-// 打錯字或併掉的舊名字，不重複算
-const ALIAS=new Set(["鍶33","恩潔","Mindy旻暐","李嘉綸","莊媛妮","Judy Wei","測試 客人"]);
+const ALIAS=new Set(["鍶33","恩潔","Mindy旻暐","李嘉綸","莊媛妮","Judy Wei","測試 客人"]); // 打錯或併掉的舊名字
 const BAD=o=>o.status==="取消"||o.status==="退回",DONE=o=>o.status==="已取貨"||o.status==="已完成";
 const sum=(a,f)=>a.filter(f).reduce((s,o)=>s+(+o.amount||0),0);
 const dk=d=>{const m=String(d||"").match(/(\d+)\/(\d+)/);return m?m[1]*100+ +m[2]:(parseInt(d)||0)*100;};
-let M=[],F="all",SHOW=40;const OPEN=new Set();
+// 品項加總跟實付差多少（運費 38、用券折抵不算差）
+const gap=o=>{if(BAD(o)||!+o.amount)return 0;const it=o.items||[];if(!it.length)return +o.amount;const c=+(((o.note||"").match(/折抵 \$(\d+)/)||[])[1]||0),d=+o.amount+c-it.reduce((s,x)=>s+(+x.price||0)*(+x.qty||1),0);return d===38?0:d;};
+const CAT=[["a","1 萬以上",m=>m.spent>=10000],["b","5 千～1 萬",m=>m.spent>=5000&&m.spent<10000],["c","2～5 千",m=>m.spent>=2000&&m.spent<5000],["d","2 千以下",m=>m.spent<2000],
+ ["all","全部",()=>true],["noname","沒名字",m=>m.noname],["who","名字待確認",m=>m.who],["gap","品項對不上",m=>m.gaps>0]];
+let M=[],F="a",PG=0,Y=0,CUR=null,TAB="ok";const PP=10;
 async function load(){
   if(!K){$("err").textContent="連結不完整，請用完整的後台連結打開";$("cnt").textContent="";return;}
   try{
     const [a,b]=await Promise.all([rpc("dg_admin_members",{p_key:K}),rpc("dg_admin_list",{p_key:K})]);
     if(a.s!=="ok"){$("err").textContent="後台連結不對";$("cnt").textContent="";return;}
     const C={};(b.rows||[]).forEach(r=>{if(!ALIAS.has(r.name))C[r.id]=r;});
-    const nn=m=>m.unnamed&&m.name===m.rcv?"沒掛名字的單":m.name;const P={};a.rows.forEach(m=>m.orders.forEach(o=>{if(o.rcv&&m.phone&&o.rcv===m.rcv){const k=m.rcv+"|"+m.phone;(P[k]=P[k]||new Set()).add(nn(m));}}));
-    M=a.rows.filter(m=>m.name!=="Nikki 自己").map(m=>{
-      const os=m.orders,ok=os.filter(o=>!BAD(o)),c=C[m.cid];
-      return {...m,real:ok.length,spent:sum(os,o=>!BAD(o)),done:sum(os,DONE),open:sum(os,o=>!BAD(o)&&!DONE(o)),bad:sum(os,BAD),badn:os.filter(BAD).length,
-        un:c?c.bought||0:0,noname:os.every(o=>o.unsure==="名字不確定"),last:Math.max(0,...ok.map(o=>dk(o.date))),first:Math.min(...os.map(o=>dk(o.date))),
-        rc:[...new Set(os.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==nn(m))};
-    }).filter(m=>m.real>0).sort((x,y)=>y.spent-x.spent);
-    M.forEach((m,i)=>m.rank=i+1); draw();
+    const nn=m=>m.unnamed&&m.name===m.rcv?"沒掛名字的單":m.name,P={};
+    a.rows.forEach(m=>{if(m.rcv&&m.phone){const k=m.rcv+"|"+m.phone;(P[k]=P[k]||new Set()).add(nn(m));}});
+    M=a.rows.filter(m=>m.name!=="Nikki 自己").map(m=>{const os=m.orders,ok=os.filter(o=>!BAD(o)),c=C[m.cid];
+      const x={...m,ok,badl:os.filter(BAD),spent:sum(os,o=>!BAD(o)),done:sum(os,DONE),open:sum(os,o=>!BAD(o)&&!DONE(o)),un:c?(c.items||[]).filter(i=>i.state==="已買"):[],
+        noname:os.every(o=>o.unsure==="名字不確定"),last:Math.max(0,...ok.map(o=>dk(o.date))),rc:[...new Set(ok.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==nn(m)),gaps:ok.filter(o=>gap(o)).length};
+      x.who=!x.noname&&(x.same.length>0||x.rc.length>1);return x;}).filter(m=>m.ok.length).sort((x,y)=>y.spent-x.spent);
+    M.forEach((m,i)=>m.rank=i+1);draw();
   }catch(e){$("err").textContent=e.message;$("cnt").textContent="";}
 }
-function stat(cls,l,v){const d=el("div",cls);d.appendChild(el("small",null,l));d.appendChild(el("b",null,v));return d;}
+function add(p,t,c,x){const e=el(t,c,x);p.appendChild(e);return e;}
+function cur(){const q=$("q").value.trim().toLowerCase(),s=$("so").value;let L=q?M.filter(m=>[m.name,m.rc.join(" "),m.phone3].join(" ").toLowerCase().includes(q)):M.filter(CAT.find(c=>c[0]===F)[2]);
+  if(s==="new")L=L.slice().sort((a,b)=>b.last-a.last||b.spent-a.spent);if(s==="n")L=L.slice().sort((a,b)=>b.ok.length-a.ok.length||b.spent-a.spent);return L;}
 function draw(){
-  const T=$("top");T.textContent="";const s=k=>M.reduce((a,m)=>a+m[k],0);
-  T.appendChild(stat("big","全部累計（"+M.length+" 位）",money(s("spent"))));
-  T.appendChild(stat("s","已取貨・收到錢",money(s("done"))));T.appendChild(stat("s","已下單・還沒取貨",money(s("open"))));
-  $("upd").textContent="算進賣貨便（0955、0982 兩個帳號）＋有記到的面交和轉帳，不含取消、退回。含運費的單，金額包含運費。";
-  const B=$("tb");B.textContent="";
-  [["all","金額高到低"],["new","最近下單"],["more","回購的人"],["noname","沒名字"]].forEach(([k,l])=>{const b=el("button",F===k?"on":null,l);b.onclick=()=>{F=k;SHOW=40;draw();};B.appendChild(b);});
-  const q=$("q").value.trim().toLowerCase();let L=M.slice();
-  if(F==="new")L.sort((a,b)=>b.last-a.last||b.spent-a.spent);
-  if(F==="more")L=L.filter(m=>m.real>1).sort((a,b)=>b.real-a.real||b.spent-a.spent);
-  if(F==="noname")L=L.filter(m=>m.noname);
-  if(q)L=L.filter(m=>[m.name,m.rc.join(" "),m.phone3].join(" ").toLowerCase().includes(q));
-  $("cnt").textContent=L.length+" 位，合計 "+money(L.reduce((a,m)=>a+m.spent,0));
+  const T=$("sum");T.textContent="";const s=k=>M.reduce((a,m)=>a+m[k],0);
+  [[M.length+" 位累計",s("spent")],["已取貨",s("done")],["還沒取貨",s("open")]].forEach(([l,v])=>{const d=add(T,"div");add(d,"small",null,l);add(d,"b",null,money(v));});
+  const q=$("q").value.trim(),B=$("cat");B.textContent="";
+  CAT.forEach(([k,l,f])=>{const b=add(B,"button",!q&&F===k?"on":null,l);add(b,"small",null,M.filter(f).length+" 位");b.onclick=()=>{F=k;PG=0;$("q").value="";draw();};});
+  const L=cur(),N=Math.max(1,Math.ceil(L.length/PP));PG=Math.min(PG,N-1);
+  $("cnt").textContent=(q?"找到 ":"")+L.length+" 位・"+money(L.reduce((a,m)=>a+m.spent,0));
   const R=$("rows");R.textContent="";
-  L.slice(0,SHOW).forEach(m=>{
-    const box=el("div","m"),h=el("div","mh"),n=el("div","nm"),t=el("b",null,m.name||"?");
-    if(m.noname)t.appendChild(el("span","wn","收件人"));else if(m.same.length||m.rc.length>1)t.appendChild(el("span","wn","待確認"));
-    n.appendChild(t);n.appendChild(el("small",null,m.real+" 張單"+(m.last?"・最近 "+Math.floor(m.last/100)+"/"+(m.last%100||""):"")));
-    h.appendChild(el("div","rk"+(m.rank<=10?" t":""),m.rank));h.appendChild(n);h.appendChild(el("div","am",money(m.spent)));box.appendChild(h);
-    const b=el("div","mb hidden");
-    const fill=()=>{if(b.childNodes.length)return;const g=el("div","br");
-      [["已取貨・收到錢",m.done],["還沒取貨",m.open],["已買到・還沒結單",m.un],["取消／退回 "+m.badn+" 張",m.bad]].forEach(([l,v])=>{const d=el("div");d.appendChild(el("b",null,money(v)));d.appendChild(document.createTextNode(l));g.appendChild(d);});b.appendChild(g);
-      if(m.same.length)b.appendChild(el("div","fl","收件人和手機跟「"+m.same.join("、")+"」一樣，可能是同一個人"));
-      if(m.rc.length>1)b.appendChild(el("div","fl","這個名字有 "+m.rc.length+" 個不同收件人（"+m.rc.join("、")+"），可能是不同人"));
-      m.orders.slice().sort((x,y)=>dk(y.date)-dk(x.date)).forEach(o=>b.appendChild(orderCard(o,true)));};
-    h.onclick=()=>{fill();b.classList.toggle("hidden");b.classList.contains("hidden")?OPEN.delete(m.k):OPEN.add(m.k);};
-    if(OPEN.has(m.k)){fill();b.classList.remove("hidden");}
-    box.appendChild(b);R.appendChild(box);});
-  if(!L.length)R.appendChild(el("p","hint","沒有符合的人"));
-  $("more").classList.toggle("hidden",L.length<=SHOW);
+  L.slice(PG*PP,PG*PP+PP).forEach(m=>{const r=add(R,"div","r");add(r,"div","rk"+(m.rank<=10?" t":""),m.rank);const n=add(r,"div","nm");add(n,"b",null,m.name||"?");
+    add(n,"small",null,m.ok.length+" 張單・最近 "+Math.floor(m.last/100)+(m.last%100?"/"+m.last%100:" 月"));add(r,"div","am",money(m.spent));add(r,"div","ar","›");r.onclick=()=>{Y=scrollY;CUR=m;TAB="ok";history.pushState({m:1},"");one();scrollTo(0,0);};});
+  if(!L.length)add(R,"div","emp","沒有符合的人");
+  const G=$("pg");G.textContent="";if(N>1){const a=add(G,"button",null,"‹ 上一頁");a.disabled=PG===0;a.onclick=()=>{PG--;draw();};add(G,"span",null,(PG+1)+" / "+N);const c=add(G,"button",null,"下一頁 ›");c.disabled=PG>=N-1;c.onclick=()=>{PG++;draw();};}
 }
-$("q").oninput=()=>{SHOW=40;draw();};$("more").onclick=()=>{SHOW+=40;draw();};
-addEventListener("scroll",()=>$("up").classList.toggle("hidden",scrollY<700));$("up").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+function ocard(B,o,open){
+  const c=add(B,"div","o"),h=add(c,"div","oh2"),d=add(h,"div","d"),g=gap(o);
+  add(d,"b",null,(o.date||"")+(/^\d+$/.test(o.no||"")?"　…"+o.no:"　"+(o.no||"")));add(d,"small",null,[o.grp,/^09/.test(o.account||"")?o.account:null,o.rcv].filter(Boolean).join("・"));
+  add(h,"span","ost s-"+(BAD(o)?"bad":DONE(o)?"done":"open"),OST[o.status]||(/取號/.test(o.status||"")?"取號待寄":o.status));add(h,"span","oa",money(o.amount));
+  const b=add(c,"div","ob"+(open?"":" hidden"));h.onclick=()=>b.classList.toggle("hidden");
+  (o.items||[]).forEach(x=>{const i=add(b,"div","it"),s=add(i,"span",null,((x.code&&!(x.title||"").startsWith(x.code))?x.code+" ":"")+(x.title||""));if(+x.qty>1)add(s,"em",null,"×"+x.qty);add(i,"b",null,x.price?money(x.price*(x.qty||1)):"");});
+  if(!(o.items||[]).length)add(b,"div","nt",o.spec?"規格："+o.spec:"沒有品項紀錄");
+  const cp=((o.note||"").match(/折抵 \$(\d+)/)||[])[1],pure=/含運費 \$38|差 \+38/.test(o.note||"");
+  if(pure)add(b,"div","nt","含運費 $38");if(cp)add(b,"div","nt","客人用券折抵 $"+cp);
+  if(g)add(b,"div","nt w",(o.items||[]).length?"⚠ 實付金額是對的，但品項加起來"+(g>0?"少 ":"多 ")+money(Math.abs(g)):"⚠ 只有金額，沒有品項紀錄");
+}
+function one(){
+  const m=CUR,O=$("one");$("home").classList.toggle("hidden",!!m);O.classList.toggle("hidden",!m);O.textContent="";if(!m)return;
+  add(O,"button","bk","‹ 回名單").onclick=()=>history.back();
+  const h=add(O,"div","hd");add(h,"div","n",m.name);add(h,"div","a",money(m.spent));add(h,"small",null,"第 "+m.rank+" 名・"+m.ok.length+" 張單・已取貨 "+money(m.done)+"・還沒取 "+money(m.open));
+  if(m.who)add(O,"div","fl",m.same.length?"收件人和手機跟「"+m.same.join("、")+"」一樣，可能是同一個人":"這個名字有 "+m.rc.length+" 個收件人（"+m.rc.join("、")+"），可能是不同人");
+  const un=m.un.reduce((s,x)=>s+x.price*x.qty,0),T=add(O,"div","tb");
+  [["ok","買過的 "+m.ok.length,m.spent],["un","還沒結單",un],["bad","取消退回 "+m.badl.length,sum(m.badl,()=>true)]].forEach(([k,l,v])=>{const b=add(T,"button",TAB===k?"on":null,l);add(b,"small",null,money(v));b.onclick=()=>{TAB=k;one();};});
+  if(TAB==="un"){if(!m.un.length)add(O,"div","emp","沒有");m.un.forEach(x=>{const r=itemRow(x);r.style.marginTop="8px";O.appendChild(r);});}
+  else{const L=(TAB==="ok"?m.ok:m.badl).slice().sort((a,b)=>dk(b.date)-dk(a.date));if(!L.length)add(O,"div","emp","沒有");L.forEach(o=>ocard(O,o,L.length===1));}
+}
+addEventListener("popstate",()=>{if(CUR){CUR=null;one();scrollTo(0,Y);}});
+$("q").oninput=()=>{PG=0;draw();};$("so").onchange=()=>{PG=0;draw();};
 load();
 </script></body></html>
