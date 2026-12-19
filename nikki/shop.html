@@ -146,6 +146,12 @@ body.in .hdme{display:flex}
 .psec>summary .od{font-size:12px;font-weight:700;color:#14285a;background:#fff;border:1px solid #d5def3;border-radius:20px;padding:1px 8px}
 .nowtip{background:#fff6e5;border:1.5px solid #f3d29a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.65;color:#7a4b00}
 .nowtip b{color:#b35c00}
+.line .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mini{display:flex;align-items:center;gap:6px}
+.mini button{width:34px;height:34px;padding:0;border-radius:10px;font-size:18px;background:#eef2fb;color:var(--blue)}
+.mini button.add{background:var(--blue);color:#fff}
+.mini span{min-width:22px;text-align:center;font-size:17px;font-weight:800}
+.edhint{font-size:12px;color:var(--sub);margin:6px 2px 0}
 </style></head><body>
 <header class="bar"><div><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></div><div class="hdme">嗨，<b id="mename"></b><button id="logout">登出</button></div></header>
 <div class="wrap">
@@ -177,7 +183,7 @@ body.in .hdme{display:flex}
 <div class="sheet hidden" id="sheet"><div class="box">
   <div class="hd"><h2 id="shTitle">確認下單</h2><button class="x" id="close">關閉</button></div>
   <div id="step1">
-    <div id="lines"></div>
+    <p class="edhint">可以直接在這裡加減數量或刪除</p><div id="lines"></div>
     <div class="total"><span>合計（不含運費）</span><b id="tsum">$0</b></div>
     <p class="hint" style="margin-top:10px" id="forwho"></p>
     <button class="btn ok" id="send">確認登記</button>
@@ -275,8 +281,11 @@ $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$
    if(r.s!=='ok'){$('lm2').textContent='登入失敗，請再試一次';return}
    store(r.name,p);showMain(r)}catch(e){$('lm2').textContent=e.message}finally{$('lok').disabled=false}};
 $('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
-function openSheet(){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
-  s.forEach(({p,q})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title));r.appendChild(tt);const rr=el('div','r','×'+q);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
+function chg(p,d){const n=(CART[p.code]||0)+d;if(d>0&&n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}if(n<=0)delete CART[p.code];else CART[p.code]=n;keep();sum();const y=window.scrollY;render();window.scrollTo(0,y);openSheet(true)}
+function openSheet(keepOpen){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
+  s.forEach(({p,q})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title));r.appendChild(tt);const rr=el('div','r');const sp=el('div','mini');const mi=el('button',null,q>1?'－':'🗑');const qq=el('span',null,String(q));const pl=el('button','add','＋');
+    mi.onclick=()=>chg(p,-1);pl.onclick=()=>chg(p,1);sp.appendChild(mi);sp.appendChild(qq);sp.appendChild(pl);rr.appendChild(sp);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
+  if(!s.length){closeSheet();return}
   $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。'+(s.some(x=>x.p.kind==='現貨')?'現貨照登記時間先後分配（記事本、賣貨便同時在賣），若被搶先 Jacky 會私訊你。':'')+(s.some(x=>x.p.kind!=='現貨')?'預購買到才收款。':'');
   $('step3').classList.add('hidden');$('step1').classList.remove('hidden');$('shTitle').textContent='確認登記';$('m2').textContent='';
   $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
