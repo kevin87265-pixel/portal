@@ -5,9 +5,9 @@
 .wrap{padding-bottom:30px}
 header.bar{padding:12px 16px;display:flex;align-items:baseline;gap:10px}
 header.bar h1{font-size:20px} header.bar p{margin:0;font-size:12px}
-.sum{display:grid;grid-template-columns:1.25fr 1fr 1fr;background:#fff;border-radius:14px;margin-top:10px;padding:10px 4px}
-.sum div{text-align:center;border-left:1px solid var(--line);padding:0 2px}.sum div:first-child{border:0}
-.sum small{display:block;font-size:12px;color:var(--sub);font-weight:700}.sum b{font-size:16px}.sum div:first-child b{font-size:19px;color:var(--blue)}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;row-gap:8px;background:#fff;border-radius:14px;margin-top:10px;padding:10px 4px}
+.sum div{text-align:center;border-left:1px solid var(--line);padding:0 2px}.sum div:first-child{grid-column:1/4;border:0;padding-bottom:6px;border-bottom:1px solid var(--line)}.sum div:nth-child(2){border:0}
+.sum small{display:block;font-size:12px;color:var(--sub);font-weight:700}.sum b{font-size:16px}.sum div:first-child b{font-size:26px;color:var(--blue)}
 #q{margin-top:10px;padding:10px 14px;font-size:16px}
 .cat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .cat button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 2px;font-size:14px;line-height:1.3;color:var(--ink);white-space:nowrap}
@@ -58,8 +58,20 @@ const sum=(a,f)=>a.filter(f).reduce((s,o)=>s+(+o.amount||0),0);
 const dk=d=>{const m=String(d||"").match(/(\d+)\/(\d+)/);return m?m[1]*100+ +m[2]:(parseInt(d)||0)*100;};
 // 品項加總跟實付差多少（運費 38、用券折抵不算差）
 const gap=o=>{if(BAD(o)||!+o.amount)return 0;const it=o.items||[];if(!it.length)return +o.amount;const c=+(((o.note||"").match(/折抵 \$(\d+)/)||[])[1]||0),d=+o.amount+c-it.reduce((s,x)=>s+(+x.price||0)*(+x.qty||1),0);return d===38?0:d;};
+// 已開好賣貨便、客人還沒下單：明細標「已結」，但他的訂單裡找不到那一樣
+const ck=c=>String(c||"").toUpperCase().replace(/^NO\.?(?=\d)/,"NO").replace(/\s/g,"");
+const SKIP=/已含在|之前已取貨|不收錢/,OPENB=o=>o.status==="開單未下單";
+function left(its,st,ok){const h={};ok.forEach(o=>(o.items||[]).forEach(x=>{const k=ck(x.code);h[k]=(h[k]||0)+(+x.qty||1);}));
+  return its.filter(i=>i.state===st&&!SKIP.test(i.title||"")).map(i=>{const k=ck(i.code),u=Math.min(h[k]||0,i.qty);h[k]=(h[k]||0)-u;return {...i,qty:i.qty-u};}).filter(i=>i.qty>0);}
+// 還沒結單＝已買還沒開單 un ＋ 開好單還沒下單 wt
+function pend(c,os){const ok=os.filter(o=>!BAD(o)&&!OPENB(o)),its=c?c.items||[]:[],un=left(its,"已買",ok.filter(o=>dk(o.date)>=1212)),wt=left(its,"已結",ok);
+  os.filter(OPENB).forEach(o=>(o.items||[]).length?o.items.forEach(x=>wt.push({...x,img:"img/"+x.code+".jpg"})):wt.push({code:"",title:o.spec,qty:1,price:+o.amount,img:""}));
+  return {un,wt,unA:[...un,...wt].reduce((s,i)=>s+i.price*i.qty,0)};}
 const CAT=[["a","1 萬以上",m=>m.spent>=10000],["b","5 千～1 萬",m=>m.spent>=5000&&m.spent<10000],["c","2～5 千",m=>m.spent>=2000&&m.spent<5000],["d","2 千以下",m=>m.spent<2000],
- ["all","全部",()=>true],["noname","沒名字",m=>m.noname],["who","名字待確認",m=>m.who],["gap","品項對不上",m=>m.gaps>0]];
+ ["all","全部",()=>true],["un","還沒結單",m=>m.unA>0],["noname","沒名字",m=>m.noname],["chk","要核對",m=>m.who||m.gaps>0]];
+// 還沒有任何賣貨便訂單、但有東西還沒結的人
+function extra(C,rows){const has=new Set(rows.map(m=>m.cid));return Object.values(C).filter(c=>!has.has(c.id)).map(c=>{const P=pend(c,[]);
+  return {k:"c"+c.id,name:c.name,orders:[],ok:[],badl:[],spent:P.unA,paid:0,done:0,open:0,...P,noname:false,last:0,rc:[],same:[],gaps:0,who:false,phone3:""};}).filter(m=>m.unA>0&&m.name!=="很ㄋ一ㄡ的妞妞");}
 let M=[],F="a",PG=0,Y=0,CUR=null,TAB="ok";const PP=10;
 async function load(){
   if(!K){$("err").textContent="連結不完整，請用完整的後台連結打開";$("cnt").textContent="";return;}
@@ -69,26 +81,26 @@ async function load(){
     const C={};(b.rows||[]).forEach(r=>{if(!ALIAS.has(r.name))C[r.id]=r;});
     const nn=m=>m.unnamed&&m.name===m.rcv?"沒掛名字的單":m.name,P={};
     a.rows.forEach(m=>{if(m.rcv&&m.phone){const k=m.rcv+"|"+m.phone;(P[k]=P[k]||new Set()).add(nn(m));}});
-    M=a.rows.filter(m=>m.name!=="Nikki 自己").map(m=>{const os=m.orders,ok=os.filter(o=>!BAD(o)),c=C[m.cid];
-      const x={...m,ok,badl:os.filter(BAD),spent:sum(os,o=>!BAD(o)),done:sum(os,DONE),open:sum(os,o=>!BAD(o)&&!DONE(o)),un:c?(c.items||[]).filter(i=>i.state==="已買"):[],
-        noname:os.every(o=>o.unsure==="名字不確定"),last:Math.max(0,...ok.map(o=>dk(o.date))),rc:[...new Set(ok.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==nn(m)),gaps:ok.filter(o=>gap(o)).length};
-      x.who=!x.noname&&(x.same.length>0||x.rc.length>1);return x;}).filter(m=>m.ok.length).sort((x,y)=>y.spent-x.spent);
+    M=a.rows.filter(m=>m.name!=="Nikki 自己").map(m=>{const os=m.orders,ok=os.filter(o=>!BAD(o)&&!OPENB(o)),c=C[m.cid];
+      const x={...m,ok,badl:os.filter(BAD),paid:sum(ok,()=>true),done:sum(os,DONE),open:sum(ok,o=>!DONE(o)),...pend(c,os),
+        noname:ok.length>0&&os.every(o=>o.unsure==="名字不確定"),last:Math.max(0,...ok.map(o=>dk(o.date))),rc:[...new Set(ok.map(o=>o.rcv).filter(Boolean))],same:[...(P[m.rcv+"|"+m.phone]||[])].filter(n=>n!==nn(m)),gaps:ok.filter(o=>gap(o)).length};
+      x.spent=x.paid+x.unA;x.who=!x.noname&&(x.same.length>0||x.rc.length>1);return x;}).filter(m=>m.ok.length||m.unA).concat(extra(C,a.rows)).sort((x,y)=>y.spent-x.spent);
     M.forEach((m,i)=>m.rank=i+1);draw();
   }catch(e){$("err").textContent=e.message;$("cnt").textContent="";}
 }
 function add(p,t,c,x){const e=el(t,c,x);p.appendChild(e);return e;}
 function cur(){const q=$("q").value.trim().toLowerCase(),s=$("so").value;let L=q?M.filter(m=>[m.name,m.rc.join(" "),m.phone3].join(" ").toLowerCase().includes(q)):M.filter(CAT.find(c=>c[0]===F)[2]);
-  if(s==="new")L=L.slice().sort((a,b)=>b.last-a.last||b.spent-a.spent);if(s==="n")L=L.slice().sort((a,b)=>b.ok.length-a.ok.length||b.spent-a.spent);return L;}
+  if(!q&&F==="un")L=L.slice().sort((a,b)=>b.unA-a.unA);if(s==="new")L=L.slice().sort((a,b)=>b.last-a.last||b.spent-a.spent);if(s==="n")L=L.slice().sort((a,b)=>b.ok.length-a.ok.length||b.spent-a.spent);return L;}
 function draw(){
   const T=$("sum");T.textContent="";const s=k=>M.reduce((a,m)=>a+m[k],0);
-  [[M.length+" 位累計",s("spent")],["已取貨",s("done")],["還沒取貨",s("open")]].forEach(([l,v])=>{const d=add(T,"div");add(d,"small",null,l);add(d,"b",null,money(v));});
+  [[M.length+" 位・總共買了",s("spent")],["已取貨",s("done")],["還沒取貨",s("open")],["還沒結單",s("unA")]].forEach(([l,v])=>{const d=add(T,"div");add(d,"small",null,l);add(d,"b",null,money(v));});
   const q=$("q").value.trim(),B=$("cat");B.textContent="";
   CAT.forEach(([k,l,f])=>{const b=add(B,"button",!q&&F===k?"on":null,l);add(b,"small",null,M.filter(f).length+" 位");b.onclick=()=>{F=k;PG=0;$("q").value="";draw();};});
   const L=cur(),N=Math.max(1,Math.ceil(L.length/PP));PG=Math.min(PG,N-1);
-  $("cnt").textContent=(q?"找到 ":"")+L.length+" 位・"+money(L.reduce((a,m)=>a+m.spent,0));
+  const U=!q&&F==="un",val=m=>U?m.unA:m.spent;$("cnt").textContent=(q?"找到 ":"")+L.length+" 位・"+(U?"還沒結 ":"")+money(L.reduce((a,m)=>a+val(m),0));
   const R=$("rows");R.textContent="";
   L.slice(PG*PP,PG*PP+PP).forEach(m=>{const r=add(R,"div","r");add(r,"div","rk"+(m.rank<=10?" t":""),m.rank);const n=add(r,"div","nm");add(n,"b",null,m.name||"?");
-    add(n,"small",null,m.ok.length+" 張單・最近 "+Math.floor(m.last/100)+(m.last%100?"/"+m.last%100:" 月"));add(r,"div","am",money(m.spent));add(r,"div","ar","›");r.onclick=()=>{Y=scrollY;CUR=m;TAB="ok";history.pushState({m:1},"");one();scrollTo(0,0);};});
+    add(n,"small",null,(m.ok.length?m.ok.length+" 張單":"還沒下過單")+(m.unA&&!U?"・還沒結 "+money(m.unA):"")+(m.last?"・最近 "+Math.floor(m.last/100)+(m.last%100?"/"+m.last%100:" 月"):""));add(r,"div","am",money(val(m)));add(r,"div","ar","›");r.onclick=()=>{Y=scrollY;CUR=m;TAB=U||!m.ok.length?"un":"ok";history.pushState({m:1},"");one();scrollTo(0,0);};});
   if(!L.length)add(R,"div","emp","沒有符合的人");
   const G=$("pg");G.textContent="";if(N>1){const a=add(G,"button",null,"‹ 上一頁");a.disabled=PG===0;a.onclick=()=>{PG--;draw();};add(G,"span",null,(PG+1)+" / "+N);const c=add(G,"button",null,"下一頁 ›");c.disabled=PG>=N-1;c.onclick=()=>{PG++;draw();};}
 }
@@ -106,11 +118,12 @@ function ocard(B,o,open){
 function one(){
   const m=CUR,O=$("one");$("home").classList.toggle("hidden",!!m);O.classList.toggle("hidden",!m);O.textContent="";if(!m)return;
   add(O,"button","bk","‹ 回名單").onclick=()=>history.back();
-  const h=add(O,"div","hd");add(h,"div","n",m.name);add(h,"div","a",money(m.spent));add(h,"small",null,"第 "+m.rank+" 名・"+m.ok.length+" 張單・已取貨 "+money(m.done)+"・還沒取 "+money(m.open));
+  const h=add(O,"div","hd");add(h,"div","n",m.name);add(h,"div","a",money(m.spent));add(h,"small",null,"第 "+m.rank+" 名・已取貨 "+money(m.done)+"・還沒取 "+money(m.open)+"・還沒結 "+money(m.unA));
   if(m.who)add(O,"div","fl",m.same.length?"收件人和手機跟「"+m.same.join("、")+"」一樣，可能是同一個人":"這個名字有 "+m.rc.length+" 個收件人（"+m.rc.join("、")+"），可能是不同人");
-  const un=m.un.reduce((s,x)=>s+x.price*x.qty,0),T=add(O,"div","tb");
-  [["ok","買過的 "+m.ok.length,m.spent],["un","還沒結單",un],["bad","取消退回 "+m.badl.length,sum(m.badl,()=>true)]].forEach(([k,l,v])=>{const b=add(T,"button",TAB===k?"on":null,l);add(b,"small",null,money(v));b.onclick=()=>{TAB=k;one();};});
-  if(TAB==="un"){if(!m.un.length)add(O,"div","emp","沒有");m.un.forEach(x=>{const r=itemRow(x);r.style.marginTop="8px";O.appendChild(r);});}
+  const un=m.unA,T=add(O,"div","tb");
+  [["ok","已下單 "+m.ok.length,m.paid],["un","還沒結單",un],["bad","取消退回 "+m.badl.length,sum(m.badl,()=>true)]].forEach(([k,l,v])=>{const b=add(T,"button",TAB===k?"on":null,l);add(b,"small",null,money(v));b.onclick=()=>{TAB=k;one();};});
+  if(TAB==="un"){if(!m.unA)add(O,"div","emp","沒有");
+    [["已開好賣貨便，等他下單",m.wt],["已買到，還沒開賣貨便",m.un]].forEach(([l,a])=>{if(!a.length)return;const h=add(O,"div","sec",l);add(h,"span","n",money(a.reduce((s,x)=>s+x.price*x.qty,0)));a.forEach(x=>O.appendChild(itemRow({...x,state:"已買"})));});}
   else{const L=(TAB==="ok"?m.ok:m.badl).slice().sort((a,b)=>dk(b.date)-dk(a.date));if(!L.length)add(O,"div","emp","沒有");L.forEach(o=>ocard(O,o,L.length===1));}
 }
 addEventListener("popstate",()=>{if(CUR){CUR=null;one();scrollTo(0,Y);}});
