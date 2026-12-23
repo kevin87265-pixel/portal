@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>現場採買</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+body{background:#eaf2fd}
+
+.sum{display:flex;gap:8px;margin-top:12px}
+.sum div{flex:1;background:#fff;border-radius:12px;padding:8px 10px;text-align:center}
+.sum small{display:block;font-size:12px;color:var(--sub)}
+.sum b{font-size:20px}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;background:#fff;color:var(--sub);font-size:15px;padding:10px 4px}
+.tabs button.on{background:var(--blue);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips a{flex:none;background:#fff;border:1px solid #c9d8f3;color:var(--blue);border-radius:20px;padding:6px 12px;font-size:14px;text-decoration:none;white-space:nowrap}
+.sec{background:#2f6fd8;color:#fff;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;margin:18px 0 6px;scroll-margin-top:10px}
+.it{background:#fff;border-radius:14px;padding:10px;margin-top:8px;border-left:6px solid #fff}
+.it.full{border-left-color:var(--green)}
+.it.part{border-left-color:var(--orange)}
+.it.none{border-left-color:var(--red);background:#fff6f6}
+.row{display:flex;gap:10px;align-items:flex-start}
+.pic{width:76px;height:76px;flex:none;border-radius:10px;background:#f1f4fa;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.mid{flex:1;min-width:0}
+.cd{font-size:15px;font-weight:800;color:var(--blue)}
+.cd span{color:var(--ink);font-weight:700;margin-left:6px}
+.nm{font-size:16px;font-weight:700;line-height:1.35;margin-top:2px}
+.who{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.need{flex:none;text-align:right}
+.need b{font-size:26px;font-weight:900}
+.need small{display:block;font-size:12px;color:var(--sub)}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ctl button{padding:10px 0;font-size:18px;border-radius:10px}
+.ctl .m{width:48px;background:#eef2fb;color:var(--blue)}
+.ctl .p{width:48px;background:var(--blue);color:#fff}
+.ctl .g{flex:1;text-align:center;font-size:16px;font-weight:800}
+.ctl .all{flex:none;padding:10px 12px;font-size:14px;background:#e7f6ee;color:var(--green)}
+.ctl .no{flex:none;padding:10px 12px;font-size:14px;background:#fff1f1;color:var(--red)}
+.st{font-size:13px;font-weight:700;margin-top:6px}
+.st.full{color:var(--green)} .st.part{color:var(--orange)} .st.none{color:var(--red)}
+.empty{text-align:center;color:var(--sub);margin:40px 0}
+.foot{font-size:13px;color:var(--sub);text-align:center;margin:24px 0 40px;line-height:1.6}
+</style></head><body>
+<header class="bar"><h1>現場採買</h1><p>買到就按 ＋，買不到按「買不到」，會自動存</p></header>
+<div class="wrap">
+ <div class="sum"><div><small>還沒買齊</small><b id="n1" style="color:var(--orange)">—</b></div><div><small>已買齊</small><b id="n2" style="color:var(--green)">—</b></div><div><small>買不到</small><b id="n3" style="color:var(--red)">—</b></div></div>
+ <div class="tabs"><button class="on" data-f="todo">還沒買齊</button><button data-f="done">已買齊</button><button data-f="all">全部</button></div>
+ <div class="chips" id="chips"></div>
+ <div id="list"><p class="empty">載入中…</p></div>
+ <p class="foot">按了就存好，不用另外按儲存。<br>買齊的品項會由明細對話照登記順序分給客人；買不夠的會列出來問你。</p>
+</div>
+<script src="common.js?v=6"></script>
+<script>
+const K=new URLSearchParams(location.hash.slice(1)).get('k')||'';let D=[],F='todo';
+const $=i=>document.getElementById(i);
+function stat(x){return x.none?'none':x.got>=x.need?'full':x.got>0?'part':'todo'}
+function pic(code){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src='shop/img/'+code+'.jpg';
+  im.onerror=()=>{if(!im.dataset.t){im.dataset.t=1;im.src='img/'+code+'.jpg'}else{im.remove();b.textContent=code}};b.appendChild(im);return b}
+async function add(x,q,kind){try{const r=await rpc('dg_buy_add',{p_key:K,p_code:x.code,p_qty:q,p_kind:kind||'buy'});if(r.s!=='ok')throw 0;x.got=r.got;if(kind==='none')x.none=true;if(kind==='undo_none')x.none=false;draw()}catch(e){alert('沒存到，請再按一次')}}
+function card(x){const s=stat(x);const d=el('div','it '+s);const r=el('div','row');r.appendChild(pic(x.code));
+  const m=el('div','mid');const c=el('div','cd',x.code);if(x.pr)c.appendChild(el('span',null,money(x.pr)));m.appendChild(c);m.appendChild(el('div','nm',x.nm||''));m.appendChild(el('div','who',x.who));r.appendChild(m);
+  const n=el('div','need');n.appendChild(el('small',null,'要買'));n.appendChild(el('b',null,'×'+x.need));r.appendChild(n);d.appendChild(r);
+  const t=el('div','ctl');const mb=el('button','m','−');mb.onclick=()=>{if(x.got>0)add(x,-1)};const g=el('div','g','買到 '+x.got+' / '+x.need);
+  const pb=el('button','p','＋');pb.onclick=()=>add(x,1);t.append(mb,g,pb);
+  if(x.got<x.need&&!x.none){const a=el('button','all','全買到');a.onclick=()=>add(x,x.need-x.got);t.appendChild(a)}
+  const no=el('button','no',x.none?'取消買不到':'買不到');no.onclick=()=>add(x,0,x.none?'undo_none':'none');t.appendChild(no);d.appendChild(t);
+  const msg={full:x.got>x.need?'✓ 買齊（多買 '+(x.got-x.need)+' 個）':'✓ 買齊',part:'還差 '+(x.need-x.got)+' 個',none:'✕ 買不到'+(x.got?'（只買到 '+x.got+' 個）':''),todo:''}[s];
+  if(msg)d.appendChild(el('div','st '+s,msg));return d}
+function draw(){const L=$('list'),C=$('chips');L.innerHTML='';C.innerHTML='';
+  const cnt={todo:0,part:0,full:0,none:0};D.forEach(x=>cnt[stat(x)]++);$('n1').textContent=cnt.todo+cnt.part;$('n2').textContent=cnt.full;$('n3').textContent=cnt.none;
+  const v=D.filter(x=>{const s=stat(x);return F==='all'||(F==='done'?(s==='full'||s==='none'):(s==='todo'||s==='part'))});
+  if(!v.length){L.appendChild(el('p','empty',F==='todo'?'都買齊了 🎉':'目前沒有'));return}
+  let sec=null,i=0;v.forEach(x=>{if(x.sec!==sec){sec=x.sec;i++;const h=el('div','sec',sec);h.id='s'+i;L.appendChild(h);const a=el('a',null,sec);a.href='#s'+i;a.onclick=e=>{e.preventDefault();h.scrollIntoView({behavior:'smooth'})};C.appendChild(a)}L.appendChild(card(x))})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('.tabs button').forEach(y=>y.classList.toggle('on',y===b));draw();window.scrollTo(0,0)});
+async function go(){try{const r=await rpc('dg_buy_list',{p_key:K});if(r.s!=='ok'){$('list').innerHTML='';$('list').appendChild(el('p','msg err','網址不對，請用完整連結打開'));return}D=r.items;draw()}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
+go();
+</script></body></html>
