@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>查訂單</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body>
+<main class="wrap" id="main">
+  <div class="page-h"><h1>查訂單</h1></div>
+  <div style="max-width:720px;margin-top:12px">
+    <details class="acc" id="fd" open><summary>輸入訂單編號和手機</summary><div class="in"><form class="form" id="f" novalidate>
+      <div class="fld"><label for="no">訂單編號<small>例如 S261223-1234</small></label><input class="inp" id="no" type="text" autocapitalize="characters" maxlength="16"></div>
+      <div class="fld"><label for="phone">下單時填的手機</label><input class="inp" id="phone" type="text" autocomplete="tel" maxlength="14"></div>
+      <button class="btn dark block" type="submit" id="go">查詢</button></form></div></details>
+    <div class="box" id="mineBox" style="margin-top:10px" hidden><h2>這支手機的其他訂單</h2><div class="chips" id="mine"></div></div>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+</main>
+<script src="assets/core.js?v=3"></script>
+<script>
+(async () => {
+  const { $, esc, money, qs, rpc, store, mount, half, toast, copy } = ST;
+  const s = await mount('order');
+  const hist = store.get('st_orders', []);
+  $('#no').value = qs('no') || (hist[0] && hist[0].no) || ''; $('#phone').value = qs('phone') || (hist[0] && hist[0].phone) || '';
+  const STEPS = [['new', '已收到訂單', '我們正在確認商品，並幫你開 7-11 取貨付款連結。'], ['link', '請選取貨門市', '點下面的按鈕到 7-11 賣貨便，選門市後送出。'], ['placed', '備貨中', '已收到你選的門市，正在準備出貨。'], ['shipped', '已寄出', '貨到門市時，7-11 會傳簡訊通知你。'], ['done', '已取貨', '謝謝你，有問題隨時聯絡我們。']];
+  const contact = () => [s.line_url && `<a class="btn sm" href="${esc(s.line_url)}" rel="noopener">LINE 聯絡我們</a>`, s.phone && `<a class="btn sm" href="tel:${esc(s.phone)}">打電話 ${esc(s.phone)}</a>`].filter(Boolean).join(' ');
+  function show(o) {
+    const idx = STEPS.findIndex(x => x[0] === o.status), cancel = o.status === 'cancel';
+    $('#res').innerHTML = `<div class="box"><p class="muted small">訂單編號</p><div class="num" style="font-size:24px;color:var(--brand);line-height:1.2">${esc(o.no)}</div><p class="muted small" style="margin-top:2px">${esc(o.at)} 下單・${esc(o.name)}</p>
+      ${cancel ? `<div class="callout warm" style="margin-top:12px"><b>這張訂單已取消。</b>${o.msg ? '<br>' + esc(o.msg) : ''}</div>` : `
+      ${o.status === 'link' && o.mhb ? `<a class="btn pri block" style="margin-top:14px" href="${esc(o.mhb)}" target="_blank" rel="noopener">到 7-11 賣貨便選門市</a><p class="small muted" style="margin-top:6px">會開啟 7-11 賣貨便，金額 ${money(o.total)}，取貨時付款。</p>` : ''}
+      ${o.msg ? `<div class="callout" style="margin-top:12px"><b>店家留言：</b>${esc(o.msg)}</div>` : ''}
+      <ol class="status" style="margin-top:16px">${STEPS.map((x, i) => `<li class="${i < idx ? 'did' : i === idx ? (x[0] === 'done' ? 'did' : 'now') : ''}"><div><b>${x[1]}</b><span>${x[2]}${x[0] === 'shipped' && o.code ? '<br>取貨編號／配送編號：' + esc(o.code) : ''}</span></div></li>`).join('')}</ol>`}
+      </div>
+      <div class="cl" style="margin-top:12px">${o.items.map(x => `<div class="ci"><a href="p.html?id=${esc(x.pid)}"><img src="${esc(x.img || '')}" alt="" width="72" height="72"></a><div><div class="t">${esc(x.t)}</div><div class="n">${esc(x.n || '')}</div><div class="ft"><span class="muted small">${money(x.p)} × ${x.q}</span><span class="pp">${money(x.p * x.q)}</span></div></div></div>`).join('')}</div>
+      <div class="sumbox" style="margin-top:12px"><div class="r"><span>商品小計</span><span class="num">${money(o.sub)}</span></div><div class="r"><span>運費</span><span class="num">${o.ship ? money(o.ship) : '免運'}</span></div><div class="r tot"><span>取貨時付</span><b>${money(o.total)}</b></div>${o.note ? `<div class="small muted">你的備註：${esc(o.note)}</div>` : ''}</div>
+      <div class="box" style="margin-top:12px"><h2>要改訂單或有問題</h2><p class="muted" style="font-size:15px">送出後不能自己修改。要改品項、取消或退換貨，請直接聯絡我們，並提供訂單編號。</p><div class="chips" style="margin-top:10px">${contact() || '<a class="btn sm" href="info.html#contact">聯絡方式</a>'}</div></div>`;
+  }
+  async function find(no, phone, scroll) {
+    no = half(no).trim().toUpperCase(); phone = half(phone).replace(/\D/g, '');
+    if (!no || !/^09\d{8}$/.test(phone)) { $('#res').innerHTML = `<div class="empty"><b>請填訂單編號和手機</b>手機要 09 開頭、共 10 碼。</div>`; return; }
+    $('#go').disabled = true; $('#go').textContent = '查詢中…';
+    try {
+      const o = await rpc('st_order_get', { p_no: no, p_phone: phone });
+      if (!o) $('#res').innerHTML = `<div class="empty"><b>查不到這張訂單</b>請確認訂單編號和手機有沒有打錯。</div>`;
+      else {
+        show(o); $('#fd').open = false; history.replaceState(null, '', 'order.html?no=' + encodeURIComponent(no) + '&phone=' + encodeURIComponent(phone));
+        const h = store.get('st_orders', []).filter(x => x.no !== no); h.unshift({ no, phone, at: Date.now() }); store.set('st_orders', h.slice(0, 10));
+        const m = await rpc('st_order_mine', { p_no: no, p_phone: phone }).catch(() => []);
+        if (m.length > 1) { $('#mine').innerHTML = m.map(x => `<button type="button" class="chip${x.no === no ? ' on' : ''}" data-no="${esc(x.no)}">${esc(x.no)}</button>`).join(''); $('#mineBox').hidden = false; }
+        if (scroll) window.scrollTo({ top: 0 });
+      }
+    } catch (e) { $('#res').innerHTML = `<div class="empty"><b>查詢失敗</b>${esc(e.message)}</div>`; }
+    $('#go').disabled = false; $('#go').textContent = '查詢';
+  }
+  $('#f').addEventListener('submit', e => { e.preventDefault(); find($('#no').value, $('#phone').value, true); });
+  $('#mine').addEventListener('click', e => { const b = e.target.closest('[data-no]'); if (b) { $('#no').value = b.dataset.no; find(b.dataset.no, $('#phone').value, true); } });
+  if ($('#no').value && $('#phone').value) find($('#no').value, $('#phone').value);
+})();
+</script>
+</body>
+</html>

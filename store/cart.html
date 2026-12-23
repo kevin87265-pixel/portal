@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>購物車</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body>
+<main class="wrap" id="main">
+  <div class="page-h"><h1 id="h1">購物車</h1></div>
+  <div id="view" style="margin-top:12px"><div class="empty">讀取中…</div></div>
+</main>
+<script src="assets/core.js?v=3"></script>
+<script>
+(async () => {
+  const { $, $$, esc, money, rpc, cart, store, mount, toast, copy, half, IC } = ST;
+  const s = await mount('cart');
+  const fee = sub => (s.free_ship_at && sub >= +s.free_ship_at) ? 0 : (+s.ship_fee || 0);
+  let info = {}, notice = '', busy = false;
+  const me = store.get('st_me', {});
+  async function check() {
+    const c = cart.all(); if (!c.length) return;
+    try {
+      const r = await rpc('st_cart_check', { p_ids: c.map(x => x.v) }); info = Object.fromEntries(r.map(x => [x.v, x]));
+      let changed = false;
+      const c2 = c.map(x => { const i = info[x.v]; if (i && i.p !== x.p) { changed = true; return { ...x, p: i.p }; } return x; });
+      if (changed) { cart.save(c2); notice = '有商品的價格更新了，金額已經改成最新的，請再看一次。'; }
+    } catch (e) { info = null; }
+  }
+  const problem = x => { if (info === null) return ''; const i = info[x.v]; if (!i) return '這個規格已經下架，請移除。'; if (!i.in) return '這個規格補貨中，請先移除。'; if (i.max != null && x.q > i.max) return `只剩 ${i.max} 件，請調整數量。`; return ''; };
+  function draw() {
+    const c = cart.all();
+    if (!c.length) { $('#view').innerHTML = `<div class="empty"><b>購物車是空的</b>去挑幾件吧。<br><a class="btn pri" style="margin-top:14px" href="list.html">看全部商品</a></div>`; return; }
+    const sub = cart.total(), ship = fee(sub), bad = c.some(problem);
+    $('#view').innerHTML = `<div class="co2"><div>
+      ${notice ? `<div class="callout warm" style="margin-bottom:10px">${esc(notice)}</div>` : ''}
+      <div class="cl">${c.map(x => { const pr = problem(x), max = info && info[x.v] && info[x.v].max != null ? info[x.v].max : 99;
+        return `<div class="ci${pr ? ' bad' : ''}" data-v="${esc(x.v)}"><a href="p.html?id=${esc(x.pid)}"><img src="${esc(x.img)}" alt="" width="72" height="72"></a>
+          <div><a class="t" href="p.html?id=${esc(x.pid)}">${esc(x.t)}</a><div class="n">${esc(x.n)}・單價 ${money(x.p)}</div>
+          <div class="ft"><div class="step has"><button type="button" data-d="-1" aria-label="減少">−</button><output>${x.q}</output><button type="button" data-d="1" aria-label="增加" ${x.q >= max ? 'disabled' : ''}>+</button></div>
+          <span class="pp">${money(x.p * x.q)}</span><button type="button" class="rm" data-rm>移除</button></div></div>
+          ${pr ? `<div class="warn">${esc(pr)}</div>` : ''}</div>`; }).join('')}</div>
+      <p style="margin-top:12px"><a href="list.html" style="color:var(--brand);font-weight:700">‹ 繼續選商品</a></p></div>
+      <div class="side" style="display:grid;gap:12px;margin-top:14px">
+        <div class="sumbox"><div class="r"><span>商品小計（${c.reduce((a, x) => a + x.q, 0)} 件）</span><span class="num">${money(sub)}</span></div>
+          <div class="r"><span>運費（7-11 取貨付款）</span><span class="num">${ship ? money(ship) : '免運'}</span></div>
+          ${s.free_ship_at && ship ? `<div class="small muted">再買 ${money(s.free_ship_at - sub)} 就免運</div>` : ''}
+          <div class="r tot"><span>取貨時付</span><b>${money(sub + ship)}</b></div></div>
+        <div class="box"><h2>填資料、送出訂單</h2>
+          <form class="form" id="f" novalidate>
+            <div class="fld" id="fName"><label for="name">姓名</label><input class="inp" id="name" type="text" autocomplete="name" maxlength="40" value="${esc(me.name || '')}"></div>
+            <div class="fld" id="fPhone"><label for="phone">手機<small>09 開頭共 10 碼，貨到會用簡訊通知</small></label><input class="inp" id="phone" type="text" autocomplete="tel" maxlength="14" placeholder="0912345678" value="${esc(me.phone || '')}"></div>
+            <div class="fld"><label for="line">LINE ID<small>選填，方便我們聯絡</small></label><input class="inp" id="line" type="text" maxlength="60" autocapitalize="off" value="${esc(me.line || '')}"></div>
+            <div class="fld"><label for="note">備註<small>選填</small></label><textarea class="inp" id="note" maxlength="300"></textarea></div>
+            <label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>我已經看過並同意<a href="info.html#terms" target="_blank">服務條款</a>、<a href="info.html#return" target="_blank">退換貨規定</a>和<a href="info.html#privacy" target="_blank">隱私權政策</a>。內衣褲、襪子等貼身衣物拆封後不能退換。</span></label>
+            <div class="callout">送出後<b>不用馬上付款</b>。我們開好 7-11 取貨付款連結後，請到「查訂單」選取貨門市，取貨時再付錢。</div>
+            <div class="fld" id="fErr" hidden><div class="err" id="err"></div></div>
+            <button class="btn pri block" id="go" type="submit" ${bad ? 'disabled' : ''}>${bad ? '請先處理上面標紅的商品' : '送出訂單'}</button>
+          </form></div></div></div>`;
+  }
+  $('#view').addEventListener('click', e => {
+    const row = e.target.closest('[data-v]'); if (!row) return; const v = row.dataset.v, x = cart.all().find(y => y.v === v); if (!x) return;
+    if (e.target.closest('[data-rm]')) { keep(); cart.setQty(v, 0); draw(); restore(); return; }
+    const d = e.target.closest('[data-d]'); if (d) { keep(); cart.setQty(v, x.q + (+d.dataset.d)); draw(); restore(); }
+  });
+  let saved = {}; const F = ['name', 'phone', 'line', 'note'];
+  const keep = () => { F.forEach(k => { const el = $('#' + k); if (el) saved[k] = el.value; }); const a = $('#agree'); if (a) saved.agree = a.checked; };
+  const restore = () => { F.forEach(k => { const el = $('#' + k); if (el && saved[k] != null) el.value = saved[k]; }); const a = $('#agree'); if (a && saved.agree) a.checked = true; };
+  const WHY = { name: '請填姓名。', phone: '手機號碼要 09 開頭、共 10 碼。', agree: '請先勾選同意服務條款和隱私權政策。', empty: '購物車是空的。', limit: '這支手機今天下單太多次了，請明天再試，或直接聯絡我們。', busy: '現在下單的人比較多，請過幾分鐘再試。' };
+  $('#view').addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    const name = $('#name').value.trim(), phone = half($('#phone').value).replace(/\D/g, ''), agree = $('#agree').checked;
+    $('#fName').classList.toggle('bad', !name); $('#fPhone').classList.toggle('bad', !/^09\d{8}$/.test(phone));
+    const fail = m => { $('#err').textContent = m; $('#fErr').hidden = false; $('#fErr').scrollIntoView({ block: 'center' }); };
+    if (!name) return fail(WHY.name); if (!/^09\d{8}$/.test(phone)) return fail(WHY.phone); if (!agree) return fail(WHY.agree);
+    const c = cart.all(), sub = cart.total();
+    busy = true; $('#go').disabled = true; $('#go').textContent = '送出中…';
+    let r;
+    try { r = await rpc('st_order_create', { p: { name, phone, line: $('#line').value.trim(), note: $('#note').value.trim(), agree: 'true', sub, items: c.map(x => ({ v: x.v, q: x.q })) } }); }
+    catch (err) { busy = false; keep(); draw(); restore(); return fail(err.message); }
+    busy = false;
+    if (r.s === 'ok') {
+      store.set('st_me', { name, phone, line: $('#line').value.trim() });
+      const hist = store.get('st_orders', []).filter(o => o.no !== r.no); hist.unshift({ no: r.no, phone, at: Date.now() }); store.set('st_orders', hist.slice(0, 10));
+      cart.clear(); done(r, phone); return;
+    }
+    keep();
+    if (r.s === 'price' || r.s === 'changed') { await check(); if (r.s === 'changed') notice = '有商品剛剛賣完或下架了，請看下面標紅的品項。'; draw(); restore(); window.scrollTo({ top: 0 }); return; }
+    draw(); restore(); fail(WHY[r.why] || '訂單沒有送出，請再試一次。');
+  });
+  function done(r, phone) {
+    $('#h1').textContent = '訂單已送出';
+    $('#view').innerHTML = `<div class="label done" style="padding:28px 18px"><div class="ck">${IC.check}</div>
+      <p class="muted">你的訂單編號</p><div class="no" id="ono">${esc(r.no)}</div>
+      <button type="button" class="btn sm" id="cp">複製訂單編號</button>
+      <p style="margin-top:6px">取貨時付 <b class="num" style="font-size:20px;color:var(--accent)">${money(r.total)}</b>（含運費 ${money(r.ship)}）</p></div>
+      ${s.open ? '' : '<div class="callout warm" style="margin-top:12px">網站還在測試，這張是測試單，不會出貨。</div>'}
+      <div class="box" style="margin-top:12px"><h2>接下來</h2><ol class="steps">
+        <li><div><b>等我們開取貨連結</b><span>開好後會放在「查訂單」頁面。</span></div></li>
+        <li><div><b>到「查訂單」選門市</b><span>用訂單編號和手機就能查。</span></div></li>
+        <li><div><b>門市取貨、付款</b><span>貨到門市會收到 7-11 簡訊。</span></div></li></ol>
+        <a class="btn pri block" style="margin-top:14px" href="order.html?no=${encodeURIComponent(r.no)}&phone=${encodeURIComponent(phone)}">查看這張訂單</a>
+        <a class="btn block" style="margin-top:8px" href="list.html">繼續逛</a></div>`;
+    $('#cp').onclick = async () => toast((await copy(r.no)) ? '訂單編號已複製' : '複製失敗，請手動抄下來');
+    window.scrollTo({ top: 0 });
+  }
+  await check(); draw();
+})();
+</script>
+</body>
+</html>

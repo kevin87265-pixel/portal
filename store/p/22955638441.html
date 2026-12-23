@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>內外磨毛保暖衣 男款</title>
+<base href="../">
+<meta name="description" content="內外磨毛保暖衣 男款，$89 起。7-11 門市取貨付款。">
+<meta property="og:type" content="product">
+<meta property="og:title" content="內外磨毛保暖衣 男款｜$89 起">
+<meta property="og:description" content="圓領／立領　7-11 門市取貨付款">
+<meta property="og:image" content="https://kevin87265-pixel.github.io/portal/store/img/22955638441/og.jpg">
+<meta property="og:url" content="https://kevin87265-pixel.github.io/portal/store/p/22955638441.html">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body class="has-bar">
+<main class="wrap" id="main">
+  <div class="crumb" id="crumb"><a href="index.html">首頁</a></div>
+  <div class="pd" id="pd" style="margin-top:10px"><div class="empty">商品讀取中…</div></div>
+  <section class="sec" id="relSec" hidden><div class="sec-h"><h2>同類商品</h2><a id="relMore" href="list.html">看全部</a></div><div class="grid" id="rel"></div></section>
+</main>
+<div class="buybar" id="bar" hidden><div class="in">
+  <div class="sum" id="sum"><span>請先選規格和數量</span></div>
+  <button class="btn" id="addBtn" disabled>加入購物車</button>
+  <button class="btn pri" id="buyBtn" disabled>直接結帳</button>
+</div></div>
+<script>window.PID = "22955638441";</script>
+<script src="assets/core.js?v=3"></script>
+<script>
+(async () => {
+  const { $, $$, esc, money, qs, rpc, thumb, cart, card, cats, list, mount, toast, copy } = ST;
+  const s = await mount('list');
+  const id = window.PID || qs('id');
+  let P = null;
+  try { P = id ? await rpc('st_product', { p_id: id }) : null; } catch (e) { $('#pd').innerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
+  if (!P) { $('#pd').innerHTML = `<div class="empty"><b>找不到這個商品</b>可能已經下架了。<br><a class="btn pri" style="margin-top:14px" href="list.html">看全部商品</a></div>`; return; }
+  const C = cats(s), cname = (C.find(c => c[0] === P.c) || [])[1] || '';
+  document.title = P.t + '｜' + (s.name || '妮琪 Nikki');
+  $('#crumb').innerHTML = `<a href="index.html">首頁</a> › <a href="list.html?c=${esc(P.c)}">${esc(cname)}</a>`;
+  const T = P.tiers || [], V = P.vs || [], sel = new Map();
+  const prices = V.map(v => v.p), p0 = Math.min(...prices), p1 = Math.max(...prices);
+  const anyIn = V.some(v => v.in);
+  // 兩層規格：一層做按鈕、一層做清單
+  let chipTier = -1, rowTier = -1, chipIx = 0;
+  if (T.length === 2) {
+    chipTier = (T[1].images && T[1].images.length && !(T[0].images && T[0].images.length)) ? 1 : (T[0].images && T[0].images.length) ? 0 : (T[0].options.length <= T[1].options.length ? 0 : 1);
+    if (T[chipTier].options.length > 14 && T[1 - chipTier].options.length <= 14) chipTier = 1 - chipTier;
+    rowTier = 1 - chipTier;
+    const firstIn = T[chipTier].options.findIndex((_, i) => V.some(v => v.ix[chipTier] === i && v.in));
+    chipIx = firstIn < 0 ? 0 : firstIn;
+  }
+  // 一層規格很多時：抓出常見的字當快速篩選
+  let tokens = [], tokOn = new Set(), showAll = false;
+  const norm = n => String(n).replace(/[【】\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (T.length < 2 && V.length > 10) {
+    const cnt = new Map();
+    V.forEach(v => new Set(norm(v.n).split(/[\s\/]+/)).forEach(t => { if (t && t.length <= 9) cnt.set(t, (cnt.get(t) || 0) + 1); }));
+    tokens = [...cnt].filter(([t, n]) => n >= 2 && n < V.length).map(([t]) => t).slice(0, 18);
+  }
+  const maxQ = v => v.left ? v.left : 99;
+  const rowHtml = (v, label) => {
+    const q = sel.get(v.id) || 0;
+    return `<div class="vrow${v.in ? '' : ' off'}" data-v="${esc(v.id)}"><div><div class="n">${esc(label)}</div><div class="pp">${money(v.p)}${v.in ? (v.left ? `<small>剩 ${v.left} 件</small>` : '') : '<small>補貨中</small>'}</div></div>
+      ${P.mhb ? '' : `<div class="step${q ? ' has' : ''}"><button type="button" data-d="-1" aria-label="減少" ${q ? '' : 'disabled'}>−</button><output>${q}</output><button type="button" data-d="1" aria-label="增加" ${v.in && q < maxQ(v) ? '' : 'disabled'}>+</button></div>`}</div>`;
+  };
+  function picker() {
+    if (T.length === 2) {
+      const ct = T[chipTier], rt = T[rowTier];
+      const chips = ct.options.map((o, i) => { const vs = V.filter(v => v.ix[chipTier] === i); if (!vs.length) return ''; const n = vs.reduce((a, v) => a + (sel.get(v.id) || 0), 0), img = ct.images && ct.images[i];
+        return `<button type="button" class="ochip${img ? '' : ' noimg'}${i === chipIx ? ' on' : ''}" data-chip="${i}" aria-pressed="${i === chipIx}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}${esc(o)}${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
+      const rows = rt.options.map((o, j) => { const v = V.find(v => v.ix[chipTier] === chipIx && v.ix[rowTier] === j); return v ? rowHtml(v, o) : ''; }).join('');
+      return `<div class="tier-h">${esc(ct.name)}<small>${ct.note ? esc(ct.note) : '先選一個，再選下面的數量'}</small></div><div class="chips">${chips}</div>
+        <div class="tier-h">${esc(rt.name)}<small>${esc(ct.options[chipIx])}${rt.note ? '・' + esc(rt.note) : ''}</small></div><div class="rows">${rows || '<p class="muted small">這個選項目前沒有可以買的規格。</p>'}</div>`;
+    }
+    let R = V.filter(v => [...tokOn].every(t => norm(v.n).split(/[\s\/]+/).includes(t)));
+    const limited = !showAll && !tokOn.size && R.length > 10;
+    const shown = limited ? R.slice(0, 8) : R;
+    const hiddenSel = limited ? R.slice(8).filter(v => sel.get(v.id)) : [];
+    return `${T[0] ? `<div class="tier-h">${esc(T[0].name)}<small>${T[0].note ? esc(T[0].note) + '・' : ''}共 ${V.length} 種</small></div>` : ''}
+      ${tokens.length ? `<div class="chips" style="margin-bottom:8px">${tokens.map(t => `<button type="button" class="chip${tokOn.has(t) ? ' on' : ''}" data-tok="${esc(t)}" aria-pressed="${tokOn.has(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="rows">${[...shown, ...hiddenSel].map(v => rowHtml(v, norm(v.n) || '單一規格')).join('') || '<p class="muted small">沒有符合的規格，請取消上面的篩選。</p>'}</div>
+      ${limited ? `<button type="button" class="btn block more" id="moreBtn">顯示全部 ${R.length} 種規格</button>` : ''}`;
+  }
+  function bar() {
+    let n = 0, amt = 0; sel.forEach((q, vid) => { const v = V.find(x => x.id === vid); if (v && q) { n += q; amt += q * v.p; } });
+    $('#sum').innerHTML = n ? `<b>${money(amt)}</b><span>已選 ${n} 件</span>` : `<span>請先選規格和數量</span>`;
+    $('#addBtn').disabled = $('#buyBtn').disabled = !n;
+  }
+  const imgs = P.imgs || [];
+  const specs = (P.specs || []).filter(x => x.k !== '尺寸表'), sizeImg = ((P.specs || []).find(x => x.k === '尺寸表') || {}).v;
+  
+  $('#pd').innerHTML = `
+    <div class="left"><div class="gal"><div class="track" id="track">${imgs.map((u, i) => `<img src="${esc(u)}" alt="${esc(P.t)} 第 ${i + 1} 張圖" ${i ? 'loading="lazy"' : ''} width="900" height="900">`).join('')}</div>
+      <button class="nav l" type="button" aria-label="上一張">‹</button><button class="nav r" type="button" aria-label="下一張">›</button><span class="cnt" id="cnt">1/${imgs.length}</span></div>
+      <div class="thumbs" id="thumbs">${imgs.map((u, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}" aria-label="第 ${i + 1} 張圖"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div></div>
+    <div style="display:grid;gap:12px">
+      <div class="pinfo"><h1>${esc(P.t)}</h1>${P.st ? `<div class="st">${esc(P.st)}</div>` : ''}
+        <div class="price">${p0 === p1 ? money(p0) : money(p0) + ' – ' + money(p1)}${anyIn ? '' : '<small>補貨中</small>'}</div>
+        <div class="tags">${(P.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button type="button" class="btn sm" id="shareBtn" style="margin-left:auto">複製商品連結</button></div></div>
+      <div class="box"><h2>${P.mhb ? '規格與價格' : '選規格和數量'}</h2><div id="picker"></div>
+        ${P.mhb ? `<a class="btn pri block" style="margin-top:12px" href="${esc(P.mhb)}" target="_blank" rel="noopener">到 7-11 賣貨便下單</a><p class="muted small" style="margin-top:8px">會開啟 7-11 賣貨便的頁面，在那邊選規格、選門市，取貨時付款。</p>` : ''}</div>
+      <div>
+        <details class="acc" open><summary>商品說明</summary><div class="in">${P.d ? `<div class="desc">${esc(P.d)}</div>` : '<p class="muted">詳細內容請看商品圖。</p>'}
+          ${specs.length ? `<div class="label" style="margin-top:14px;background:var(--bg)"><dl class="kv">${specs.map(x => `<dt>${esc(x.k)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl></div>` : ''}
+          ${(P.dimgs || []).length ? `<div class="dimg">${P.dimgs.map(u => `<img src="${esc(u)}" alt="${esc(P.t)} 說明圖" loading="lazy">`).join('')}</div>` : ''}</div></details>
+        ${sizeImg ? `<details class="acc"><summary>尺寸表</summary><div class="in"><img src="${esc(sizeImg)}" alt="${esc(P.t)} 尺寸表" loading="lazy" style="border-radius:10px;width:100%"><p class="muted small" style="margin-top:8px">平放測量會有 1–3 公分誤差。不確定尺寸可以先問我們。</p></div></details>` : ''}
+        <details class="acc"><summary>付款、運費、退換貨</summary><div class="in"><ul class="ul">
+          <li>7-11 門市取貨，取貨時付款${s.ship_fee ? `，運費 ${money(s.ship_fee)}` : ''}${s.free_ship_at ? `（滿 ${money(s.free_ship_at)} 免運）` : ''}。</li>
+          <li>收到商品隔天起 7 天內，還沒拆封可以退貨。</li>
+          <li>內衣褲、襪子這類貼身衣物屬於個人衛生用品，<b>拆封後不能退換</b>；商品有瑕疵或寄錯不在此限。</li>
+          <li>顏色會因為螢幕不同有一點色差，以實品為準。</li>
+        </ul><p style="margin-top:10px"><a href="info.html#return" style="color:var(--brand);font-weight:700;text-decoration:underline">看完整的購物須知</a></p></div></details>
+      </div>
+    </div>`;
+  const drawPicker = () => { $('#picker').innerHTML = picker(); bar(); };
+  drawPicker();
+  if (!P.mhb) $('#bar').hidden = false; else document.body.classList.remove('has-bar');
+  $('#picker').addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]'), tok = e.target.closest('[data-tok]'), st = e.target.closest('[data-d]');
+    if (chip) { chipIx = +chip.dataset.chip; drawPicker(); return; }
+    if (tok) { const t = tok.dataset.tok; tokOn.has(t) ? tokOn.delete(t) : tokOn.add(t); drawPicker(); return; }
+    if (e.target.id === 'moreBtn') { showAll = true; drawPicker(); return; }
+    if (st) {
+      const row = st.closest('[data-v]'), v = V.find(x => x.id === row.dataset.v); if (!v) return;
+      const q = Math.max(0, Math.min(maxQ(v), (sel.get(v.id) || 0) + (+st.dataset.d)));
+      q ? sel.set(v.id, q) : sel.delete(v.id);
+      const keepY = row.getBoundingClientRect().top; drawPicker();
+      const again = $(`[data-v="${CSS.escape(v.id)}"]`); if (again) { window.scrollBy(0, again.getBoundingClientRect().top - keepY); const b = again.querySelector(`[data-d="${st.dataset.d}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+    }
+  });
+  const label = v => T.length === 2 ? T[0].options[v.ix[0]] + ' / ' + T[1].options[v.ix[1]] : (norm(v.n) || '單一規格');
+  const optImg = v => (T[0] && T[0].images && T[0].images[v.ix[0]]) || thumb(imgs[0]);
+  function addSel() {
+    const items = []; sel.forEach((q, vid) => { const v = V.find(x => x.id === vid); if (v && q) items.push({ v: v.id, pid: P.id, t: P.t, n: label(v), p: v.p, img: optImg(v), q }); });
+    if (!items.length) return 0; cart.add(items); const n = items.reduce((a, x) => a + x.q, 0); sel.clear(); drawPicker(); return n;
+  }
+  $('#addBtn').onclick = () => { const n = addSel(); if (n) toast(`已加入購物車 ${n} 件`); };
+  $('#buyBtn').onclick = () => { if (addSel()) location.href = 'cart.html'; };
+  $('#shareBtn').onclick = async () => { const u = new URL('p/' + encodeURIComponent(P.id) + '.html', new URL('.', document.baseURI)).href; toast((await copy(u)) ? '商品連結已複製' : '複製失敗，請長按網址列複製'); };
+  // 圖片輪播
+  const track = $('#track'), go = i => track.scrollTo({ left: track.clientWidth * i });
+  const cur = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  track.addEventListener('scroll', () => { const i = cur(); $('#cnt').textContent = (i + 1) + '/' + imgs.length; $$('#thumbs button').forEach((b, k) => b.classList.toggle('on', k === i)); }, { passive: true });
+  $('.gal .nav.l').onclick = () => go(Math.max(0, cur() - 1)); $('.gal .nav.r').onclick = () => go(Math.min(imgs.length - 1, cur() + 1));
+  $('#thumbs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+  const zoom = src => { const d = document.createElement('div'); d.className = 'lightbox'; d.innerHTML = `<button type="button" aria-label="關閉">×</button><img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); };
+  track.addEventListener('click', e => { if (e.target.tagName === 'IMG') zoom(e.target.src); });
+  // 同類商品
+  try { const L = await list(); const R = L.filter(p => p.c === P.c && p.id !== P.id && !p.so).sort((a, b) => b.hot - a.hot).slice(0, 4);
+    if (R.length) { $('#rel').innerHTML = R.map(p => card(p)).join(''); $('#relMore').href = 'list.html?c=' + P.c; $('#relSec').hidden = false; } } catch (e) { }
+})();
+</script>
+</body>
+</html>

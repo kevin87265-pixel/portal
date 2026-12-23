@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>官網後台</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+.atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
+.atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2)}
+.atabs button.on{background:var(--brand);color:#fff}
+.atabs button em{font-style:normal;font:700 13px var(--num);background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;margin-left:5px}
+.osum{display:grid;gap:2px;width:100%}
+.osum .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.osum .l1 b{font-family:var(--num);font-size:17px}
+.osum .l1 span{font:700 17px var(--num);color:var(--accent)}
+.osum .l2{font-size:13.5px;color:var(--ink2);font-weight:400}
+.oi{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.oi img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+.oi b{display:block;line-height:1.3} .oi small{color:var(--ink2)}
+.oi .q{font:700 16px var(--num)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.prow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%}
+.prow img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.prow .t{font-size:15px;line-height:1.3} .prow .s{font-size:13px;color:var(--ink2);font-weight:400}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.vr .inp{min-height:40px;padding:6px 8px;text-align:right;font-family:var(--num);font-weight:700}
+.sw{min-height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.sw.on{background:var(--ok-t);border-color:#9AD3B5;color:var(--ok)}
+.sw.off{background:#F1F3F6;color:var(--ink2)}
+.todo{display:grid;gap:4px;margin:0;padding-left:1.2em}
+details.acc summary{font-size:16px}
+body{padding-bottom:30px}
+</style>
+</head>
+<body>
+<main class="wrap" id="main" style="max-width:820px">
+  <div class="page-h" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h1>官網後台</h1><a href="index.html" target="_blank" style="color:var(--brand);font-weight:700;font-size:15px">看官網 ›</a></div>
+  <div id="gate" class="empty" style="margin-top:14px">讀取中…</div>
+  <div id="app" hidden>
+    <div class="atabs" role="tablist"><button data-tab="orders" class="on">訂單<em id="newN" hidden></em></button><button data-tab="products">商品</button><button data-tab="settings">設定</button></div>
+    <section id="t-orders">
+      <div class="chips" id="ost"></div>
+      <div class="search" style="margin:10px 0"><input class="inp" id="oq" type="text" placeholder="搜尋訂單編號、姓名、手機" aria-label="搜尋訂單"></div>
+      <div id="olist"></div>
+      <p class="small muted" style="margin-top:10px" id="oinfo"></p>
+    </section>
+    <section id="t-products" hidden>
+      <div class="tools"><div class="search"><input class="inp" id="pq" type="text" placeholder="搜尋品名或貨號" aria-label="搜尋商品"></div><select class="sel" id="pc" aria-label="分類"></select></div>
+      <p class="small muted" id="pinfo" style="margin-bottom:8px"></p>
+      <div id="plist"></div>
+    </section>
+    <section id="t-settings" hidden><div id="sbox"></div></section>
+  </div>
+</main>
+<script src="assets/core.js?v=3"></script>
+<script>
+(async () => {
+  const { $, $$, esc, money, rpc, store, toast, copy, thumb, CATS, half } = ST;
+  const hk = (location.hash.match(/k=([^&]+)/) || [])[1];
+  if (hk) { store.set('st_admin_key', decodeURIComponent(hk)); history.replaceState(null, '', 'admin.html'); }
+  const KEY = store.get('st_admin_key', '');
+  const call = (fn, a = {}) => rpc(fn, { p_key: KEY, ...a });
+  let S = {}, O = { counts: {}, orders: [] }, PR = [], ost = 'new', oq = '', openNo = new Set(), openP = new Set();
+  const first = await call('st_admin_orders', { p_status: null, p_q: null }).catch(e => ({ s: 'err', m: e.message }));
+  if (first.s !== 'ok') { $('#gate').innerHTML = first.s === 'no' ? '<b>這個連結打不開後台</b>請用 Claude 給你的後台連結再開一次。' : '<b>讀取失敗</b>' + esc(first.m || ''); return; }
+  $('#gate').hidden = true; $('#app').hidden = false; O = first; S = await rpc('st_site') || {};
+  const ST_NAME = { new: '待開連結', link: '已給連結', placed: '已下單', shipped: '已寄出', done: '完成', cancel: '取消' };
+  const base = new URL('.', location.href).href;
+
+  /* ── 訂單 ── */
+  const custMsg = o => `${o.name} 您好，這是您在${S.name || '妮琪 Nikki'}的訂單 ${o.no}：\n` + o.items.map(x => `・${x.t}（${x.n}）× ${x.q}　${money(x.p * x.q)}`).join('\n') + `\n商品 ${money(o.sub)}＋運費 ${money(o.ship)}＝取貨時付 ${money(o.total)}\n` + (o.mhb ? `7-11 取貨付款連結：${o.mhb}\n請點連結選取貨門市，取貨時再付款。` : `查訂單進度：${base}order.html?no=${o.no}&phone=${o.phone}`);
+  function drawOrders() {
+    const c = O.counts || {}, all = Object.values(c).reduce((a, b) => a + b, 0);
+    $('#newN').textContent = c.new || ''; $('#newN').hidden = !c.new;
+    $('#ost').innerHTML = [...Object.keys(ST_NAME), ''].map(k => `<button class="chip${ost === k ? ' on' : ''}" data-st="${k}">${k ? ST_NAME[k] : '全部'} ${k ? (c[k] || 0) : all}</button>`).join('');
+    const kw = half(oq).trim().toLowerCase();
+    const L = O.orders.filter(o => (!ost || o.status === ost) && (!kw || (o.no + o.name + o.phone).toLowerCase().includes(kw)));
+    $('#olist').innerHTML = L.length ? L.map(o => `<details class="acc" data-no="${esc(o.no)}" ${openNo.has(o.no) ? 'open' : ''}><summary><span class="osum"><span class="l1"><b>${esc(o.no)}</b><span>${money(o.total)}</span></span>
+        <span class="l2">${esc(o.name)}・${esc(o.at)}・${ST_NAME[o.status]}${o.test ? '・<span class="tag out">測試單</span>' : ''}</span></span></summary>
+      <div class="in">
+        <div>${o.items.map(x => `<div class="oi"><img src="${esc(x.img || '')}" alt=""><div><b>${esc(x.t)}</b><small>${esc(x.n || '')}${x.sku ? '・貨號 ' + esc(x.sku) : ''}・${money(x.p)}</small></div><span class="q">× ${x.q}</span></div>`).join('')}</div>
+        <dl class="kv" style="margin:10px 0"><dt>手機</dt><dd><a href="tel:${esc(o.phone)}" style="color:var(--brand);text-decoration:underline">${esc(o.phone)}</a></dd>${o.line ? `<dt>LINE</dt><dd>${esc(o.line)}</dd>` : ''}${o.note ? `<dt>客人備註</dt><dd>${esc(o.note)}</dd>` : ''}<dt>金額</dt><dd>商品 ${money(o.sub)}＋運費 ${money(o.ship)}＝<b>${money(o.total)}</b></dd></dl>
+        <div class="form">
+          <div class="fld"><label>7-11 賣貨便連結<small>貼上後客人在「查訂單」就看得到</small></label><input class="inp" data-f="mhb" type="text" value="${esc(o.mhb || '')}" placeholder="https://myship.7-11.com.tw/…"></div>
+          <div class="fld"><label>給客人的話<small>選填，會顯示在查訂單</small></label><input class="inp" data-f="msg" type="text" value="${esc(o.msg || '')}"></div>
+          <div class="fld"><label>配送編號<small>選填</small></label><input class="inp" data-f="code" type="text" value="${esc(o.code || '')}"></div>
+          <div class="fld"><label>自己的備註<small>客人看不到</small></label><input class="inp" data-f="memo" type="text" value="${esc(o.memo || '')}"></div>
+          <div class="btnrow"><button class="btn pri sm" data-act="save" data-to="${o.status === 'new' ? 'link' : o.status}">${o.status === 'new' ? '存好，改成「已給連結」' : '儲存'}</button><button class="btn sm" data-act="copy">複製給客人的訊息</button></div>
+          <div><p class="small muted" style="margin-bottom:6px">改狀態（現在：${ST_NAME[o.status]}）</p><div class="btnrow">${Object.keys(ST_NAME).filter(k => k !== o.status).map(k => `<button class="btn sm" data-act="st" data-to="${k}">${k === 'cancel' ? '取消訂單' : ST_NAME[k]}</button>`).join('')}</div></div>
+        </div></div></details>`).join('') : `<div class="empty"><b>${ost === 'new' ? '沒有要處理的新訂單' : '這裡沒有訂單'}</b>${kw ? '換個關鍵字試試。' : ''}</div>`;
+    const tests = O.orders.filter(o => o.test).length;
+    $('#oinfo').innerHTML = `每 60 秒自動更新。${tests ? `<br>有 ${tests} 張測試單（正式開站前下的）。<button class="btn sm" id="purge" style="margin-top:6px">清掉全部測試單</button>` : ''}`;
+  }
+  async function loadOrders(quiet) { const r = await call('st_admin_orders', { p_status: null, p_q: null }).catch(() => null); if (r && r.s === 'ok') { O = r; drawOrders(); } else if (!quiet) toast('訂單讀取失敗'); }
+  $('#ost').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { ost = b.dataset.st; drawOrders(); } });
+  $('#oq').addEventListener('input', e => { oq = e.target.value; drawOrders(); });
+  $('#olist').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-no]'); if (d) d.open ? openNo.add(d.dataset.no) : openNo.delete(d.dataset.no); }, true);
+  $('#olist').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const d = b.closest('[data-no]'), no = d.dataset.no, o = O.orders.find(x => x.no === no);
+    const val = f => d.querySelector(`[data-f="${f}"]`).value.trim();
+    if (b.dataset.act === 'copy') { const m = custMsg({ ...o, mhb: val('mhb') || o.mhb }); toast((await copy(m)) ? '已複製，可以直接貼給客人' : '複製失敗'); return; }
+    const p = { mhb: val('mhb'), msg: val('msg'), code: val('code'), memo: val('memo') };
+    if (b.dataset.act === 'save') { if (b.dataset.to === 'link' && !p.mhb) { toast('請先貼上賣貨便連結'); return; } p.status = b.dataset.to; }
+    if (b.dataset.act === 'st') { if (b.dataset.to === 'cancel' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再按一次確定取消'; b.classList.add('pri'); return; } p.status = b.dataset.to; }
+    b.disabled = true; const r = await call('st_admin_order_set', { p_no: no, p }).catch(() => null);
+    toast(r && r.s === 'ok' ? '已儲存' : '儲存失敗，請再試一次'); await loadOrders(true);
+  });
+  $('#oinfo').addEventListener('click', async e => { if (e.target.id !== 'purge') return; if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '再按一次確定清掉'; return; } const r = await call('st_admin_purge_test'); toast(r.s === 'ok' ? `已清掉 ${r.n} 張測試單` : '失敗'); loadOrders(true); });
+  setInterval(() => { if (!document.hidden && !$('#t-orders').hidden && !(document.activeElement && document.activeElement.matches('input,textarea'))) loadOrders(true); }, 60000);
+
+  /* ── 商品 ── */
+  const catName = k => (CATS.find(c => c[0] === k) || [])[1] || k;
+  function drawProducts() {
+    const kw = half($('#pq').value).trim().toLowerCase(), c = $('#pc').value;
+    const L = PR.filter(p => (!c || p.c === c) && (!kw || (p.t + (p.vs.map(v => v.sku).join(' '))).toLowerCase().includes(kw)));
+    $('#pinfo').textContent = `共 ${L.length} 款，上架中 ${L.filter(p => p.active).length} 款。點開可以改品名、價格、有沒有貨。`;
+    $('#plist').innerHTML = L.slice(0, 60).map(p => { const ps = p.vs.filter(v => v.active).map(v => v.p), lo = Math.min(...ps), hi = Math.max(...ps);
+      return `<details class="acc" data-p="${esc(p.id)}" ${openP.has(p.id) ? 'open' : ''}><summary><span class="prow"><img src="${esc(thumb(p.img))}" alt="" loading="lazy"><span><span class="t">${esc(p.t)}</span><br><span class="s">${esc(catName(p.c))}・${ps.length ? (lo === hi ? money(lo) : money(lo) + '–' + money(hi)) : '沒有規格'}${p.mhb ? '・走賣貨便' : ''}</span></span><span class="sw ${p.active ? 'on' : 'off'}">${p.active ? '上架中' : '已下架'}</span></span></summary><div class="in" data-body>${openP.has(p.id) ? pBody(p) : ''}</div></details>`; }).join('') + (L.length > 60 ? `<p class="small muted" style="margin-top:8px">只顯示前 60 款，請用搜尋或分類縮小範圍。</p>` : '') || `<div class="empty"><b>找不到商品</b></div>`;
+  }
+  const pBody = p => `<div class="form">
+      <div class="btnrow"><button class="btn sm" data-pa="toggle">${p.active ? '下架這款' : '重新上架'}</button><a class="btn sm" href="p.html?id=${esc(p.id)}" target="_blank">看商品頁</a></div>
+      <div class="fld"><label>品名</label><input class="inp" data-pf="t" type="text" value="${esc(p.t)}"></div>
+      <div class="fld"><label>副標<small>品名下面那行小字</small></label><input class="inp" data-pf="st" type="text" value="${esc(p.st || '')}"></div>
+      <div class="fld"><label>分類</label><select class="sel" data-pf="c">${CATS.map(([k, n]) => `<option value="${k}" ${k === p.c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+      <div class="fld"><label>7-11 賣貨便連結<small>有填的話，這款會直接帶客人去賣貨便下單</small></label><input class="inp" data-pf="mhb" type="text" value="${esc(p.mhb || '')}" placeholder="沒有就留空"></div>
+      <button class="btn pri sm" data-pa="save" style="justify-self:start">儲存上面這些</button>
+      <div class="fld"><label>整款一起調價<small>例如 +10、-5，或 90%（打九折）</small></label><div class="search"><input class="inp" data-pf="adj" type="text" placeholder="+10"><button class="btn sm" data-pa="adj" style="min-height:48px">套用</button></div></div>
+      <div><p class="small muted">規格（${p.vs.length} 種）：改完價格按一下旁邊空白處就會存。</p>${p.vs.map(v => `<div class="vr" data-v="${esc(v.id)}"><span>${esc(v.n || '單一規格')}${v.sku ? `<br><small class="muted">${esc(v.sku)}</small>` : ''}</span><input class="inp" data-vf="p" type="text" value="${v.p}" aria-label="價格"><button class="sw ${v.stock === 0 ? 'off' : 'on'}" data-va="stock">${v.stock === 0 ? '缺貨' : v.stock == null ? '有貨' : '剩 ' + v.stock}</button></div>`).join('')}</div></div>`;
+  async function loadProducts() { const r = await call('st_admin_products').catch(() => null); if (r && r.s === 'ok') { PR = r.products; drawProducts(); } else toast('商品讀取失敗'); }
+  $('#pc').innerHTML = `<option value="">全部分類</option>` + CATS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+  $('#pq').addEventListener('input', drawProducts); $('#pc').addEventListener('change', drawProducts);
+  $('#plist').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-p]'); if (!d) return; const p = PR.find(x => x.id === d.dataset.p); if (d.open) { openP.add(p.id); const b = d.querySelector('[data-body]'); if (!b.innerHTML) b.innerHTML = pBody(p); } else openP.delete(d.dataset.p); }, true);
+  const okToast = r => { toast(r && r.s === 'ok' ? '已儲存' : '儲存失敗，請再試一次'); try { sessionStorage.removeItem('st_list'); } catch (e) { } return r && r.s === 'ok'; };
+  $('#plist').addEventListener('click', async e => {
+    const d = e.target.closest('[data-p]'); if (!d) return; const p = PR.find(x => x.id === d.dataset.p);
+    const pa = e.target.closest('[data-pa]'), va = e.target.closest('[data-va]');
+    if (pa) { e.preventDefault(); const a = pa.dataset.pa, f = k => d.querySelector(`[data-pf="${k}"]`).value.trim();
+      if (a === 'toggle') { if (okToast(await call('st_admin_product_set', { p_id: p.id, p: { active: !p.active } }))) await loadProducts(); }
+      if (a === 'save') { if (!f('t')) return toast('品名不能空白'); if (okToast(await call('st_admin_product_set', { p_id: p.id, p: { t: f('t'), st: f('st'), c: f('c'), mhb: f('mhb') } }))) await loadProducts(); }
+      if (a === 'adj') { const x = half(f('adj')).replace(/\s/g, ''); let mul = 1, add = 0; const m1 = x.match(/^([+-]\d+)$/), m2 = x.match(/^(\d+(?:\.\d+)?)%$/);
+        if (m1) add = +m1[1]; else if (m2) mul = +m2[1] / 100; else return toast('請輸入像 +10、-5 或 90% 的格式');
+        if (okToast(await call('st_admin_product_reprice', { p_id: p.id, p_mul: mul, p_add: add }))) await loadProducts(); } }
+    if (va) { const row = va.closest('[data-v]'), v = p.vs.find(x => x.id === row.dataset.v); if (okToast(await call('st_admin_variant_set', { p_id: v.id, p: { stock: v.stock === 0 ? '' : '0' } }))) await loadProducts(); }
+  });
+  $('#plist').addEventListener('change', async e => { const inp = e.target.closest('[data-vf="p"]'); if (!inp) return; const d = inp.closest('[data-p]'), row = inp.closest('[data-v]'), n = parseInt(half(inp.value).replace(/[^\d]/g, ''), 10);
+    if (!(n >= 0)) return toast('價格請填數字'); if (okToast(await call('st_admin_variant_set', { p_id: row.dataset.v, p: { p: n } }))) { const p = PR.find(x => x.id === d.dataset.p), v = p.vs.find(x => x.id === row.dataset.v); v.p = n; inp.value = n; } });
+
+  /* ── 設定 ── */
+  const G = [['基本', [['name', '店名'], ['notice', '最上面的公告', '沒有就留空']]], ['運費與出貨', [['ship_fee', '運費（每張訂單）', '數字，例如 38'], ['free_ship_at', '滿多少免運', '不做免運就留空'], ['ship_days', '出貨時間說明', '例如：下單後 1–2 個工作天出貨'], ['reply_time', '多久開好取貨連結', '例如：通常當天開好']]],
+    ['聯絡方式', [['line_url', 'LINE 連結', 'https://line.me/…'], ['line_id', 'LINE ID'], ['phone', '客服電話'], ['email', '客服信箱'], ['hours', '服務時間']]], ['商家資訊（法規要求公開）', [['company', '公司或商號名稱'], ['owner', '負責人'], ['tax_id', '統一編號'], ['address', '營業地址']]]];
+  const NEED = [['company', '公司或商號名稱'], ['owner', '負責人'], ['phone', '客服電話'], ['email', '客服信箱'], ['address', '營業地址']];
+  function drawSettings() {
+    const miss = NEED.filter(([k]) => !S[k]);
+    $('#sbox').innerHTML = `<div class="box" style="margin-bottom:10px"><h2>${S.open ? '已正式開站' : '現在是測試中'}</h2>
+      ${S.open ? '<p class="muted" style="font-size:15px">客人下的單都是正式訂單。</p>' : `<p class="muted" style="font-size:15px">官網最上面會顯示「網站測試中」，下的單都算測試單。</p>${miss.length ? `<p style="margin-top:8px;font-size:15px"><b>開站前還要填：</b></p><ul class="todo">${miss.map(m => `<li>${m[1]}</li>`).join('')}</ul><p class="small muted" style="margin-top:6px">法規規定網路賣東西要公開這幾項。</p>` : ''}`}
+      <button class="btn ${S.open ? '' : 'pri'} sm" id="openBtn" style="margin-top:10px" ${!S.open && miss.length ? 'disabled' : ''}>${S.open ? '改回測試中' : '正式開站'}</button></div>` +
+      G.map(([g, fs], i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${g}</summary><div class="in"><div class="form">${fs.map(([k, l, ph]) => `<div class="fld"><label>${l}</label><input class="inp" data-sf="${k}" type="text" value="${esc(S[k] ?? '')}" placeholder="${esc(ph || '')}"></div>`).join('')}<button class="btn pri sm" data-save style="justify-self:start">儲存這一區</button></div></div></details>`).join('');
+  }
+  $('#sbox').addEventListener('click', async e => {
+    if (e.target.id === 'openBtn') { const r = await call('st_admin_settings_set', { p: { open: !S.open } }); if (r.s === 'ok') { S = r.data; toast(S.open ? '已正式開站' : '已改回測試中'); try { sessionStorage.removeItem('st_site'); } catch (x) { } drawSettings(); } return; }
+    const b = e.target.closest('[data-save]'); if (!b) return; const p = {};
+    $$('[data-sf]', b.closest('.form')).forEach(i => { let v = i.value.trim(); if (['ship_fee', 'free_ship_at'].includes(i.dataset.sf)) { v = half(v).replace(/[^\d]/g, ''); v = v === '' ? null : +v; } p[i.dataset.sf] = v === '' ? null : v; });
+    const r = await call('st_admin_settings_set', { p }).catch(() => null);
+    if (r && r.s === 'ok') { S = r.data; toast('已儲存'); try { sessionStorage.removeItem('st_site'); } catch (x) { } const open = $$('#sbox details').map(d => d.open); drawSettings(); $$('#sbox details').forEach((d, i) => d.open = open[i]); } else toast('儲存失敗，請再試一次');
+  });
+
+  /* ── 分頁 ── */
+  $('.atabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; $$('.atabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['orders', 'products', 'settings'].forEach(t => $('#t-' + t).hidden = t !== b.dataset.tab);
+    if (b.dataset.tab === 'products' && !PR.length) loadProducts(); if (b.dataset.tab === 'settings') drawSettings(); });
+  if (!(O.counts || {}).new) ost = '';
+  drawOrders();
+})();
+</script>
+</body>
+</html>

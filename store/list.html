@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>全部商品</title>
+<meta name="description" content="發熱衣、保暖褲、男女內褲、內衣、襪子，全部商品。">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body>
+<main class="wrap">
+  <div class="page-h"><h1 id="h1">全部商品</h1><p class="muted small" id="cnt" style="margin-top:2px"></p></div>
+  <div class="tools" style="margin-top:12px">
+    <div class="search"><input class="inp" id="q" type="text" placeholder="搜尋商品，例如：刷毛、平口褲" aria-label="搜尋商品" enterkeyhint="search"></div>
+    <select class="sel" id="sort" aria-label="排序"><option value="def">依分類排</option><option value="hot">賣最好的在前</option><option value="lo">價格低到高</option><option value="hi">價格高到低</option></select>
+    <div class="chips" id="chips" role="tablist" aria-label="分類"></div>
+  </div>
+  <div class="grid wide" id="grid"></div>
+</main>
+<script src="assets/core.js?v=3"></script>
+<script>
+(async () => {
+  const { $, $$, esc, qs, card, cats, list, mount, half } = ST;
+  const s = await mount('list');
+  let L = [];
+  try { L = await list(); } catch (e) { $('#grid').outerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
+  const C = cats(s).filter(([k]) => L.some(p => p.c === k));
+  const st = { c: qs('c') || '', q: qs('q') || '', sort: qs('sort') || 'def' };
+  $('#q').value = st.q; $('#sort').value = ['def', 'hot', 'lo', 'hi'].includes(st.sort) ? st.sort : 'def';
+  if (qs('focus')) $('#q').focus();
+  const ord = Object.fromEntries(C.map(([k], i) => [k, i]));
+  function draw() {
+    $('#chips').innerHTML = `<button class="chip${st.c ? '' : ' on'}" data-c="">全部</button>` + C.map(([k, n]) => `<button class="chip${st.c === k ? ' on' : ''}" data-c="${k}">${esc(n)}</button>`).join('');
+    const kw = half(st.q).trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let R = L.filter(p => (!st.c || p.c === st.c) && kw.every(w => (p.t + ' ' + (p.st || '') + ' ' + ((C.find(c => c[0] === p.c) || [])[1] || '')).toLowerCase().includes(w)));
+    if (st.sort === 'hot') R.sort((a, b) => b.hot - a.hot); else if (st.sort === 'lo') R.sort((a, b) => a.p0 - b.p0); else if (st.sort === 'hi') R.sort((a, b) => b.p0 - a.p0);
+    else R.sort((a, b) => (ord[a.c] - ord[b.c]) || 0);
+    R.sort((a, b) => a.so - b.so);
+    const name = st.c ? (C.find(c => c[0] === st.c) || [])[1] : '全部商品';
+    $('#h1').textContent = name; document.title = name + '｜' + (s.name || '妮琪 Nikki');
+    $('#cnt').textContent = (kw.length ? `「${st.q}」找到 ` : '共 ') + R.length + ' 款';
+    $('#grid').innerHTML = R.length ? R.map(p => card(p)).join('') : `<div class="empty" style="grid-column:1/-1"><b>找不到符合的商品</b>換個關鍵字，或點上面的「全部」看看。</div>`;
+    const u = new URLSearchParams(); if (st.c) u.set('c', st.c); if (st.q) u.set('q', st.q); if (st.sort !== 'def') u.set('sort', st.sort);
+    history.replaceState(null, '', 'list.html' + (u.toString() ? '?' + u : ''));
+  }
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; st.c = b.dataset.c; draw(); });
+  let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value; draw(); }, 200); });
+  $('#sort').addEventListener('change', e => { st.sort = e.target.value; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>
