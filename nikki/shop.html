@@ -157,8 +157,8 @@ body.in .hdme{display:flex}
 <div class="wrap">
  <div class="card" id="L1">
   <h2>先登入</h2>
-  <p class="hint">打你在 LINE 群組的名字＋4 位數密碼（跟查詢頁同一組）。<b>登入一次就會記住</b>，下次打開直接選商品。</p>
-  <div class="field"><label for="ln">LINE 名字</label><input id="ln" autocomplete="off" placeholder="例：小美"></div>
+  <p class="hint">名字請打你的 <b>LINE 名稱</b>（跟群組裡一樣，之後在群組下單比較好核對），再輸入 4 位數密碼（跟查詢頁同一組）。<b>第一次用的新朋友</b>按下一步就能自己設密碼。登入一次就會記住。</p>
+  <div class="field"><label for="ln">LINE 名稱</label><input id="ln" autocomplete="off" placeholder="例：小美"></div>
   <button class="btn" id="lgo">下一步</button>
   <div class="msg err" id="lm1"></div>
  </div>
@@ -269,7 +269,7 @@ function showLogin(){document.body.classList.remove('in');$('main').classList.ad
 $('lgo').onclick=async()=>{const n=$('ln').value.trim();$('lm1').textContent='';if(!n){$('lm1').textContent='請輸入 LINE 名字';return}
   $('lgo').disabled=true;try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;$('lwho').textContent=r.name||n;$('lp').value='';$('lp2').value='';$('lm2').textContent='';
    if(mode==='need_pin'){$('lpl').textContent='4 位數密碼';$('lhint').textContent='輸入你之前設定的 4 位數密碼（查詢頁同一組）。忘記請私訊 Jacky 重設。';$('lp2f').classList.add('hidden')}
-   else{$('lpl').textContent='設定 4 位數密碼';$('lhint').textContent=(mode==='new'?'第一次使用，請確認名字跟 LINE 群組裡一樣。':'第一次使用。')+'請設定一組 4 位數密碼，之後登記、查明細都用這組。';$('lp2f').classList.remove('hidden')}
+   else{$('lpl').textContent='設定 4 位數密碼';$('lhint').textContent=(mode==='new'?'第一次使用，請確認名字跟你的 LINE 名稱一樣（之後群組下單用同一個名字）。':'第一次使用。')+'請設定一組 4 位數密碼，之後登記、查明細都用這組。';$('lp2f').classList.remove('hidden')}
    $('L1').classList.add('hidden');$('L2').classList.remove('hidden')}catch(e){$('lm1').textContent=e.message}finally{$('lgo').disabled=false}};
 $('lback').onclick=()=>{$('L2').classList.add('hidden');$('L1').classList.remove('hidden')};
 $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$('lm2').textContent='';
