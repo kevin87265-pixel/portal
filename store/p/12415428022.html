@@ -15,10 +15,8 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=10">
+<link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css?v=11">
 </head>
 <body class="has-bar">
 <main class="wrap" id="main">
@@ -32,14 +30,15 @@
   <button class="btn pri" id="buyBtn" disabled>直接結帳</button>
 </div></div>
 <script>window.PID = "12415428022";</script>
-<script src="assets/core.js?v=10"></script>
+<script src="assets/core.js?v=11"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, qs, rpc, thumb, cart, card, cats, list, mount, toast, copy } = ST;
-  const s = await mount('list');
   const id = window.PID || qs('id');
+  const getP = id ? rpc('st_product', { p_id: id }) : Promise.resolve(null); getP.catch(() => { });
+  const s = await mount('list');
   let P = null;
-  try { P = id ? await rpc('st_product', { p_id: id }) : null; } catch (e) { $('#pd').innerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
+  try { P = await getP; } catch (e) { $('#pd').innerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
   if (!P) { $('#pd').innerHTML = `<div class="empty"><b>找不到這個商品</b>可能已經下架了。<br><a class="btn pri" style="margin-top:14px" href="list.html">看全部商品</a></div>`; return; }
   const C = cats(s), cname = (C.find(c => c[0] === P.c) || [])[1] || '';
   document.title = P.t + '｜' + (s.name || '妮琪 Nikki');

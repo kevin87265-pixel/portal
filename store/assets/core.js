@@ -41,9 +41,15 @@
     if (!r.ok) throw new Error('系統忙線中（' + r.status + '），請稍後再試。');
     return r.json();
   }
-  async function cached(key, fn) { const c = ses.get(key); if (c) return c; const d = await fn(); ses.set(key, d); return d; }
+  const flying = {};
+  function cached(key, fn) {
+    const c = ses.get(key); if (c) return Promise.resolve(c);
+    if (!flying[key]) flying[key] = fn().then(d => { ses.set(key, d); delete flying[key]; return d; }, e => { delete flying[key]; throw e; });
+    return flying[key];
+  }
   const site = () => cached('st_site', () => rpc('st_site')).then(s => s || {});
   const list = () => cached('st_list', () => rpc('st_list')).then(l => l || []);
+  site().catch(() => { }); list().catch(() => { });   // 一進頁面就先抓，不用等畫面排好
   const cats = s => (s && Array.isArray(s.cats) && s.cats.length ? s.cats.map(c => [c.k, c.name]) : CATS);
   const thumb = img => String(img || '').replace(/\/g\d+\.webp$/, '/t.webp');
   const catIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CAT_IC[k] || CAT_IC.top}"/></svg>`;
