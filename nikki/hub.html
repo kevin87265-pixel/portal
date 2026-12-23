@@ -9,6 +9,10 @@
 .todo a{flex:1;background:#fff;border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
 .todo small{display:block;font-size:13px;color:var(--sub)}
 .todo b{font-size:26px;font-weight:900}
+.job{display:block;background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px;text-decoration:none;color:var(--ink)}
+.job .hd{display:flex;align-items:center;gap:8px}.job .hd b{font-size:16px;flex:1}.job .n{font-size:22px;font-weight:900}
+.job .ls{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6}.job .go{font-size:13px;color:var(--blue);font-weight:700;margin-top:4px}
+.job.ok{opacity:.6}
 .tool{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;margin-top:8px;text-decoration:none;color:var(--ink)}
 .tool .ic{width:46px;height:46px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
 .tool b{display:block;font-size:17px}
@@ -23,11 +27,8 @@
 </style></head><body>
 <header class="bar"><h1>Nikki 代購｜後台首頁</h1><p>只有你自己用，這頁連結不要給客人</p></header>
 <div class="wrap">
- <div class="h2">現在要處理</div>
- <div class="todo">
-  <a id="t1" href="#"><small>網頁新登記<br>還沒進明細</small><b id="c1" style="color:var(--orange)">—</b></a>
-  <a id="t2" href="#"><small>採買清單<br>還沒買齊</small><b id="c2" style="color:var(--blue)">—</b></a>
- </div>
+ <div class="h2">該做的事</div>
+ <div id="todo"><p class="hint">載入中…</p></div>
  <div class="h2">我的工具</div>
  <a class="tool" data-p="buy.html"><div class="ic" style="background:#e7f0ff">🛒</div><div><b>現場採買</b><span>在日本邊買邊按買到幾個</span></div><i>›</i></a>
  <a class="tool" data-p="admin.html"><div class="ic" style="background:#e7f6ee">🧾</div><div><b>客人明細・結單</b><span>看明細、核對結單、標已結</span></div><i>›</i></a>
@@ -41,12 +42,26 @@
 <script>
 const K=(location.hash.match(/k=([^&]+)/)||[])[1]||'';const $=i=>document.getElementById(i);
 const go=p=>p+'#k='+K;
-document.querySelectorAll('.tool').forEach(a=>a.href=go(a.dataset.p));$('t1').href=go('shop_admin.html');$('t2').href=go('buy.html');
+document.querySelectorAll('.tool').forEach(a=>a.href=go(a.dataset.p));
 const M='https://myship.7-11.com.tw/general/detail/';
 [['下單網頁（預購＋現貨）','https://kevin87265-pixel.github.io/portal/nikki/shop.html'],['查詢頁（看明細、結單）','https://is.gd/nikkiorder'],
  ['賣貨便現貨：迪士尼',M+'GM2612221633724'],['賣貨便現貨：吉伊卡哇・寶可夢',M+'GM2612231685360'],['賣貨便現貨：零食雜物',M+'GM2612231685457']].forEach(([n,u])=>{
   const d=el('div','cp');const t=el('div');t.appendChild(el('b',null,n));const a=el('a',null,'打開看看 ›');a.href=u;a.target='_blank';t.appendChild(a);d.appendChild(t);
   const b=el('button',null,'複製');b.onclick=async()=>{try{await navigator.clipboard.writeText(u);b.textContent='已複製'}catch(e){b.textContent='請長按連結'}};d.appendChild(b);$('cps').appendChild(d)});
-(async()=>{try{const r=await rpc('dg_admin_shop_orders',{p_key:K});if(r.s!=='ok'){$('c1').textContent='網址不對';return}$('c1').textContent=r.orders.filter(o=>!o.cancelled&&!o.imported).length}catch(e){}
- try{const r=await rpc('dg_buy_list',{p_key:K});if(r.s==='ok')$('c2').textContent=r.items.filter(x=>!x.none&&x.got<x.need).length}catch(e){}})();
+const ZERO=[];function job(t,n,list,href,color,tip){if(!n){ZERO.push(t.replace(/（.*）/,''));return document.createComment('')}const a=el('a','job'+(n?'':' ok'));a.href=href;const h=el('div','hd');h.appendChild(el('b',null,t));const c=el('span','n',String(n));c.style.color=n?color:'var(--gray)';h.appendChild(c);a.appendChild(h);
+  if(n){a.appendChild(el('div','ls',list.slice(0,6).join('、')+(list.length>6?' …等 '+list.length+' 位':'')));if(tip)a.appendChild(el('div','go',tip+' ›'))}else a.appendChild(el('div','ls','目前沒有'));return a}
+(async()=>{const T=$('todo');let A=null,O=null,B=null;
+ try{A=await rpc('dg_admin_list',{p_key:K})}catch(e){}try{O=await rpc('dg_admin_shop_orders',{p_key:K})}catch(e){}try{B=await rpc('dg_buy_list',{p_key:K})}catch(e){}
+ T.innerHTML='';if(!A||A.s!=='ok'){T.appendChild(el('p','msg err','網址不對或連線失敗，請用完整連結重新打開'));return}
+ const R=A.rows;const edit=R.filter(r=>r.status==='edit');const can=R.filter(r=>r.status!=='settled'&&r.bought>0&&!r.waitn);
+ const newn=O&&O.s==='ok'?[...new Set(O.orders.filter(o=>!o.cancelled&&o.is_new_name&&!o.imported).map(o=>o.name))]:[];
+ const notin=O&&O.s==='ok'?O.orders.filter(o=>!o.cancelled&&!o.imported).length:0;
+ const todo=B&&B.s==='ok'?B.items.filter(x=>!x.none&&x.got<x.need).length:0;
+ T.appendChild(job('客人要修改',edit.length,edit.map(r=>r.name),go('admin.html'),'var(--red)','到客人明細回覆'));
+ T.appendChild(job('東西都買齊、可以結單',can.length,can.map(r=>r.name+' '+money(r.bought)),go('admin.html'),'var(--green)','提醒客人來結單，或等客人傳結單訊息'));
+ T.appendChild(job('網頁新客人（名字要加進對照表）',newn.length,newn,go('shop_admin.html'),'var(--orange)','給 ① 對 LINE 名稱'));
+ T.appendChild(job('網頁登記還沒進明細',notin,notin?['跑一次 更新查詢頁 就會進去']:[],go('shop_admin.html'),'var(--orange)'));
+ T.appendChild(job('採買還沒買齊',todo,todo?['到現場採買頁看']:[],go('buy.html'),'var(--blue)'));
+ if(ZERO.length)T.appendChild(el('p','hint','✓ 沒有待處理：'+ZERO.join('、')));
+})();
 </script></body></html>
