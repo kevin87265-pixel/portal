@@ -41,6 +41,10 @@ html,body{background:#eaf2fd}
 .sheet button{width:100%;margin-top:8px;font-size:17px;padding:14px}
 .sheet .a1{background:#e7f6ee;color:var(--green)} .sheet .a2{background:#eef2fb;color:var(--blue)} .sheet .a3{background:#fff1f1;color:var(--red)} .sheet .a4{background:#f1f2f5;color:var(--sub)}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:19}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.zoom img{max-width:100%;max-height:78vh;border-radius:12px;background:#fff}
+.zoom p{color:#fff;font-size:16px;font-weight:700;margin:12px 0 0;text-align:center}
+.zoom small{color:#ddd;font-size:13px;margin-top:6px}
 .totop{position:fixed;right:14px;bottom:20px;width:52px;height:52px;border-radius:26px;background:var(--ink);color:#fff;font-size:22px;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:8;display:none}
 .totop.on{display:block}
 .empty{text-align:center;color:var(--sub);margin:40px 0}
@@ -71,7 +75,8 @@ function sheet(x){const m=el('div','mask'),d=el('div','sheet');const close=()=>{
   if(x.got>0)b('a2','減 1（按錯了）',()=>add(x,-1));
   b('a3',x.none?'取消「買不到」':'買不到',()=>add(x,0,x.none?'undo_none':'none'));b('a4','關閉',()=>{});
   document.body.append(m,d)}
-function card(x){const s=stat(x);const d=el('div','it '+s);d.appendChild(pic(x.code));
+function zoom(x,src){const z=el('div','zoom');const im=new Image();im.src=src;z.appendChild(im);z.appendChild(el('p',null,x.code+' '+(x.nm||'')));z.appendChild(el('small',null,'點任何地方關閉'));z.onclick=()=>z.remove();document.body.appendChild(z)}
+function card(x){const s=stat(x);const d=el('div','it '+s);const pp=pic(x.code);pp.onclick=()=>{const im=pp.querySelector('img');if(im)zoom(x,im.src)};d.appendChild(pp);
   const m=el('div','mid');const c=el('div','cd',x.code);if(x.pr)c.appendChild(el('span',null,money(x.pr)));m.appendChild(c);m.appendChild(el('div','nm',x.nm||''));
   const msg={full:x.got>x.need?'✓ 買齊（多 '+(x.got-x.need)+'）':'✓ 買齊',part:'還差 '+(x.need-x.got),none:'✕ 買不到',todo:''}[s];
   m.appendChild(msg?el('div','st '+s,msg+'｜'+x.who):el('div','who',x.who));m.onclick=()=>sheet(x);d.appendChild(m);
