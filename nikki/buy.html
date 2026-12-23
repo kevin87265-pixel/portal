@@ -69,15 +69,15 @@ function pic(code){const b=el('div','pic');const im=new Image();im.loading='lazy
 async function add(x,q,kind){try{const r=await rpc('dg_buy_add',{p_key:K,p_code:x.code,p_qty:q,p_kind:kind||'buy'});if(r.s!=='ok')throw 0;x.got=r.got;if(kind==='none')x.none=true;if(kind==='undo_none')x.none=false;draw()}catch(e){alert('沒存到，請再按一次')}}
 let SEC='';
 function sheet(x){const m=el('div','mask'),d=el('div','sheet');const close=()=>{m.remove();d.remove()};m.onclick=close;
-  d.appendChild(el('h3',null,x.code+' '+(x.nm||'')));d.appendChild(el('p',null,'要買 '+x.need+'，已買到 '+x.got+'｜'+x.who));
+  d.appendChild(el('h3',null,(x.base||x.code)+' '+(x.nm||'')));d.appendChild(el('p',null,'要買 '+x.need+'，已買到 '+x.got+'｜'+x.who));
   const b=(c,t,f)=>{const e=el('button',c,t);e.onclick=()=>{close();f()};d.appendChild(e)};
   if(x.got<x.need)b('a1','全買到（'+x.need+'）',()=>add(x,x.need-x.got));
   if(x.got>0)b('a2','減 1（按錯了）',()=>add(x,-1));
   b('a3',x.none?'取消「買不到」':'買不到',()=>add(x,0,x.none?'undo_none':'none'));b('a4','關閉',()=>{});
   document.body.append(m,d)}
 function zoom(x,src){const z=el('div','zoom');const im=new Image();im.src=src;z.appendChild(im);z.appendChild(el('p',null,x.code+' '+(x.nm||'')));z.appendChild(el('small',null,'點任何地方關閉'));z.onclick=()=>z.remove();document.body.appendChild(z)}
-function card(x){const s=stat(x);const d=el('div','it '+s);const pp=pic(x.code);pp.onclick=()=>{const im=pp.querySelector('img');if(im)zoom(x,im.src)};d.appendChild(pp);
-  const m=el('div','mid');const c=el('div','cd',x.code);if(x.pr)c.appendChild(el('span',null,money(x.pr)));m.appendChild(c);m.appendChild(el('div','nm',x.nm||''));
+function card(x){const s=stat(x);const d=el('div','it '+s);const pp=pic(x.base||x.code);pp.onclick=()=>{const im=pp.querySelector('img');if(im)zoom(x,im.src)};d.appendChild(pp);
+  const m=el('div','mid');const c=el('div','cd',(x.base||x.code)+(x.opt?'・'+x.opt:''));if(x.pr)c.appendChild(el('span',null,money(x.pr)));m.appendChild(c);m.appendChild(el('div','nm',x.nm||''));
   const msg={full:x.got>x.need?'✓ 買齊（多 '+(x.got-x.need)+'）':'✓ 買齊',part:'還差 '+(x.need-x.got),none:'✕ 買不到',todo:''}[s];
   m.appendChild(msg?el('div','st '+s,msg+'｜'+x.who):el('div','who',x.who));m.onclick=()=>sheet(x);d.appendChild(m);
   const k=el('button','cnt');k.appendChild(document.createTextNode(x.got+'/'+x.need));k.appendChild(el('small',null,s==='full'?'買齊':s==='none'?'買不到':'＋1'));
