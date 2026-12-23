@@ -274,9 +274,9 @@ details.acc .in{padding:0 16px 16px;font-size:15.5px;line-height:1.75}
 .hero p{margin-top:10px;font-size:15.5px;font-weight:500;line-height:1.55;color:#6A4330}
 .hero .cta{grid-column:1/-1;display:flex;gap:10px}
 .hero .cta .btn{flex:1;padding:0 10px}
-.hero-pic{position:relative;display:block;aspect-ratio:3/4;border:5px solid #fff;border-radius:999px 999px 20px 20px;background:#fff;box-shadow:0 16px 26px -16px rgba(125,55,15,.6);transform:rotate(3deg)}
+.hero-pic{position:relative;display:block;aspect-ratio:3/4;border:5px solid #fff;border-radius:999px 999px 20px 20px;background:#fff;box-shadow:0 16px 26px -16px rgba(125,55,15,.6)}
 .hero-pic img{width:100%;height:100%;object-fit:cover;border-radius:994px 994px 15px 15px}
-.burst{position:absolute;left:-22px;bottom:-12px;width:84px;height:84px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-content:center;justify-items:center;transform:rotate(-9deg);box-shadow:0 3px 0 #D9A320;line-height:1.08;font-weight:700;font-size:13px}
+.burst{position:absolute;left:-26px;bottom:-10px;width:84px;height:84px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-content:center;justify-items:center;box-shadow:0 3px 0 #D9A320;line-height:1.08;font-weight:700;font-size:13px}
 .burst b{font:700 23px/1.05 var(--num);white-space:nowrap}
 .burst b i{font:700 13px "Noto Sans TC",sans-serif;font-style:normal;margin-left:1px}
 

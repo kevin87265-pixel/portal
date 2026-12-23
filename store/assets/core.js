@@ -121,17 +121,19 @@
       `\n商品小計 ${money(o.sub)}` + (o.disc ? `\n滿額折扣（${fold(o.pct)}）−${money(o.disc)}` : '') + `\n運費 ${o.ship ? money(o.ship) : '免運'}\n取貨時付 ${money(o.total)}`;
   }
   function sendHtml(s, o) {
-    const lu = lineUrl(s);
-    return `<ol class="steps"><li><div><b>複製訂單明細</b><span>按下面的按鈕，整段文字就複製好了。</span></div></li>
-      <li><div><b>加 LINE，貼上傳給我們</b><span>${lu ? '加好友後，把明細貼上送出。' : 'LINE 還在設定中，請稍後再回來這一頁。'}</span></div></li>
-      <li><div><b>收 7-11 賣貨便連結</b><span>我們用 LINE 回傳連結，選門市，取貨時付款。</span></div></li></ol>
+    const lu = lineUrl(s), f = freeAt(s), ship = `運費 ${money(+s.ship_fee || 0)}${f ? `（滿 ${money(f)} 免運）` : ''}`;
+    return `<ol class="steps"><li><div><b>${lu ? '按綠色按鈕' : '複製訂單明細'}</b><span>${lu ? '明細會自動複製好，並打開我們的 LINE。' : '按下面的按鈕，整段文字就複製好了。'}</span></div></li>
+      <li><div><b>加好友，貼上傳給我們</b><span>在 LINE 聊天室長按、貼上、送出。</span></div></li>
+      <li><div><b>收賣貨便連結下單</b><span>我們開 7-11 賣貨便給你，${ship}，取貨時付款。</span></div></li></ol>
       <div class="otext">${esc(orderText(s, o))}</div>
-      <div style="display:grid;gap:12px;margin-top:14px"><button type="button" class="btn pri block" id="ocopy">複製訂單明細</button>
-      ${lu ? `<a class="btn line block" href="${esc(lu)}" target="_blank" rel="noopener">加 LINE 好友${s.line_id ? '（' + esc(s.line_id) + '）' : ''}</a>` : ''}</div>`;
+      <div style="display:grid;gap:12px;margin-top:14px">${lu ? `<a class="btn line block" id="oline" href="${esc(lu)}" target="_blank" rel="noopener">複製明細並加 LINE</a>` : ''}
+      <button type="button" class="btn ${lu ? '' : 'pri '}block" id="ocopy">${lu ? '只複製明細' : '複製訂單明細'}</button></div>
+      ${lu && s.line_id ? `<p class="muted small" style="margin-top:10px">按鈕打不開的話，在 LINE 搜尋 ID：<b>${esc(s.line_id)}</b></p>` : ''}`;
   }
   function sendBind(s, o) {
-    const b = $('#ocopy'); if (!b) return;
-    b.onclick = async () => { const ok = await copy(orderText(s, o)); toast(ok ? '已複製，到 LINE 貼上就可以了' : '複製失敗，請長按文字自己複製'); if (ok) b.textContent = '已複製（再按一次重新複製）'; };
+    const b = $('#ocopy'), l = $('#oline'), txt = orderText(s, o);
+    if (b) b.onclick = async () => { const ok = await copy(txt); toast(ok ? '已複製，到 LINE 貼上就可以了' : '複製失敗，請長按文字自己複製'); };
+    if (l) l.onclick = () => { copy(txt).then(ok => toast(ok ? '明細已複製，到 LINE 貼上傳給我們' : '沒複製成功，請回來按「只複製明細」', 4000)); };
   }
 
   /* 頁首、頁尾、底部導覽 */
