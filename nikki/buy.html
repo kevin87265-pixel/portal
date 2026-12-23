@@ -49,8 +49,8 @@ html,body{background:#eaf2fd}
 .totop.on{display:block}
 .empty{text-align:center;color:var(--sub);margin:40px 0}
 .foot{font-size:13px;color:var(--sub);text-align:center;margin:24px 0 90px;line-height:1.6}
-</style></head><body>
-<header class="bar"><h1>現場採買</h1><p>點藍色數字＝買到 1 個；「⋯」可以全買到、減 1、買不到</p></header>
+</style><style>.homebtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px}</style></head><body>
+<header class="bar"><h1>現場採買</h1><p>點藍色數字＝買到 1 個；「⋯」可以全買到、減 1、買不到</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
 <div class="wrap">
  <div class="sum"><div><small>還沒買齊</small><b id="n1" style="color:var(--orange)">—</b></div><div><small>已買齊</small><b id="n2" style="color:var(--green)">—</b></div><div><small>買不到</small><b id="n3" style="color:var(--red)">—</b></div></div>
  <div class="tabs"><button class="on" data-f="todo">還沒買齊</button><button data-f="done">已買齊</button><button data-f="all">全部</button></div>

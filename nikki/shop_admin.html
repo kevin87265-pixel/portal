@@ -18,8 +18,8 @@
 .filter{display:flex;gap:8px;margin-top:12px}
 .filter button{flex:1;background:#fff;color:var(--sub);font-size:15px;padding:10px}
 .filter button.on{background:var(--blue);color:#fff}
-</style></head><body>
-<header class="bar"><h1>網頁下單後台</h1><p>客人在下單網頁的登記；刪除會把現貨庫存加回去</p></header>
+</style><style>.homebtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px}</style></head><body>
+<header class="bar"><h1>網頁下單後台</h1><p>客人在下單網頁的登記；刪除會把現貨庫存加回去</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
 <div class="wrap">
   <div class="sumbox"><div><small>有效登記</small><b id="n1">—</b></div><div><small>金額</small><b id="n2">—</b></div></div>
   <div class="filter"><button class="on" data-f="ok">有效</button><button data-f="all">全部</button><button data-f="cx">已刪除</button><button data-f="sum">開單用</button></div>

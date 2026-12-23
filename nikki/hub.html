@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Nikki 代購｜後台首頁</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+.h2{font-size:15px;font-weight:800;color:var(--sub);margin:22px 0 8px;letter-spacing:1px}
+.todo{display:flex;gap:8px}
+.todo a{flex:1;background:#fff;border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
+.todo small{display:block;font-size:13px;color:var(--sub)}
+.todo b{font-size:26px;font-weight:900}
+.tool{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;margin-top:8px;text-decoration:none;color:var(--ink)}
+.tool .ic{width:46px;height:46px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tool b{display:block;font-size:17px}
+.tool span{display:block;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}
+.tool i{margin-left:auto;font-style:normal;color:var(--gray);font-size:22px}
+.cp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px}
+.cp div{flex:1;min-width:0}
+.cp b{display:block;font-size:15px}
+.cp a{font-size:13px;color:var(--blue)}
+.cp button{flex:none;background:#eef2fb;color:var(--blue);font-size:14px;padding:9px 12px}
+.foot{font-size:13px;color:var(--sub);text-align:center;margin:26px 0 40px}
+</style></head><body>
+<header class="bar"><h1>Nikki 代購｜後台首頁</h1><p>只有你自己用，這頁連結不要給客人</p></header>
+<div class="wrap">
+ <div class="h2">現在要處理</div>
+ <div class="todo">
+  <a id="t1" href="#"><small>網頁新登記<br>還沒進明細</small><b id="c1" style="color:var(--orange)">—</b></a>
+  <a id="t2" href="#"><small>採買清單<br>還沒買齊</small><b id="c2" style="color:var(--blue)">—</b></a>
+ </div>
+ <div class="h2">我的工具</div>
+ <a class="tool" data-p="buy.html"><div class="ic" style="background:#e7f0ff">🛒</div><div><b>現場採買</b><span>在日本邊買邊按買到幾個</span></div><i>›</i></a>
+ <a class="tool" data-p="admin.html"><div class="ic" style="background:#e7f6ee">🧾</div><div><b>客人明細・結單</b><span>看明細、核對結單、標已結</span></div><i>›</i></a>
+ <a class="tool" data-p="shop_admin.html"><div class="ic" style="background:#fff1de">🌐</div><div><b>網頁登記・開單</b><span>網頁登記；一鍵複製開單規格</span></div><i>›</i></a>
+ <a class="tool" data-p="members.html"><div class="ic" style="background:#f3ecff">👥</div><div><b>會員累計</b><span>每位客人從以前到現在一共買多少</span></div><i>›</i></a>
+ <div class="h2">給客人的連結（可以複製）</div>
+ <div id="cps"></div>
+ <p class="foot">現貨數量每天自動巡查 5 次</p>
+</div>
+<script src="common.js?v=6"></script>
+<script>
+const K=(location.hash.match(/k=([^&]+)/)||[])[1]||'';const $=i=>document.getElementById(i);
+const go=p=>p+'#k='+K;
+document.querySelectorAll('.tool').forEach(a=>a.href=go(a.dataset.p));$('t1').href=go('shop_admin.html');$('t2').href=go('buy.html');
+const M='https://myship.7-11.com.tw/general/detail/';
+[['下單網頁（預購＋現貨）','https://kevin87265-pixel.github.io/portal/nikki/shop.html'],['查詢頁（看明細、結單）','https://is.gd/nikkiorder'],
+ ['賣貨便現貨：迪士尼',M+'GM2612221633724'],['賣貨便現貨：吉伊卡哇・寶可夢',M+'GM2612231685360'],['賣貨便現貨：零食雜物',M+'GM2612231685457']].forEach(([n,u])=>{
+  const d=el('div','cp');const t=el('div');t.appendChild(el('b',null,n));const a=el('a',null,'打開看看 ›');a.href=u;a.target='_blank';t.appendChild(a);d.appendChild(t);
+  const b=el('button',null,'複製');b.onclick=async()=>{try{await navigator.clipboard.writeText(u);b.textContent='已複製'}catch(e){b.textContent='請長按連結'}};d.appendChild(b);$('cps').appendChild(d)});
+(async()=>{try{const r=await rpc('dg_admin_shop_orders',{p_key:K});if(r.s!=='ok'){$('c1').textContent='網址不對';return}$('c1').textContent=r.orders.filter(o=>!o.cancelled&&!o.imported).length}catch(e){}
+ try{const r=await rpc('dg_buy_list',{p_key:K});if(r.s==='ok')$('c2').textContent=r.items.filter(x=>!x.none&&x.got<x.need).length}catch(e){}})();
+</script></body></html>
