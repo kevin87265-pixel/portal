@@ -30,6 +30,7 @@
  <div class="h2">該做的事</div>
  <div id="todo"><p class="hint">載入中…</p></div>
  <div class="h2">我的工具</div>
+ <a class="tool" data-p="bills.html"><div class="ic" style="background:#e3f5ea">💰</div><div><b>自助結單</b><span>客人按結單 → 你按含運／免運 → 自動給付款連結</span></div><i>›</i></a>
  <a class="tool" data-p="buy.html"><div class="ic" style="background:#e7f0ff">🛒</div><div><b>現場採買</b><span>在日本邊買邊按買到幾個</span></div><i>›</i></a>
  <a class="tool" data-p="admin.html"><div class="ic" style="background:#e7f6ee">🧾</div><div><b>客人明細・結單</b><span>看明細、核對結單、標已結</span></div><i>›</i></a>
  <a class="tool" data-p="shop_admin.html"><div class="ic" style="background:#fff1de">🌐</div><div><b>網頁登記・開單</b><span>網頁登記；一鍵複製開單規格</span></div><i>›</i></a>
@@ -51,14 +52,15 @@ const M='https://myship.7-11.com.tw/general/detail/';
 const ZERO=[];function job(t,n,list,href,color,tip){if(!n){ZERO.push(t.replace(/（.*）/,''));return document.createComment('')}const a=el('a','job'+(n?'':' ok'));a.href=href;const h=el('div','hd');h.appendChild(el('b',null,t));const c=el('span','n',String(n));c.style.color=n?color:'var(--gray)';h.appendChild(c);a.appendChild(h);
   if(n){a.appendChild(el('div','ls',list.slice(0,6).join('、')+(list.length>6?' …等 '+list.length+' 位':'')));if(tip)a.appendChild(el('div','go',tip+' ›'))}else a.appendChild(el('div','ls','目前沒有'));return a}
 (async()=>{const T=$('todo');let A=null,O=null,B=null;
- try{A=await rpc('dg_admin_list',{p_key:K})}catch(e){}try{O=await rpc('dg_admin_shop_orders',{p_key:K})}catch(e){}try{B=await rpc('dg_buy_list',{p_key:K})}catch(e){}
+ try{A=await rpc('dg_admin_list',{p_key:K})}catch(e){}try{O=await rpc('dg_admin_shop_orders',{p_key:K})}catch(e){}try{B=await rpc('dg_buy_list',{p_key:K})}catch(e){}let BL=null;try{BL=await rpc('dg_admin_bill_list',{p_key:K})}catch(e){}
  T.innerHTML='';if(!A||A.s!=='ok'){T.appendChild(el('p','msg err','網址不對或連線失敗，請用完整連結重新打開'));return}
  const R=A.rows;const edit=R.filter(r=>r.status==='edit');const can=R.filter(r=>r.status!=='settled'&&r.bought>0&&!r.waitn);
  const newn=O&&O.s==='ok'?[...new Set(O.orders.filter(o=>!o.cancelled&&o.is_new_name&&!o.imported).map(o=>o.name))]:[];
  const notin=O&&O.s==='ok'?O.orders.filter(o=>!o.cancelled&&!o.imported).length:0;
  const todo=B&&B.s==='ok'?B.items.filter(x=>!x.none&&x.got<x.need).length:0;
+ {const w=BL&&BL.s==='ok'?BL.rows.filter(r=>r.status==='待開'):[];T.appendChild(job('客人按了結單、等你按運費',w.length,w.map(r=>r.name+' '+money(r.amount)),go('bills.html'),'var(--green)','到自助結單按 含運費／免運'))}
  T.appendChild(job('客人要修改',edit.length,edit.map(r=>r.name),go('admin.html'),'var(--red)','到客人明細回覆'));
- T.appendChild(job('東西都買齊、可以結單',can.length,can.map(r=>r.name+' '+money(r.bought)),go('admin.html'),'var(--green)','提醒客人來結單，或等客人傳結單訊息'));
+ T.appendChild(job('東西都買齊、可以結單',can.length,can.map(r=>r.name+' '+money(r.bought)),go('admin.html'),'var(--green)','提醒客人到查詢頁按「我要結單」'));
  T.appendChild(job('網頁新客人（名字要加進對照表）',newn.length,newn,go('shop_admin.html'),'var(--orange)','給 ① 對 LINE 名稱'));
  T.appendChild(job('網頁登記還沒進明細',notin,notin?['跑一次 更新查詢頁 就會進去']:[],go('shop_admin.html'),'var(--orange)'));
  T.appendChild(job('採買還沒買齊',todo,todo?['到現場採買頁看']:[],go('buy.html'),'var(--blue)'));

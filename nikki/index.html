@@ -14,6 +14,15 @@
 .bsheet pre{background:#fff;border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;max-height:34vh;overflow:auto;margin:0 0 10px}
 .bsheet .step{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin:6px 0}
 .bsheet .step i{font-style:normal;background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.billst{margin-top:12px;border-radius:14px;padding:14px;line-height:1.55;background:#fff;border:2px solid var(--green)}
+.billst.wait{border-color:var(--orange);background:#fffaf0}.billst.bad{border-color:var(--gray)}
+.billst h4{margin:0;font-size:17px}.billst .amt{font-size:30px;font-weight:900;color:var(--green);margin:2px 0}.billst.wait .amt{color:var(--orange)}
+.billst small{display:block;color:var(--sub);font-size:13px}.billst .btn{margin-top:10px}
+.billst .fill{background:var(--bg);border-radius:12px;padding:4px 12px;margin-top:10px}
+.billst .fr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.billst .fr:last-child{border:0}
+.billst .fr span{flex:none;width:68px;color:var(--sub);font-size:13px}.billst .fr b{flex:1;font-size:16px;word-break:break-all}
+.billst .fr button{flex:none;background:#fff;color:var(--blue);font-size:14px;padding:8px 12px;border:1px solid var(--line)}
+.billst .okline{color:var(--green);font-weight:700;font-size:14px;margin-top:8px}
 </style>
 </head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
@@ -48,6 +57,7 @@
    <div class="who"><div class="nm" id="nm3"></div><button class="link" id="out">登出</button></div>
    <div class="sumbox"><div><small>已買到・可結單</small><b id="t1" style="color:var(--green)"></b></div><div><small>還在待買</small><b id="t2" style="color:var(--orange)"></b></div></div>
    <div class="memo hidden" id="memo"></div>
+   <div class="billst hidden" id="billst"></div>
    <div class="canbill hidden" id="canbill"></div>
    <button class="btn billtop hidden" id="billtop">✅ 我要結單</button>
    <a class="btn goshop" href="shop.html">＋ 去選商品登記</a>
@@ -59,8 +69,8 @@
   <div id="list"></div>
   <details class="card ofold hidden" id="ordbox"><summary>我的賣貨便訂單</summary><div class="osum" id="osum"></div><div id="ords"></div></details>
   <div class="card bill" id="bill">
-   <h2>結單訊息</h2>
-   <p class="hint" id="bh">按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便</p>
+   <h2>結單明細（文字版）</h2>
+   <p class="hint" id="bh">要結單請按上面的「我要結單」。這裡是文字版，需要時可以複製</p>
    <pre id="btxt"></pre>
    <button class="btn ok" id="cp">一鍵複製結單訊息</button>
   </div>
@@ -181,17 +191,37 @@ function draw(list, all, gs, r){
   const others=gs.filter(g=>g!==G).map(g=>[g,stat(all.filter(x=>(x.grp||MAIN)===g))]).filter(([g,s])=>s.on||s.wn);
   if(others.length){ lines.push(""); others.forEach(([g,s])=>lines.push("⚠ 另外「"+g+"」還有未結："+(s.on?"已買 "+money(s.sum)+"（"+s.on+" 件）":"")+(s.on&&s.wn?"、":"")+(s.wn?"待買 "+s.wn+" 件":""))); }
   BILL=lines.join("\n");
-  BST=st;showBill(st);if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="按下面按鈕複製，貼到 LINE 私訊給 Jacky，就會幫你開賣貨便"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
+  BST=st;showBill(st);if(st.ok.length){$("btxt").textContent=BILL;$("btxt").classList.remove("hidden");$("cp").disabled=false;$("cp").textContent="一鍵複製結單訊息";$("bh").textContent="要結單請按上面的「我要結單」。這裡是文字版，需要時可以複製"+(gs.length>1?"（這是「"+G+"」這團的）":"");}
   else{$("btxt").classList.add("hidden");$("cp").disabled=true;$("cp").textContent="這團目前還不能結單";$("bh").textContent="這團還沒有買到可以結單的商品"+(others.length?"，可以切換到其他團看看":"");}
 }
 let BILL="",BST=null;
-function showBill(st){const on=st&&st.ok.length;{const c=$("canbill");c.textContent="";const all=on&&!st.wait.length;c.className="canbill "+(all?"all":"part")+(on?"":" hidden");if(all){c.appendChild(el("b",null,"🎉 東西都買到了，可以結單囉！"));c.appendChild(el("small",null,"按「我要結單」複製訊息傳給 Jacky"))}else if(on){c.appendChild(document.createTextNode("已買到的可以先結，待買的之後再結"))}}$("billtop").classList.toggle("hidden",!on);$("billbar").classList.toggle("hidden",!on);document.body.style.paddingBottom=on?"84px":"";
-  if(on){$("billtop").textContent="✅ 我要結單 "+money(st.sum);$("bbn").textContent="已買到・可結單 "+st.on+" 件";$("bbs").textContent=money(st.sum);}}
-function openBill(){const w=document.createElement("div");w.className="bsheet";w.innerHTML='<div class="box"><h3>結單</h3><p>按下面綠色按鈕，會打開 LINE，選「Jacky」送出就完成，Jacky 收到會幫你開賣貨便。</p><pre></pre><div class="step"><i>1</i>按「用 LINE 傳給 Jacky」</div><div class="step"><i>2</i>選 Jacky（Nikki 代購）→ 傳送</div><button class="btn ok" id="bl">用 LINE 傳給 Jacky</button><button class="btn ghost" id="bc">只複製文字（自己貼）</button><button class="btn ghost" id="bx" style="margin-top:8px">先不要</button></div>';
-  w.querySelector("pre").textContent=BILL;document.body.appendChild(w);
-  const cp=()=>{try{navigator.clipboard.writeText(BILL)}catch(e){}};
-  w.querySelector("#bl").onclick=()=>{cp();location.href="https://line.me/R/share?text="+encodeURIComponent(BILL)};
-  w.querySelector("#bc").onclick=()=>{copyBill();w.querySelector("#bc").textContent="已複製！貼到 LINE 私訊 Jacky"};
+function showBill(st){const on=st&&st.ok.length;{const c=$("canbill");c.textContent="";const all=on&&!st.wait.length;c.className="canbill "+(all?"all":"part")+(on?"":" hidden");if(all){c.appendChild(el("b",null,"🎉 東西都買到了，可以結單囉！"));c.appendChild(el("small",null,"按「我要結單」送出就可以"))}else if(on){c.appendChild(document.createTextNode("已買到的可以先結，待買的之後再結"))}}$("billtop").classList.toggle("hidden",!on);$("billbar").classList.toggle("hidden",!on);document.body.style.paddingBottom=on?"84px":"";
+  if(on){$("billtop").textContent="✅ 我要結單 "+money(st.sum);$("bbn").textContent="已買到・可結單 "+st.on+" 件";$("bbs").textContent=money(st.sum);}if(!RLOAD){RLOAD=true;loadReq()}else drawReq()}
+const FN="https://plgrsxtlaznajzqgcuqr.supabase.co/functions/v1/nikki-line";const OA="https://line.me/R/oaMessage/%40807aqyud/?"+encodeURIComponent("綁定");
+let REQ=null,BOUND=false,RLOAD=false,BTOK=(location.hash.match(/b=([A-Za-z0-9]+)/)||[])[1]||"";
+try{if(BTOK){sessionStorage.setItem("nk_b",BTOK);history.replaceState(null,"",location.pathname)}else BTOK=sessionStorage.getItem("nk_b")||""}catch(e){}
+async function loadReq(){
+  if(BTOK){const t=BTOK;BTOK="";try{sessionStorage.removeItem("nk_b")}catch(e){}try{const b=await rpc("dg_shop_line_bind",{p_name:NAME,p_pin:PIN,p_token:t});if(b.s==="ok"){alert("✅ 已開啟官方 LINE 通知，之後結單的付款連結會直接傳給你")}else if(b.s==="expired"){alert("這個綁定連結過期了，請回官方 LINE 再打一次「綁定」")}}catch(e){}}
+  try{const r=await rpc("dg_shop_bill_status",{p_name:NAME,p_pin:PIN});REQ=r.s==="ok"?r.req:null;BOUND=!!r.bound}catch(e){}drawReq()}
+function cpBtn(v){const b=el("button",null,"複製");b.onclick=async()=>{try{await navigator.clipboard.writeText(String(v));b.textContent="已複製"}catch(e){b.textContent="請長按"}};return b}
+function bindBox(c){if(BOUND){c.appendChild(el("div","okline","✓ 付款連結也會傳到你的官方 LINE"))}else{const a=el("a","btn ghost","🔔 用官方 LINE 通知我");a.href=OA;a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";c.appendChild(a);c.appendChild(el("small",null,"會打開 LINE，直接按送出，再點回傳的連結就好"))}}
+function drawReq(){const c=$("billst");if(!c)return;c.textContent="";const q=REQ;const lock=q&&(q.status==="待開"||(q.status==="已開"&&q.same&&q.grp===G));
+  if(!q){c.className="billst hidden"}
+  else if(q.status==="待開"){c.className="billst wait";c.appendChild(el("h4",null,"📨 已送出結單（編號 "+q.id+"）"));c.appendChild(el("div","amt",money(q.amount)));c.appendChild(el("small",null,"共 "+q.n+" 件・"+q.at+" 送出。Jacky 確認運費後，付款連結會出現在這裡。"));bindBox(c)}
+  else if(q.status==="已開"){c.className="billst";c.appendChild(el("h4",null,"✅ 可以付款了（結單 "+q.id+"）"));c.appendChild(el("div","amt",money(q.total)));c.appendChild(el("small",null,"商品 "+money(q.amount)+(q.ship?"＋運費 "+money(q.ship):"（免運）")+"・共 "+q.n+" 件"));
+    const a=el("a","btn ok","去賣貨便付款 ›");a.href=q.link;a.target="_blank";a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";c.appendChild(a);
+    const f=el("div","fill");[["商品名稱",q.spec,1],["單價",q.total,1],["數量","1",0]].forEach(([k,v,cp])=>{const r=el("div","fr");r.appendChild(el("span",null,k));r.appendChild(el("b",null,String(v)));if(cp)r.appendChild(cpBtn(v));f.appendChild(r)});c.appendChild(f);
+    c.appendChild(el("small",null,"打開賣貨便後，照上面三格填好再結帳。已經付過就不用再付。"));if(!q.same)c.appendChild(el("small",null,"之後又買到的東西，可以再按下面「我要結單」另外結。"));bindBox(c)}
+  else{c.className="billst bad";c.appendChild(el("h4",null,"這張結單沒有開成"));c.appendChild(el("small",null,(q.note||"")+" 有問題請到代購群組找 Jacky"))}
+  if(lock){$("billtop").classList.add("hidden");$("billbar").classList.add("hidden");document.body.style.paddingBottom=""}}
+function openBill(){const w=document.createElement("div");w.className="bsheet";w.innerHTML='<div class="box"><h3>確認結單</h3><p>確認下面內容沒問題，按「送出結單」就好，不用再傳訊息。Jacky 確認運費後，付款連結會出現在這一頁最上面。</p><pre></pre><button class="btn ok" id="bl">送出結單</button><button class="btn ghost" id="bx" style="margin-top:8px">先不要</button><div class="msg" id="bm"></div></div>';
+  w.querySelector("pre").textContent=BILL;document.body.appendChild(w);const B=w.querySelector("#bl"),M=w.querySelector("#bm");
+  B.onclick=async()=>{B.disabled=true;B.textContent="送出中…";M.textContent="";
+    try{const r=await rpc("dg_shop_bill_request",{p_name:NAME,p_pin:PIN,p_grp:G,p_text:BILL});
+      if(r.s==="nothing")throw new Error("目前沒有已買到的東西可以結");if(r.s!=="ok")throw new Error("送出失敗，請重新查詢一次再試");
+      REQ=r.req;if(r["new"]){try{fetch(FN+"?op=notify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.req.id})})}catch(e){}}
+      w.remove();drawReq();window.scrollTo({top:0,behavior:"smooth"});
+    }catch(e){M.className="msg err";M.textContent=e.message;B.disabled=false;B.textContent="送出結單"}};
   w.querySelector("#bx").onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()}}
 function copyBill(){
   const b=$("cp"); const done=()=>{b.textContent="已複製！貼到 LINE 給 Jacky";};
@@ -220,7 +250,7 @@ $("go2").onclick=step2;
 $("phb").onclick=()=>{$("phf").classList.toggle("hidden");};
 $("go1b").onclick=step1b; $("p3").addEventListener("keydown",e=>{if(e.key==="Enter")step1b();}); $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")step2();});
 $("back2").onclick=()=>show("s1");
-$("out").onclick=()=>{PIN="";try{localStorage.removeItem("nk_pin");}catch(e){}show("s1");};
+$("out").onclick=()=>{PIN="";RLOAD=false;REQ=null;try{localStorage.removeItem("nk_pin");}catch(e){}show("s1");};
 (async()=>{try{const n=localStorage.getItem("nk_name"),p=localStorage.getItem("nk_pin");if(n&&p){const r=await rpc("dg_open",{p_name:n,p_pin:p});if(r.s==="ok"){NAME=n;PH="";PIN=p;render(r);show("s3");}}}catch(e){}})();
 $("okb").onclick=()=>reply("ok");
 $("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};

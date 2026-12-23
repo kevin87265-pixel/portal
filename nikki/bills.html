@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Nikki 代購｜自助結單</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+.h2{font-size:15px;font-weight:800;color:var(--sub);margin:22px 0 8px;letter-spacing:1px}
+.rq{background:#fff;border-radius:14px;padding:14px;margin-top:10px}
+.rq .hd{display:flex;align-items:baseline;gap:8px}.rq .hd b{font-size:20px;flex:1;word-break:break-all}.rq .hd span{font-size:22px;font-weight:900;color:var(--green);flex:none}
+.rq .meta{font-size:13px;color:var(--sub);margin:2px 0 8px}
+.rq .it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.rq .it img,.rq .it .ni{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--bg)}
+.rq .it div{flex:1;min-width:0}.rq .it em{font-style:normal;flex:none;font-weight:700}
+.rq .tip{background:#fff7e8;color:#a45c00;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px;font-weight:700}
+.rq .two{display:flex;gap:8px;margin-top:10px}.rq .two button{flex:1;margin:0;padding:14px 6px;font-size:16px;color:#fff;background:var(--green)}
+.rq .two button.free{background:var(--blue)}.rq .two button small{display:block;font-size:12px;font-weight:400;opacity:.9}
+.rq .x{background:none;color:var(--gray);font-size:13px;padding:8px 0 0;width:100%;text-align:center}
+.rq pre{background:var(--bg);border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;word-break:break-all;margin:10px 0 0;max-height:40vh;overflow:auto}
+.rq .res{font-weight:800;font-size:15px;margin-top:10px}.rq .res.ok{color:var(--green)}.rq .res.no{color:var(--orange)}
+.rq .btn{margin-top:8px}
+details.old{background:#fff;border-radius:12px;margin-top:6px;padding:0 12px}details.old summary{padding:12px 0;font-size:15px;display:flex;gap:8px;cursor:pointer;list-style:none}
+details.old summary b{flex:1;word-break:break-all}details.old summary span{flex:none;color:var(--sub);font-size:13px}
+details.old .in{padding:0 0 12px}
+.bell{background:#eef3ff;border-radius:14px;padding:14px;margin-top:10px;line-height:1.6;font-size:14px}.bell b{font-size:16px;display:block}
+.bell a{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.homebtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px}
+</style></head><body>
+<header class="bar"><h1>自助結單</h1><p>客人按「我要結單」會出現在這裡，你按運費就完成</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
+<div class="wrap">
+ <div id="bell"></div>
+ <div class="h2">等你按運費</div>
+ <div id="todo"><p class="hint">載入中…</p></div>
+ <div class="h2">已經開好的（最近）</div>
+ <div id="done"></div>
+ <p class="hint" style="margin:20px 0 40px">付款連結是固定的「Nikki代購 結單付款」賣場，客人自己填名字和金額。客人下單後，請對一下賣貨便訂單上的金額跟這裡一不一樣。</p>
+</div>
+<script src="common.js?v=6"></script>
+<script>
+const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||"");const $=i=>document.getElementById(i);
+const FN="https://plgrsxtlaznajzqgcuqr.supabase.co/functions/v1/nikki-line";
+function items(r){const f=document.createDocumentFragment();(r.items||[]).forEach(x=>{const d=el("div","it");
+  if(x.img&&/^https:\/\//.test(x.img)){const im=new Image();im.loading="lazy";im.src=x.img;im.alt="";im.onerror=()=>{const n=el("span","ni");im.replaceWith(n)};d.appendChild(im)}else d.appendChild(el("span","ni"));
+  d.appendChild(el("div",null,((x.code&&!(x.title||"").startsWith(x.code))?x.code+" ":"")+(x.title||"")));d.appendChild(el("em",null,"×"+(x.qty||1)+" "+money((x.price||0)*(x.qty||1))));f.appendChild(d)});return f}
+function copyBtn(txt,label){const b=el("button","btn ghost",label||"一鍵複製（貼給客人）");b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);b.textContent="已複製！"}catch(e){b.textContent="請長按上面文字複製"}};return b}
+async function push(id){try{const r=await fetch(FN+"?op=push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:K,id})});return await r.json()}catch(e){return {s:"err"}}}
+function result(box,msg,p){const ok=p&&p.s==="ok";box.appendChild(el("div","res "+(ok?"ok":"no"),ok?"✓ 已用官方 LINE 傳給客人了":(p&&p.s==="nobind"?"客人還沒綁定官方 LINE，請複製下面文字貼給他":"官方 LINE 沒傳成功，請複製下面文字貼給他")));
+  const pre=el("pre");pre.textContent=msg;box.appendChild(pre);box.appendChild(copyBtn(msg))}
+function todoCard(r){const c=el("div","rq");const h=el("div","hd");h.appendChild(el("b",null,r.name));h.appendChild(el("span",null,money(r.amount)));c.appendChild(h);
+  c.appendChild(el("div","meta","結單 "+r.id+"｜"+r.at+" 送出｜"+(r.grp||"")+"｜共 "+r.n+" 件"+(r.bound?"｜已綁定官方 LINE":"")));c.appendChild(items(r));
+  const tips=[];if(r.newc)tips.push("新客人（沒有訂單紀錄）→ 你的規則是含運費");if(r.ch)tips.push("有 CHANEL 唇釉 → 你的規則是含運費");if(tips.length)c.appendChild(el("div","tip","⚠ "+tips.join("；")));
+  const two=el("div","two");const mk=(cls,t,sub,ship)=>{const b=el("button",cls,t);b.appendChild(el("small",null,sub));b.onclick=async()=>{two.querySelectorAll("button").forEach(x=>x.disabled=true);
+    try{const o=await rpc("dg_admin_bill_open",{p_key:K,p_id:r.id,p_ship:ship});if(o.s!=="ok")throw new Error(o.s==="gone"?"這張已經處理過了，請重新整理":"沒有成功，請重新整理再試");
+      two.remove();x.remove();const p=o.bound?await push(r.id):{s:"nobind"};result(c,o.msg,p)}catch(e){alert(e.message);two.querySelectorAll("button").forEach(x=>x.disabled=false)}};two.appendChild(b)};
+  mk("","含運費","收 "+money(r.amount+38),38);mk("free","免運","收 "+money(r.amount),0);c.appendChild(two);
+  const x=el("button","x","取消這張（客人會看到沒開成）");x.onclick=async()=>{if(!confirm("確定取消「"+r.name+"」這張結單？"))return;const o=await rpc("dg_admin_bill_done",{p_key:K,p_id:r.id,p_status:"沒開成",p_link:null,p_spec:null,p_note:"Jacky 取消了這張。"});if(o.s==="ok")c.remove()};c.appendChild(x);return c}
+function doneRow(r){const d=el("details","old");const s=el("summary");s.appendChild(el("b",null,r.name+"　"+(r.status==="已開"?money(r.amount+(r.ship||0)):"已取消")));s.appendChild(el("span",null,(r.done||"")+(r.status==="已開"?(r.pushed?"・LINE 已傳":"・沒傳 LINE"):"")));d.appendChild(s);
+  const i=el("div","in rq");i.style.padding="0";i.appendChild(el("div","meta","結單 "+r.id+"｜"+(r.ship?"含運費 $"+r.ship:"免運")+"｜共 "+r.n+" 件"));
+  if(r.msg){const pre=el("pre");pre.textContent=r.msg;i.appendChild(pre);i.appendChild(copyBtn(r.msg));
+    if(r.bound){const b=el("button","btn ghost",r.pushed?"用官方 LINE 再傳一次":"用官方 LINE 傳給客人");b.onclick=async()=>{b.disabled=true;const p=await push(r.id);b.textContent=p.s==="ok"?"✓ 已傳":"沒傳成功，請用複製的";};i.appendChild(b)}}
+  d.appendChild(i);return d}
+(async()=>{const T=$("todo"),D=$("done");let L=null;try{L=await rpc("dg_admin_bill_list",{p_key:K})}catch(e){}
+  T.textContent="";if(!L||L.s!=="ok"){T.appendChild(el("p","msg err","網址不對或連線失敗，請從後台首頁重新打開"));return}
+  const w=L.rows.filter(r=>r.status==="待開"),o=L.rows.filter(r=>r.status!=="待開").slice(0,30);
+  if(!w.length)T.appendChild(el("p","hint","✓ 目前沒有等你處理的結單"));w.forEach(r=>T.appendChild(todoCard(r)));
+  if(!o.length)D.appendChild(el("p","hint","還沒有"));o.forEach(r=>D.appendChild(doneRow(r)));
+  try{const a=await rpc("dg_admin_line_code",{p_key:K});const B=$("bell");if(a.s==="ok"&&!a.bound){const b=el("div","bell");b.appendChild(el("b",null,"🔔 有新結單時，傳通知到我的 LINE"));b.appendChild(document.createTextNode("只要設定一次：按下面按鈕會打開官方 LINE，直接按送出就好。"));const l=el("a","btn","設定通知");l.href="https://line.me/R/oaMessage/%40807aqyud/?"+encodeURIComponent("管理 "+a.code);b.appendChild(l);B.appendChild(b)}}catch(e){}
+})();
+</script></body></html>
