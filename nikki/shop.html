@@ -217,8 +217,8 @@ function prodRow(p){
   if(out){row.appendChild(el('div','soldout','已售完'));return row}
   if(p.opts&&p.opts.length){const box=el('div','opts');box.appendChild(el('div','oh','選尺寸／款式'));p.opts.forEach(o=>box.appendChild(stepper(p,o)));row.appendChild(box);return row}
   row.appendChild(stepper(p,null));return row}
-function KEY(p,o){return o?p.code+'|'+o:p.code}
-function stepper(p,o){const k=KEY(p,o);const st=el('div','step'+(o?' ostep':''));if(o)st.appendChild(el('span','olab',o));const plus=el('button','add','＋');const q=el('div','q'+(CART[k]?'':' z'),CART[k]||'0');const minus=el('button',null,'－');
+function OKEY(p,o){return o?p.code+'|'+o:p.code}
+function stepper(p,o){const k=OKEY(p,o);const st=el('div','step'+(o?' ostep':''));if(o)st.appendChild(el('span','olab',o));const plus=el('button','add','＋');const q=el('div','q'+(CART[k]?'':' z'),CART[k]||'0');const minus=el('button',null,'－');
   plus.onclick=()=>{const n=(CART[k]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[k]=n;keep();q.textContent=n;q.className='q';sum()};
   minus.onclick=()=>{const n=(CART[k]||0)-1;if(n<=0)delete CART[k];else CART[k]=n;keep();q.textContent=n>0?n:'0';q.className='q'+(n>0?'':' z');sum()};
   st.appendChild(minus);st.appendChild(q);st.appendChild(plus);return st}
@@ -288,7 +288,7 @@ $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$
    if(r.s!=='ok'){$('lm2').textContent='登入失敗，請再試一次';return}
    store(r.name,p);showMain(r)}catch(e){$('lm2').textContent=e.message}finally{$('lok').disabled=false}};
 $('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
-function chg(p,d,o){const k=KEY(p,o);const n=(CART[k]||0)+d;if(d>0&&n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}if(n<=0)delete CART[k];else CART[k]=n;keep();sum();const y=window.scrollY;render();window.scrollTo(0,y);openSheet(true)}
+function chg(p,d,o){const k=OKEY(p,o);const n=(CART[k]||0)+d;if(d>0&&n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}if(n<=0)delete CART[k];else CART[k]=n;keep();sum();const y=window.scrollY;render();window.scrollTo(0,y);openSheet(true)}
 function openSheet(keepOpen){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
   s.forEach(({p,q,o})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title+(o?'（'+o+'）':'')));r.appendChild(tt);const rr=el('div','r');const sp=el('div','mini');const mi=el('button',null,q>1?'－':'🗑');const qq=el('span',null,String(q));const pl=el('button','add','＋');
     mi.onclick=()=>chg(p,-1,o);pl.onclick=()=>chg(p,1,o);sp.appendChild(mi);sp.appendChild(qq);sp.appendChild(pl);rr.appendChild(sp);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
