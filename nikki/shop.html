@@ -238,7 +238,7 @@ function render(){
   const GO=g=>/示範/.test(g)?0:/現貨/.test(g)?1:/零食/.test(g)?2:3;const grps=[...new Set(posts.map(x=>x.grp))].sort((a,b)=>GO(a)-GO(b));if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
   const cur=PV&&(posts.find(x=>x.name===PV&&x.grp===GSEL)||posts.find(x=>x.name===PV));if(PV&&!cur)PV=null;if(cur)GSEL=cur.grp;
   const seg=$('gseg');seg.innerHTML='';grps.forEach(gn=>{const ps=posts.filter(x=>x.grp===gn);const b=el('button',gn===GSEL&&!QS?'on':null,gn.replace(/（.*?）/g,'').trim());b.appendChild(el('small',null,(openDate(ps)?openDate(ps).replace(/–.*開/,' 起')+'・':'')+ps.length+' 篇'));b.onclick=()=>{GSEL=gn;QS='';$('q').value='';if(PV){PV=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}render();toTop()};seg.appendChild(b)});
-  if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const hit=CAT.filter(p=>(p.code+p.title+(p.sub||'')+p.post).toLowerCase().replace(/[.\s]/g,'').includes(k));
+  if(QS){const k=QS.toLowerCase().replace(/[.\s]/g,'');const ex=CAT.filter(p=>String(p.code).toLowerCase()===k);const hit=ex.length?ex:CAT.filter(p=>(p.code+p.title+(p.sub||'')+p.post).toLowerCase().replace(/[.\s]/g,'').includes(k));
     if(!hit.length){L.appendChild(el('div','empty','找不到「'+QS+'」'))}else{L.appendChild(el('div','chd','搜尋結果 '+hit.length+' 款'));L.appendChild(grid(hit))}stamp();sum();return}
   if(cur){ // 單篇
     const h=el('div','pv-hd');const bk=el('button',null,'‹ 回目錄');bk.onclick=closePost;h.appendChild(bk);
@@ -275,7 +275,7 @@ function store(n,p){try{localStorage.setItem('nk_name',n);localStorage.setItem('
 function creds(){try{return [localStorage.getItem('nk_name'),localStorage.getItem('nk_pin')]}catch(e){return [null,null]}}
 function summary(items){const q=x=>+x.qty||1;const ok=(items||[]).filter(x=>x.state==='已買'),w=(items||[]).filter(x=>x.state==='待買');
   $('s1').textContent=money(ok.reduce((a,x)=>a+x.price*q(x),0));$('s2').textContent=w.reduce((a,x)=>a+q(x),0)+' 件'}
-function showMain(r){ME=r;$('ms3').classList.toggle('hidden',!!(r.items&&r.items.length));$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');document.body.classList.add('in');$('cartbar').classList.remove('hidden');loadCat()}
+function showMain(r){ME=r;{const hh=decodeURIComponent(location.hash.slice(1));if(hh.startsWith('i=')){QS=hh.slice(2).trim();PV=null;try{$('q').value=QS}catch(e){}}}$('ms3').classList.toggle('hidden',!!(r.items&&r.items.length));$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');document.body.classList.add('in');$('cartbar').classList.remove('hidden');loadCat()}
 function showLogin(){document.body.classList.remove('in');$('main').classList.add('hidden');$('cartbar').classList.add('hidden');$('L2').classList.add('hidden');$('L1').classList.remove('hidden');window.scrollTo(0,0)}
 $('lgo').onclick=async()=>{const n=$('ln').value.trim();$('lm1').textContent='';if(!n){$('lm1').textContent='請輸入 LINE 名字';return}
   $('lgo').disabled=true;try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;$('lwho').textContent=r.name||n;$('lp').value='';$('lp2').value='';$('lm2').textContent='';
@@ -325,7 +325,7 @@ function showResult(got,bad){const box=$('step3');box.innerHTML='';
 async function refreshMe(){const [n,p]=creds();if(!n||!p)return;try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){ME=r;summary(r.items)}}catch(e){}}
 async function loadCat(){try{const y=window.scrollY;CAT=await rpc('dg_catalog_list',{});if(DEMO){try{const dm=await (await fetch('shop/demo.json?v=2')).json();const G='東京團（示範）';const cp=CAT.map(x=>Object.assign({},x,{code:'DEMO_'+x.code,grp:G}));dm.forEach(x=>x.grp=G);CAT=cp.concat(dm).concat(CAT);CAT.sort((a,b)=>(a.grp===G?0:1)-(b.grp===G?0:1))}catch(e){}}render();window.scrollTo(0,y)}catch(e){$('list').innerHTML='';$('list').appendChild(el('p','msg err','載入失敗，請重新整理'))}}
 async function boot(){load();if(DEMO){document.querySelector('.bar h1').textContent='Nikki 代購（示範）';showMain({s:'ok',name:'示範',items:[]});return}const [n,p]=creds();$('ln').value=n||'';
-  if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){const h=decodeURIComponent(location.hash.slice(1));if(h){PV=h;try{history.replaceState({pv:h},'',location.hash)}catch(e){}}showMain(r);return}}catch(e){}}
+  if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){const h=decodeURIComponent(location.hash.slice(1));if(h&&!h.startsWith('i=')){PV=h;try{history.replaceState({pv:h},'',location.hash)}catch(e){}}showMain(r);return}}catch(e){}}
   showLogin()}
 boot();
 window.addEventListener('scroll',()=>{const b=$('totop');if(b)b.classList.toggle('hidden',!(ME&&window.scrollY>500))},{passive:true});
