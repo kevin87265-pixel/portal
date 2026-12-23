@@ -152,6 +152,7 @@ body.in .hdme{display:flex}
 .mini button.add{background:var(--blue);color:#fff}
 .mini span{min-width:22px;text-align:center;font-size:17px;font-weight:800}
 .edhint{font-size:12px;color:var(--sub);margin:6px 2px 0}
+.msbox{background:#fff7e8;border:1px solid #f3d9a6;border-radius:14px;padding:14px;margin-top:14px}.msbox b{font-size:16px}.msbox p{font-size:14px;color:var(--sub);margin:4px 0 10px;line-height:1.5}.msbox a{display:block;text-align:center;background:var(--orange);color:#fff;font-weight:800;font-size:16px;padding:12px;border-radius:12px;text-decoration:none}
 </style></head><body>
 <header class="bar"><div><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></div><div class="hdme">嗨，<b id="mename"></b><button id="logout">登出</button></div></header>
 <div class="wrap">
@@ -161,6 +162,7 @@ body.in .hdme{display:flex}
   <div class="field"><label for="ln">LINE 名稱</label><input id="ln" autocomplete="off" placeholder="例：小美"></div>
   <button class="btn" id="lgo">下一步</button>
   <div class="msg err" id="lm1"></div>
+  <div class="msbox" id="ms1"><b>第一次來、只買現貨？</b><p>不用登記，到賣貨便選好就能付款，免運。</p><a href="https://myship.7-11.com.tw/general/detail/GM2612221633724" target="_blank" rel="noopener">直接去賣貨便買現貨 ›</a></div>
  </div>
  <div class="card hidden" id="L2">
   <div class="who"><span class="nm" id="lwho"></span><button class="link" id="lback">換名字</button></div>
@@ -172,6 +174,7 @@ body.in .hdme{display:flex}
  </div>
  <div class="hidden" id="main">
   <div class="mebar"><a class="mc" href="index.html"><small>已買到・可結單</small><b id="s1" style="color:var(--green)">—</b></a><a class="mc" href="index.html"><small>還在待買</small><b id="s2" style="color:var(--orange)">—</b></a><a class="go" href="index.html">明細・結單 ›</a></div>
+  <div class="msbox hidden" id="ms3"><b>第一次來、只買現貨？</b><p>不用登記，到賣貨便選好就能付款，免運。</p><a href="https://myship.7-11.com.tw/general/detail/GM2612221633724" target="_blank" rel="noopener">直接去賣貨便買現貨 ›</a></div>
   <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號／品名" autocomplete="off"><div class="live" id="live"></div></div></div>
   <div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
   <p class="foot">有問題請私訊 Jacky</p>
@@ -264,7 +267,7 @@ function store(n,p){try{localStorage.setItem('nk_name',n);localStorage.setItem('
 function creds(){try{return [localStorage.getItem('nk_name'),localStorage.getItem('nk_pin')]}catch(e){return [null,null]}}
 function summary(items){const q=x=>+x.qty||1;const ok=(items||[]).filter(x=>x.state==='已買'),w=(items||[]).filter(x=>x.state==='待買');
   $('s1').textContent=money(ok.reduce((a,x)=>a+x.price*q(x),0));$('s2').textContent=w.reduce((a,x)=>a+q(x),0)+' 件'}
-function showMain(r){ME=r;$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');document.body.classList.add('in');$('cartbar').classList.remove('hidden');loadCat()}
+function showMain(r){ME=r;$('ms3').classList.toggle('hidden',!!(r.items&&r.items.length));$('mename').textContent=r.name;summary(r.items);['L1','L2'].forEach(i=>$(i).classList.add('hidden'));$('main').classList.remove('hidden');document.body.classList.add('in');$('cartbar').classList.remove('hidden');loadCat()}
 function showLogin(){document.body.classList.remove('in');$('main').classList.add('hidden');$('cartbar').classList.add('hidden');$('L2').classList.add('hidden');$('L1').classList.remove('hidden');window.scrollTo(0,0)}
 $('lgo').onclick=async()=>{const n=$('ln').value.trim();$('lm1').textContent='';if(!n){$('lm1').textContent='請輸入 LINE 名字';return}
   $('lgo').disabled=true;try{const r=await rpc('dg_shop_check',{p_name:n});mode=r.s;$('lwho').textContent=r.name||n;$('lp').value='';$('lp2').value='';$('lm2').textContent='';
