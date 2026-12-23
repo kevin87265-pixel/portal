@@ -22,6 +22,7 @@
 .billst .fr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.billst .fr:last-child{border:0}
 .billst .fr span{flex:none;width:68px;color:var(--sub);font-size:13px}.billst .fr b{flex:1;font-size:16px;word-break:break-all}
 .billst .fr button{flex:none;background:#fff;color:var(--blue);font-size:14px;padding:8px 12px;border:1px solid var(--line)}
+.billst a.btn{display:block;box-sizing:border-box;padding:14px;border-radius:14px;font-size:18px;font-weight:800;text-align:center;text-decoration:none}
 .billst .okline{color:var(--green);font-weight:700;font-size:14px;margin-top:8px}
 </style>
 </head><body>
@@ -213,7 +214,7 @@ function drawReq(){const c=$("billst");if(!c)return;c.textContent="";const q=REQ
     const f=el("div","fill");[["商品名稱",q.spec,1],["單價",q.total,1],["數量","1",0]].forEach(([k,v,cp])=>{const r=el("div","fr");r.appendChild(el("span",null,k));r.appendChild(el("b",null,String(v)));if(cp)r.appendChild(cpBtn(v));f.appendChild(r)});c.appendChild(f);
     c.appendChild(el("small",null,"打開賣貨便後，照上面三格填好再結帳。已經付過就不用再付。"));if(!q.same)c.appendChild(el("small",null,"之後又買到的東西，可以再按下面「我要結單」另外結。"));bindBox(c)}
   else{c.className="billst bad";c.appendChild(el("h4",null,"這張結單沒有開成"));c.appendChild(el("small",null,(q.note||"")+" 有問題請到代購群組找 Jacky"))}
-  if(lock){$("billtop").classList.add("hidden");$("billbar").classList.add("hidden");document.body.style.paddingBottom=""}}
+  if(lock){$("canbill").classList.add("hidden");$("billtop").classList.add("hidden");$("billbar").classList.add("hidden");document.body.style.paddingBottom=""}}
 function openBill(){const w=document.createElement("div");w.className="bsheet";w.innerHTML='<div class="box"><h3>確認結單</h3><p>確認下面內容沒問題，按「送出結單」就好，不用再傳訊息。Jacky 確認運費後，付款連結會出現在這一頁最上面。</p><pre></pre><button class="btn ok" id="bl">送出結單</button><button class="btn ghost" id="bx" style="margin-top:8px">先不要</button><div class="msg" id="bm"></div></div>';
   w.querySelector("pre").textContent=BILL;document.body.appendChild(w);const B=w.querySelector("#bl"),M=w.querySelector("#bm");
   B.onclick=async()=>{B.disabled=true;B.textContent="送出中…";M.textContent="";
