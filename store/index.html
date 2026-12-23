@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <title>妮琪 Nikki｜發熱衣、保暖褲、內衣褲</title>
-<meta name="description" content="發熱衣、保暖褲、男女內褲、內衣、襪子，7-11 門市取貨付款。">
+<meta name="description" content="發熱衣、保暖褲、刷毛衣、男女內褲、內衣、襪子，滿額自動折扣。">
 <meta property="og:title" content="妮琪 Nikki｜發熱衣、保暖褲、內衣褲">
-<meta property="og:description" content="7-11 門市取貨，取貨時再付款。">
-<meta property="og:image" content="https://kevin87265-pixel.github.io/portal/store/img/3304356603/og.jpg">
+<meta property="og:description" content="寒流來了，先穿暖。發熱衣、保暖褲、刷毛衣。">
+<meta property="og:image" content="https://kevin87265-pixel.github.io/portal/store/img/1006001771/og.jpg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
@@ -15,52 +15,54 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <main id="main">
   <section class="hero"><div class="wrap">
-    <div>
-      <h1>發熱衣、保暖褲、內衣褲，一次買齊。</h1>
-      <p>7-11 門市取貨，取貨時再付款。尺寸、顏色可以一次選好幾種。</p>
-      <div class="cta"><a class="btn pri" href="list.html?c=warm_top">看發熱衣</a><a class="btn" href="list.html">全部商品</a></div>
-    </div>
-    <div class="hero-pics" id="heroPics" aria-label="熱賣商品"></div>
+    <div><h1>寒流來了，<br>先穿暖。</h1><p>發熱衣、保暖褲、刷毛衣，<br>寒流前先備好。</p></div>
+    <a class="hero-pic" id="heroPic" href="list.html?c=warm_top" aria-label="看發熱衣"></a>
+    <div class="cta"><a class="btn pri" href="list.html?c=warm_top">逛發熱衣</a><a class="btn" href="list.html?c=warm_pants">逛保暖褲</a></div>
   </div></section>
-
   <div class="wrap">
-    <section class="sec" style="padding-bottom:6px"><div class="label promise">
-      <div><b>取貨付款</b><span>7-11 門市付款</span></div>
-      <div><b>7 天可退</b><span>未拆封的商品</span></div>
-      <div><b>可查進度</b><span>訂單編號＋手機</span></div>
-    </div></section>
-
+    <section class="sec" id="dealSec" hidden><div class="sec-h"><div><h2>滿額自動折</h2><p>結帳時自動算好，不用輸入折扣碼。</p></div></div><div class="tix" id="tix"></div></section>
+    <section class="sec"><div class="sec-h"><div><h2>寒流熱銷保暖款</h2><p>照最近 30 天的銷售排名。</p></div></div>
+      <div class="grid" id="warm"></div>
+      <div class="more-row"><a class="btn" href="list.html?c=warm_top" id="mTop">全部發熱衣</a><a class="btn" href="list.html?c=warm_pants" id="mPants">全部保暖褲</a></div></section>
     <section class="sec"><div class="sec-h"><h2>商品分類</h2></div><div class="cats" id="cats"></div></section>
-    <section class="sec"><div class="sec-h"><h2>最近賣最好</h2><a href="list.html?sort=hot">看更多</a></div><div class="rank" id="rank"></div></section>
     <div id="secs"></div>
-
     <section class="sec"><div class="sec-h"><h2>怎麼買</h2><a href="info.html#how">詳細說明</a></div>
       <div class="box"><ol class="steps">
         <li><div><b>選商品、送出訂單</b><span>填姓名和手機就好，不用註冊。</span></div></li>
-        <li><div><b>收到 7-11 取貨連結</b><span>我們開好連結後，到「查訂單」選取貨門市。</span></div></li>
-        <li><div><b>到門市取貨付款</b><span>貨到會收到簡訊，取貨時付款。</span></div></li>
+        <li><div><b>加 LINE 傳訂單明細</b><span>送出後會給你一段明細，複製貼給我們。</span></div></li>
+        <li><div><b>收 7-11 賣貨便連結</b><span>我們開好連結，用 LINE 傳給你。</span></div></li>
+        <li><div><b>到門市取貨付款</b><span>選好門市，貨到再付款。</span></div></li>
       </ol></div>
     </section>
   </div>
 </main>
-<script src="assets/core.js?v=5"></script>
+<script src="assets/core.js?v=7"></script>
 <script>
 (async () => {
-  const { $, esc, money, thumb, card, cats, list, mount } = ST;
+  const { $, esc, money, card, cats, catIcon, list, mount, promos } = ST;
   const s = await mount('home');
   let L = [];
-  try { L = await list(); } catch (e) { $('#rank').innerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
-  const C = cats(s), by = k => L.filter(p => p.c === k), hot = [...L].filter(p => !p.so).sort((a, b) => b.hot - a.hot);
-  const warm = hot.filter(p => p.c === 'warm_top' || p.c === 'warm_pants').slice(0, 3);
-  $('#heroPics').innerHTML = (warm.length === 3 ? warm : hot.slice(0, 3)).map(p => `<a href="p.html?id=${p.id}"><img src="${esc(thumb(p.img))}" alt="${esc(p.t)}" width="480" height="480"><span>${money(p.p0)}${p.p0 === p.p1 ? '' : ' 起'}</span></a>`).join('');
-  $('#cats').innerHTML = C.filter(([k]) => by(k).length).map(([k, n]) => { const f = by(k).sort((a, b) => b.hot - a.hot)[0]; return `<a href="list.html?c=${k}"><img src="${esc(thumb(f.img))}" alt="" loading="lazy" width="84" height="84">${esc(n)}</a>`; }).join('') + `<a href="list.html"><i>全部</i>全部商品</a>`;
-  $('#rank').innerHTML = hot.slice(0, 6).map((p, i) => `<a href="p.html?id=${p.id}"><span class="no">${i + 1}</span><img src="${esc(thumb(p.img))}" alt="" loading="lazy" width="64" height="64"><span><span class="t">${esc(p.t)}</span><span class="p">${money(p.p0)}${p.p0 === p.p1 ? '' : ' 起'}</span></span></a>`).join('');
-  $('#secs').innerHTML = ['warm_top', 'm_boxer', 'w_panty'].map(k => { const n = (C.find(c => c[0] === k) || [])[1], ps = by(k).filter(p => !p.so); if (!ps.length) return ''; return `<section class="sec"><div class="sec-h"><h2>${esc(n)}</h2><a href="list.html?c=${k}">全部 ${by(k).length} 款</a></div><div class="grid">${ps.slice(0, innerWidth >= 640 && innerWidth < 900 ? 6 : 4).map(p => card(p)).join('')}</div></section>`; }).join('');
+  try { L = await list(); } catch (e) { $('#warm').outerHTML = `<div class="empty"><b>商品讀取失敗</b>${esc(e.message)}</div>`; return; }
+  const C = cats(s), by = k => L.filter(p => p.c === k), name = k => (C.find(c => c[0] === k) || [])[1] || '';
+  const warm = L.filter(p => (p.c === 'warm_top' || p.c === 'warm_pants') && !p.so).sort((a, b) => b.hot - a.hot);
+  // 主視覺
+  const hp = L.find(p => p.id === '1006001771' && !p.so) || warm[0];
+  if (hp) { $('#heroPic').innerHTML = `<img src="${esc(hp.img)}" alt="${esc(hp.t)}" width="900" height="900">` + (warm.length ? `<span class="burst">保暖款<b>${money(Math.min(...warm.map(p => p.p0)))}<i>起</i></b></span>` : ''); }
+  // 滿額折扣券
+  const P = promos(s);
+  if (P.length) { $('#tix').innerHTML = P.map(p => `<div class="tx"><span>滿 ${money(p.at)}</span>${p.pct < 100 ? `<b>${p.pct % 10 === 0 ? p.pct / 10 : p.pct}<i>折</i></b>` : '<b style="font-size:26px">免運</b>'}<em class="${p.free && p.pct < 100 ? 'plus' : ''}">${p.free && p.pct < 100 ? '再免運' : '全館商品'}</em></div>`).join(''); $('#dealSec').hidden = false; }
+  // 保暖熱銷放最前面
+  const n = innerWidth >= 900 ? 12 : innerWidth >= 640 ? 9 : 10;
+  $('#warm').innerHTML = warm.slice(0, n).map((p, i) => card(p, i + 1)).join('');
+  $('#mTop').textContent = `全部發熱衣（${by('warm_top').length} 款）`; $('#mPants').textContent = `全部保暖褲（${by('warm_pants').length} 款）`;
+  $('#cats').innerHTML = C.filter(([k]) => by(k).length).map(([k, nm]) => `<a href="list.html?c=${k}"><i>${catIcon(k)}</i>${esc(nm)}</a>`).join('');
+  const m = innerWidth >= 640 && innerWidth < 900 ? 6 : 4;
+  $('#secs').innerHTML = ['m_boxer', 'w_panty', 'socks'].map(k => { const ps = by(k).filter(p => !p.so).sort((a, b) => b.hot - a.hot); if (!ps.length) return ''; return `<section class="sec"><div class="sec-h"><h2>${esc(name(k))}</h2><a href="list.html?c=${k}">全部 ${by(k).length} 款</a></div><div class="grid">${ps.slice(0, m).map(p => card(p)).join('')}</div></section>`; }).join('');
 })();
 </script>
 </body>

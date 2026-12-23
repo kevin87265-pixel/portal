@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -25,16 +25,16 @@
     <div id="res" style="margin-top:12px"></div>
   </div>
 </main>
-<script src="assets/core.js?v=5"></script>
+<script src="assets/core.js?v=7"></script>
 <script>
 (async () => {
   const { $, esc, money, qs, rpc, store, mount, half, toast, copy } = ST;
   const s = await mount('order');
   const hist = store.get('st_orders', []);
   $('#no').value = qs('no') || (hist[0] && hist[0].no) || ''; $('#phone').value = qs('phone') || (hist[0] && hist[0].phone) || '';
-  const STEPS = [['new', '已收到訂單', '我們正在確認商品，並幫你開 7-11 取貨付款連結。'], ['link', '請選取貨門市', '點下面的按鈕到 7-11 賣貨便，選門市後送出。'], ['placed', '備貨中', '已收到你選的門市，正在準備出貨。'], ['shipped', '已寄出', '貨到門市時，7-11 會傳簡訊通知你。'], ['done', '已取貨', '謝謝你，有問題隨時聯絡我們。']];
-  const contact = () => [s.line_url && `<a class="btn sm" href="${esc(s.line_url)}" rel="noopener">LINE 聯絡我們</a>`, s.phone && `<a class="btn sm" href="tel:${esc(s.phone)}">打電話 ${esc(s.phone)}</a>`].filter(Boolean).join(' ');
-  function show(o) {
+  const STEPS = [['new', '已收到訂單', '請把訂單明細用 LINE 傳給我們，我們會開 7-11 賣貨便連結給你。'], ['link', '請選取貨門市', '點下面的按鈕到 7-11 賣貨便，選門市後送出。'], ['placed', '備貨中', '已收到你選的門市，正在準備出貨。'], ['shipped', '已寄出', '貨到門市時，7-11 會傳簡訊通知你。'], ['done', '已取貨', '謝謝你，有問題隨時聯絡我們。']];
+  const contact = () => [ST.lineUrl(s) && `<a class="btn sm" href="${esc(ST.lineUrl(s))}" target="_blank" rel="noopener">LINE 聯絡我們</a>`, s.phone && `<a class="btn sm" href="tel:${esc(s.phone)}">打電話 ${esc(s.phone)}</a>`].filter(Boolean).join(' ');
+  function show(o, phone) { o.phone = phone;
     const idx = STEPS.findIndex(x => x[0] === o.status), cancel = o.status === 'cancel';
     $('#res').innerHTML = `<div class="box"><p class="muted small">訂單編號</p><div class="num" style="font-size:24px;color:var(--brand);line-height:1.2">${esc(o.no)}</div><p class="muted small" style="margin-top:2px">${esc(o.at)} 下單・${esc(o.name)}</p>
       ${cancel ? `<div class="callout warm" style="margin-top:12px"><b>這張訂單已取消。</b>${o.msg ? '<br>' + esc(o.msg) : ''}</div>` : `
@@ -42,9 +42,11 @@
       ${o.msg ? `<div class="callout" style="margin-top:12px"><b>店家留言：</b>${esc(o.msg)}</div>` : ''}
       <ol class="status" style="margin-top:16px">${STEPS.map((x, i) => `<li class="${i < idx ? 'did' : i === idx ? (x[0] === 'done' ? 'did' : 'now') : ''}"><div><b>${x[1]}</b><span>${x[2]}${x[0] === 'shipped' && o.code ? '<br>取貨編號／配送編號：' + esc(o.code) : ''}</span></div></li>`).join('')}</ol>`}
       </div>
+      ${o.status === 'new' ? `<div class="box" style="margin-top:12px"><h2>把訂單傳給我們</h2>${ST.sendHtml(s, o)}</div>` : ''}
       <div class="cl" style="margin-top:12px">${o.items.map(x => `<div class="ci"><a href="p.html?id=${esc(x.pid)}"><img src="${esc(x.img || '')}" alt="" width="72" height="72"></a><div><div class="t">${esc(x.t)}</div><div class="n">${esc(x.n || '')}</div><div class="ft"><span class="muted small">${money(x.p)} × ${x.q}</span><span class="pp">${money(x.p * x.q)}</span></div></div></div>`).join('')}</div>
-      <div class="sumbox" style="margin-top:12px"><div class="r"><span>商品小計</span><span class="num">${money(o.sub)}</span></div><div class="r"><span>運費</span><span class="num">${o.ship ? money(o.ship) : '免運'}</span></div><div class="r tot"><span>取貨時付</span><b>${money(o.total)}</b></div>${o.note ? `<div class="small muted">你的備註：${esc(o.note)}</div>` : ''}</div>
+      <div class="sumbox" style="margin-top:12px"><div class="r"><span>商品小計</span><span class="num">${money(o.sub)}</span></div>${o.disc ? `<div class="r" style="color:var(--accent-d);font-weight:700"><span>滿額折扣（${ST.fold(o.pct)}）</span><span class="num">−${money(o.disc)}</span></div>` : ''}<div class="r"><span>運費</span><span class="num">${o.ship ? money(o.ship) : '免運'}</span></div><div class="r tot"><span>取貨時付</span><b>${money(o.total)}</b></div>${o.note ? `<div class="small muted">你的備註：${esc(o.note)}</div>` : ''}</div>
       <div class="box" style="margin-top:12px"><h2>要改訂單或有問題</h2><p class="muted" style="font-size:15px">送出後不能自己修改。要改品項、取消或退換貨，請直接聯絡我們，並提供訂單編號。</p><div class="chips" style="margin-top:10px">${contact() || '<a class="btn sm" href="info.html#contact">聯絡方式</a>'}</div></div>`;
+    ST.sendBind(s, o);
   }
   async function find(no, phone, scroll) {
     no = half(no).trim().toUpperCase(); phone = half(phone).replace(/\D/g, '');
@@ -54,7 +56,7 @@
       const o = await rpc('st_order_get', { p_no: no, p_phone: phone });
       if (!o) $('#res').innerHTML = `<div class="empty"><b>查不到這張訂單</b>請確認訂單編號和手機有沒有打錯。</div>`;
       else {
-        show(o); $('#fd').open = false; history.replaceState(null, '', 'order.html?no=' + encodeURIComponent(no) + '&phone=' + encodeURIComponent(phone));
+        show(o, phone); $('#fd').open = false; history.replaceState(null, '', 'order.html?no=' + encodeURIComponent(no) + '&phone=' + encodeURIComponent(phone));
         const h = store.get('st_orders', []).filter(x => x.no !== no); h.unshift({ no, phone, at: Date.now() }); store.set('st_orders', h.slice(0, 10));
         const m = await rpc('st_order_mine', { p_no: no, p_phone: phone }).catch(() => []);
         if (m.length > 1) { $('#mine').innerHTML = m.map(x => `<button type="button" class="chip${x.no === no ? ' on' : ''}" data-no="${esc(x.no)}">${esc(x.no)}</button>`).join(''); $('#mineBox').hidden = false; }

@@ -1,4 +1,4 @@
-/* 妮琪 Nikki 官網：共用程式（連資料庫、購物車、頁首頁尾） */
+/* 妮琪 Nikki 官網：共用程式（連資料庫、購物車、滿額折扣、頁首頁尾） */
 (() => {
   const CFG = {
     api: window.ST_API || 'https://plgrsxtlaznajzqgcuqr.supabase.co',
@@ -8,6 +8,18 @@
     ['warm_top', '發熱衣'], ['warm_pants', '保暖褲'], ['m_boxer', '男平口褲'], ['m_brief', '男三角褲'],
     ['w_panty', '女內褲'], ['w_bra', '女內衣'], ['socks', '襪子手套'], ['top', '上衣背心'], ['pants', '長褲'], ['kids', '兒童'],
   ];
+  const CAT_IC = {
+    warm_top: 'M9 4.5c.7 1.3 5.3 1.3 6 0l4 1.6 2.5 9.4-2.7.9-1.8-5v8.1H7v-8.1l-1.8 5-2.7-.9L5 6.1z',
+    warm_pants: 'M7.5 3.5h9l1 17h-3.6L12 9.5l-1.9 11H6.5zM7.4 6.3h9.2',
+    m_boxer: 'M4 5.5h16l1.2 12h-7L12 11l-2.2 6.5h-7zM4.3 8.5h15.4',
+    m_brief: 'M3.5 6.5h17V10c-3.8.6-6 3.4-6.5 7.5h-4C9.5 13.4 7.3 10.6 3.5 10zM3.5 9h17',
+    w_panty: 'M3 7.5c3 1.2 15 1.2 18 0l-.6 3.3c-3.4.7-5.4 3-5.9 6.2h-5c-.5-3.2-2.5-5.5-5.9-6.2zM12 9.2v.01',
+    w_bra: 'M3 8.5c.3 4.6 2.6 7 5.2 7 2.4 0 3.8-2 3.8-4 0 2 1.4 4 3.8 4 2.6 0 4.9-2.4 5.2-7M5.5 8.5V4M18.5 8.5V4M3 8.5h4.2M16.8 8.5H21',
+    socks: 'M9.5 3.5H15v8.8l3.6 3.4a2.9 2.9 0 01-2 5H12a3.2 3.2 0 01-2.5-1.2zM9.5 6.8H15',
+    top: 'M8.5 4.5c.8 1.4 6.2 1.4 7 0L20.5 7l-2 3.6-2-1v9.9h-9V9.6l-2 1L3.5 7z',
+    pants: 'M6.5 3.5h11l1.5 17h-4.6L12 8.5l-2.4 12H5zM6.3 6.5h11.4',
+    kids: 'M12 20a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM6.8 8.2a2.3 2.3 0 113-3M17.2 8.2a2.3 2.3 0 10-3-3M9.8 13v.01M14.2 13v.01M10.5 16c1 .8 2 .8 3 0',
+  };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,29 +29,49 @@
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
-    del(k) { try { localStorage.removeItem(k); } catch (e) { } },
   };
   const ses = {
     get(k) { try { const v = JSON.parse(sessionStorage.getItem(k)); return v && Date.now() - v.at < 120000 ? v.d : null; } catch (e) { return null; } },
     set(k, d) { try { sessionStorage.setItem(k, JSON.stringify({ at: Date.now(), d })); } catch (e) { } },
   };
-
   async function rpc(fn, args = {}) {
     let r;
-    try {
-      r = await fetch(CFG.api + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key }, body: JSON.stringify(args) });
-    } catch (e) { throw new Error('連不上網路，請檢查網路後再試一次。'); }
+    try { r = await fetch(CFG.api + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key }, body: JSON.stringify(args) }); }
+    catch (e) { throw new Error('連不上網路，請檢查網路後再試一次。'); }
     if (!r.ok) throw new Error('系統忙線中（' + r.status + '），請稍後再試。');
     return r.json();
   }
-  async function cached(key, fn) {
-    const c = ses.get(key); if (c) return c;
-    const d = await fn(); ses.set(key, d); return d;
-  }
+  async function cached(key, fn) { const c = ses.get(key); if (c) return c; const d = await fn(); ses.set(key, d); return d; }
   const site = () => cached('st_site', () => rpc('st_site')).then(s => s || {});
   const list = () => cached('st_list', () => rpc('st_list')).then(l => l || []);
   const cats = s => (s && Array.isArray(s.cats) && s.cats.length ? s.cats.map(c => [c.k, c.name]) : CATS);
   const thumb = img => String(img || '').replace(/\/g\d+\.webp$/, '/t.webp');
+  const catIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CAT_IC[k] || CAT_IC.top}"/></svg>`;
+  const lineUrl = s => s.line_url || (s.line_id ? 'https://line.me/ti/p/~' + encodeURIComponent(String(s.line_id).replace(/^@/, '')) : '');
+
+  /* 滿額折扣：門檻看商品小計（折扣前），跟資料庫 st_calc 算法一樣 */
+  const fold = pct => (pct % 10 === 0 ? pct / 10 : pct) + ' 折';
+  const tiers = s => (Array.isArray(s.discounts) ? s.discounts : []).map(x => ({ at: +x.at, pct: +x.pct })).filter(x => x.at > 0 && x.pct >= 1 && x.pct <= 99).sort((a, b) => a.at - b.at);
+  const freeAt = s => (s.free_ship_at != null && s.free_ship_at !== '' && +s.free_ship_at >= 0 ? +s.free_ship_at : null);
+  function calc(s, sub) {
+    let pct = 100; for (const t of tiers(s)) if (sub >= t.at) pct = t.pct;
+    const disc = sub - Math.round(sub * pct / 100), f = freeAt(s), ship = (f != null && sub >= f) ? 0 : (+s.ship_fee || 0);
+    return { pct, disc, ship, total: sub - disc + ship };
+  }
+  /* 每一級門檻：{at, pct, free} */
+  function promos(s) {
+    const T = tiers(s), f = freeAt(s), at = [...new Set([...T.map(t => t.at), ...(f ? [f] : [])])].sort((a, b) => a - b);
+    return at.map(a => ({ at: a, pct: calc(s, a).pct, free: f != null && a >= f }));
+  }
+  const promoWord = p => (p.pct < 100 ? '打 ' + fold(p.pct) : '') + (p.free ? (p.pct < 100 ? '再' : '') + '免運' : '');
+  const promoLine = s => promos(s).map((p, i, P) => `滿 ${money(p.at)} ${i && P[i - 1].pct === p.pct && p.free ? '再免運' : promoWord(p)}`).join('、');
+  function goalHtml(s, sub) {
+    const P = promos(s); if (!P.length) return '';
+    const next = P.find(p => p.at > sub), top = P[P.length - 1], now = [...P].reverse().find(p => p.at <= sub);
+    const w = Math.min(100, Math.round(sub / top.at * 100));
+    return `<div class="goal"><div>${next ? `再買 <span class="num" style="color:var(--accent)">${money(next.at - sub)}</span>，全部商品${promoWord(next)}` : `已經${promoWord(top)}了`}</div>
+      <div class="bar"><i style="width:${w}%"></i></div><small>${next ? (now ? `目前${promoWord(now)}。` : '') : '結帳金額已經幫你算好。'}</small></div>`;
+  }
 
   /* 購物車 */
   const cart = {
@@ -49,11 +81,7 @@
     total() { return cart.all().reduce((a, x) => a + x.q * x.p, 0); },
     add(items) {
       const c = cart.all();
-      for (const it of items) {
-        const f = c.find(x => x.v === it.v);
-        if (f) { f.q = Math.min(99, f.q + it.q); Object.assign(f, { p: it.p, t: it.t, n: it.n, img: it.img, pid: it.pid }); }
-        else c.push({ ...it, q: Math.min(99, it.q) });
-      }
+      for (const it of items) { const f = c.find(x => x.v === it.v); if (f) { f.q = Math.min(99, f.q + it.q); Object.assign(f, { p: it.p, t: it.t, n: it.n, img: it.img, pid: it.pid }); } else c.push({ ...it, q: Math.min(99, it.q) }); }
       cart.save(c);
     },
     setQty(v, q) { let c = cart.all(); const f = c.find(x => x.v === v); if (!f) return; if (q <= 0) c = c.filter(x => x.v !== v); else f.q = Math.min(99, q); cart.save(c); },
@@ -68,7 +96,6 @@
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   };
-
   function toast(msg, ms = 2200) {
     $$('.toast').forEach(t => t.remove());
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
@@ -80,11 +107,31 @@
       let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { } ta.remove(); return ok;
     }
   }
+  /* 商品卡。rank 有給就顯示第幾名 */
   function card(p, rank) {
     const price = p.p0 === p.p1 ? money(p.p0) : money(p.p0) + '<small>起</small>';
-    const tag = p.so ? '<span class="tag out">補貨中</span>' : (rank ? '' : (p.tags || []).includes('多件組') ? '<span class="tag">多件組</span>' : '');
+    const tag = p.so ? '<span class="tag out">補貨中</span>' : rank ? `<span class="rk${rank <= 3 ? ' t' : ''}">No.${rank}</span>` : (p.tags || []).includes('多件組') ? '<span class="tag">多件組</span>' : '';
     return `<a class="pc${p.so ? ' so' : ''}" href="p.html?id=${encodeURIComponent(p.id)}"><div class="ph"><img src="${esc(thumb(p.img))}" alt="" loading="lazy" width="480" height="480">${tag}</div>
       <div class="bd"><div class="t">${esc(p.t)}</div><div class="s">${esc(p.st || '')}</div><div class="p">${price}</div></div></a>`;
+  }
+
+  /* 訂單明細文字、「把訂單傳給我們」區塊（結帳完成頁和查訂單頁共用） */
+  function orderText(s, o) {
+    return `【${s.name || '妮琪 Nikki'} 訂單】${o.no}\n${o.name}　${o.phone}\n` + o.items.map((x, i) => `${i + 1}. ${x.t}（${x.n}）${money(x.p)} × ${x.q}`).join('\n') +
+      `\n商品小計 ${money(o.sub)}` + (o.disc ? `\n滿額折扣（${fold(o.pct)}）−${money(o.disc)}` : '') + `\n運費 ${o.ship ? money(o.ship) : '免運'}\n取貨時付 ${money(o.total)}`;
+  }
+  function sendHtml(s, o) {
+    const lu = lineUrl(s);
+    return `<ol class="steps"><li><div><b>複製訂單明細</b><span>按下面的按鈕，整段文字就複製好了。</span></div></li>
+      <li><div><b>加 LINE，貼上傳給我們</b><span>${lu ? '加好友後，把明細貼上送出。' : 'LINE 還在設定中，請稍後再回來這一頁。'}</span></div></li>
+      <li><div><b>收 7-11 賣貨便連結</b><span>我們用 LINE 回傳連結，選門市，取貨時付款。</span></div></li></ol>
+      <div class="otext">${esc(orderText(s, o))}</div>
+      <div style="display:grid;gap:12px;margin-top:14px"><button type="button" class="btn pri block" id="ocopy">複製訂單明細</button>
+      ${lu ? `<a class="btn line block" href="${esc(lu)}" target="_blank" rel="noopener">加 LINE 好友${s.line_id ? '（' + esc(s.line_id) + '）' : ''}</a>` : ''}</div>`;
+  }
+  function sendBind(s, o) {
+    const b = $('#ocopy'); if (!b) return;
+    b.onclick = async () => { const ok = await copy(orderText(s, o)); toast(ok ? '已複製，到 LINE 貼上就可以了' : '複製失敗，請長按文字自己複製'); if (ok) b.textContent = '已複製（再按一次重新複製）'; };
   }
 
   /* 頁首、頁尾、底部導覽 */
@@ -92,17 +139,20 @@
     const s = await site().catch(() => ({}));
     const name = s.name || '妮琪 Nikki';
     const [zh, en] = name.includes(' ') ? [name.split(' ')[0], name.split(' ').slice(1).join(' ')] : [name, ''];
+    const P = promos(s), f = freeAt(s), firstDisc = P.find(p => p.pct < 100);
+    const tk = [firstDisc && `全館滿 ${money(firstDisc.at)} 起享折扣`, f ? `滿 ${money(f)} 免運` : ''].filter(Boolean).join('，');
     const top = document.createElement('div');
     top.innerHTML = (s.open ? '' : '<div class="preview">網站測試中，還沒正式開放下單。這裡下的單不會出貨。</div>') +
-      (s.notice ? `<div class="notice">${esc(s.notice)}</div>` : '');
+      (tk ? `<a class="tk" href="info.html#deal">${esc(tk)}</a>` : '') + (s.notice ? `<div class="notice">${esc(s.notice)}</div>` : '');
     const hd = document.createElement('header'); hd.className = 'hd';
     hd.innerHTML = `<div class="wrap"><a class="logo" href="index.html" aria-label="${esc(name)} 首頁">${esc(zh)}${en ? `<b>${esc(en)}</b>` : ''}</a>
       <nav aria-label="主選單"><a href="index.html" class="${active === 'home' ? 'on' : ''}">首頁</a><a href="list.html" class="${active === 'list' ? 'on' : ''}">全部商品</a><a href="order.html" class="${active === 'order' ? 'on' : ''}">查訂單</a><a href="info.html" class="${active === 'info' ? 'on' : ''}">購物須知</a></nav>
       <a class="icb" href="list.html?focus=1" aria-label="搜尋商品">${IC.search}</a>
       <a class="icb" href="cart.html" aria-label="購物車">${IC.cart}<span class="badge" data-cart></span></a></div>`;
     document.body.prepend(hd); document.body.prepend(top);
+    const lu = lineUrl(s);
     const co = [s.company && `${esc(s.company)}`, s.tax_id && `統一編號 ${esc(s.tax_id)}`, s.owner && `負責人 ${esc(s.owner)}`, s.address && `${esc(s.address)}`].filter(Boolean).join('<br>');
-    const ct = [s.line_url && `<a href="${esc(s.line_url)}" rel="noopener">LINE 客服${s.line_id ? '（' + esc(s.line_id) + '）' : ''}</a>`, s.phone && `<a href="tel:${esc(s.phone)}">電話 ${esc(s.phone)}</a>`, s.email && `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean).join('');
+    const ct = [lu && `<a href="${esc(lu)}" target="_blank" rel="noopener">LINE${s.line_id ? '（' + esc(s.line_id) + '）' : ' 聯絡我們'}</a>`, s.phone && `<a href="tel:${esc(s.phone)}">電話 ${esc(s.phone)}</a>`, s.email && `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean).join('');
     const ft = document.createElement('footer'); ft.className = 'ft';
     ft.innerHTML = `<div class="wrap"><div class="cols">
       <div><h3>買東西</h3><a href="list.html">全部商品</a><a href="cart.html">購物車</a><a href="order.html">查訂單</a></div>
@@ -124,5 +174,5 @@
     if (e.target.matches && e.target.matches('input.inp,textarea.inp')) setTimeout(() => { try { e.target.closest('.fld,.search,div').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 280);
   });
 
-  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, site, list, cats, thumb, cart, IC, toast, copy, card, mount };
+  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, promos, promoWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
 })();

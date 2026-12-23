@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -22,7 +22,8 @@
     <ol class="steps">
       <li><div><b>選商品，加入購物車</b><span>同一款可以一次選好幾個尺寸、顏色。</span></div></li>
       <li><div><b>填姓名、手機，送出訂單</b><span>不用註冊，這時候也不用付款。</span></div></li>
-      <li><div><b>等我們開 7-11 取貨付款連結</b><span>確認有貨後開連結，放在「查訂單」頁面。<span data-s="reply"></span></span></div></li>
+      <li><div><b>加 LINE，把訂單明細傳給我們</b><span>送出訂單後會給你一段明細，複製貼到 LINE 就好。</span></div></li>
+      <li><div><b>收 7-11 賣貨便連結</b><span>我們確認有貨後，用 LINE 把連結傳給你。<span data-s="reply"></span></span></div></li>
       <li><div><b>點連結選取貨門市</b><span>連結會開啟 7-11 賣貨便，選門市後送出。</span></div></li>
       <li><div><b>到門市取貨、付款</b><span>貨到門市會收到 7-11 的簡訊，取貨時付款。</span></div></li>
     </ol>
@@ -36,6 +37,9 @@
     <li data-s="days-li" hidden>出貨時間：<span data-s="days"></span></li>
     <li>貨到門市後，請在 7-11 簡訊通知的期限內取貨，逾期商品會被退回。</li>
   </ul></div></details>
+
+  <details class="acc" id="deal" hidden><summary>滿額折扣</summary><div class="in"><ul class="ul" data-s="deal"></ul>
+    <p class="muted small" style="margin-top:10px">門檻看商品小計（折扣前），不含運費。結帳時系統自動折抵，不用輸入折扣碼。折扣金額四捨五入到整數。</p></div></details>
 
   <details class="acc" id="return"><summary>退換貨</summary><div class="in">
     <p><b>7 天內可以退貨。</b>依消費者保護法第 19 條，收到商品隔天起 7 天內可以退貨，不用說明理由，退貨運費由我們負擔。</p>
@@ -66,7 +70,7 @@
   <details class="acc" id="privacy"><summary>隱私權政策</summary><div class="in"><ul class="ul">
     <li><b>誰在蒐集：</b><span data-s="who">本站（妮琪 Nikki）</span>。</li>
     <li><b>為什麼蒐集：</b>處理訂單、出貨、通知取貨、客服聯絡和退換貨（消費者、客戶管理與服務；網路購物及其他電子商務服務）。</li>
-    <li><b>蒐集哪些資料：</b>姓名、手機、LINE ID（選填）、訂單內容和你寫的備註。取貨門市是你在 7-11 賣貨便自己填的，那部分適用 7-11 賣貨便的隱私權政策。</li>
+    <li><b>蒐集哪些資料：</b>姓名、手機、LINE ID（選填）、訂單內容和你寫的備註；你用 LINE 聯絡我們時，我們也會看到你的 LINE 名稱和對話內容。取貨門市是你在 7-11 賣貨便自己填的，那部分適用 7-11 賣貨便的隱私權政策。</li>
     <li><b>用多久、用在哪、給誰：</b>交易完成後保存 5 年（配合稅務與帳務規定），之後刪除。只在台灣、由本店與配合出貨的物流使用，資料存放在雲端資料庫服務商的主機。不會賣給別人，也不會拿去做訂單以外的行銷。</li>
     <li><b>你的權利：</b>可以隨時聯絡我們，要求查詢或閱覽、給你複本、補充或更正、停止蒐集處理利用，或刪除你的資料。</li>
     <li><b>不提供會怎樣：</b>姓名和手機是下單必填，不提供就沒辦法接單和通知取貨。</li>
@@ -76,19 +80,20 @@
   <details class="acc" id="contact"><summary>聯絡我們</summary><div class="in"><div id="ct"><p class="muted">聯絡方式整理中。</p></div></div></details>
   </div>
 </main>
-<script src="assets/core.js?v=5"></script>
+<script src="assets/core.js?v=7"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, mount } = ST;
   const s = await mount('info');
   const set = (k, html) => $$(`[data-s="${k}"]`).forEach(e => e.innerHTML = html);
-  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，滿 ${money(s.free_ship_at)} 免運` : ''));
+  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，商品滿 ${money(s.free_ship_at)} 免運` : ''));
   if (s.ship_days) { set('days', esc(s.ship_days)); $$('[data-s="days-li"]').forEach(e => e.hidden = false); }
   if (s.reply_time) set('reply', esc(s.reply_time));
+  const PR = ST.promos(s); if (PR.length) { set('deal', PR.map(p => `<li>商品滿 ${money(p.at)}：全部商品${ST.promoWord(p)}</li>`).join('')); $('#deal').hidden = false; }
   const co = [s.company && `名稱：${esc(s.company)}`, s.owner && `負責人：${esc(s.owner)}`, s.tax_id && `統一編號：${esc(s.tax_id)}`, s.phone && `電話：${esc(s.phone)}`, s.email && `電子郵件：${esc(s.email)}`, s.address && `營業地址：${esc(s.address)}`].filter(Boolean);
   if (co.length) set('co', co.join('；') + '。');
   if (s.company) set('who', esc(s.company) + '（' + esc(s.name || '妮琪 Nikki') + '）');
-  const ct = [s.line_url && `<a class="btn dark" href="${esc(s.line_url)}" rel="noopener">加 LINE 聯絡${s.line_id ? '（' + esc(s.line_id) + '）' : ''}</a>`, s.phone && `<a class="btn" href="tel:${esc(s.phone)}">電話 ${esc(s.phone)}</a>`, s.email && `<a class="btn" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean);
+  const ct = [ST.lineUrl(s) && `<a class="btn line" href="${esc(ST.lineUrl(s))}" target="_blank" rel="noopener">加 LINE 聯絡${s.line_id ? '（' + esc(s.line_id) + '）' : ''}</a>`, s.phone && `<a class="btn" href="tel:${esc(s.phone)}">電話 ${esc(s.phone)}</a>`, s.email && `<a class="btn" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean);
   if (ct.length || co.length) $('#ct').innerHTML = (ct.length ? `<div class="chips">${ct.join('')}</div>` : '') + (s.hours ? `<p style="margin-top:10px">服務時間：${esc(s.hours)}</p>` : '') + (co.length ? `<div class="label" style="margin-top:14px;background:var(--bg)"><dl class="kv">${co.map(x => { const [k, v] = x.split('：'); return `<dt>${k}</dt><dd>${v}</dd>`; }).join('')}</dl></div>` : '');
   const open = () => { const id = location.hash.slice(1); const d = id && document.getElementById(id); if (d && d.tagName === 'DETAILS') { $$('details.acc').forEach(x => x.open = x === d); setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } };
   open(); addEventListener('hashchange', open);

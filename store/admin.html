@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=7">
 <style>
 .atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
 .atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2)}
@@ -60,7 +60,7 @@ body{padding-bottom:30px}
     <section id="t-settings" hidden><div id="sbox"></div></section>
   </div>
 </main>
-<script src="assets/core.js?v=5"></script>
+<script src="assets/core.js?v=7"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, store, toast, copy, thumb, CATS, half } = ST;
@@ -76,7 +76,7 @@ body{padding-bottom:30px}
   const base = new URL('.', location.href).href;
 
   /* ── 訂單 ── */
-  const custMsg = o => `${o.name} 您好，這是您在${S.name || '妮琪 Nikki'}的訂單 ${o.no}：\n` + o.items.map(x => `・${x.t}（${x.n}）× ${x.q}　${money(x.p * x.q)}`).join('\n') + `\n商品 ${money(o.sub)}＋運費 ${money(o.ship)}＝取貨時付 ${money(o.total)}\n` + (o.mhb ? `7-11 取貨付款連結：${o.mhb}\n請點連結選取貨門市，取貨時再付款。` : `查訂單進度：${base}order.html?no=${o.no}&phone=${o.phone}`);
+  const custMsg = o => ST.orderText(S, o) + (o.mhb ? `\n\n7-11 賣貨便連結：${o.mhb}\n請點連結選取貨門市，取貨時再付款。` : '');
   function drawOrders() {
     const c = O.counts || {}, all = Object.values(c).reduce((a, b) => a + b, 0);
     $('#newN').textContent = c.new || ''; $('#newN').hidden = !c.new;
@@ -87,7 +87,7 @@ body{padding-bottom:30px}
         <span class="l2">${esc(o.name)}・<span style="white-space:nowrap">${esc(o.at)}</span>・<span style="white-space:nowrap">${ST_NAME[o.status]}</span>${o.test ? ' <span class="tag out">測試單</span>' : ''}</span></span></summary>
       <div class="in">
         <div>${o.items.map(x => `<div class="oi"><img src="${esc(x.img || '')}" alt=""><div><b>${esc(x.t)}</b><small>${esc(x.n || '')}${x.sku ? '・貨號 ' + esc(x.sku) : ''}・${money(x.p)}</small></div><span class="q">× ${x.q}</span></div>`).join('')}</div>
-        <dl class="kv" style="margin:10px 0"><dt>手機</dt><dd><a href="tel:${esc(o.phone)}" style="color:var(--brand);text-decoration:underline">${esc(o.phone)}</a></dd>${o.line ? `<dt>LINE</dt><dd>${esc(o.line)}</dd>` : ''}${o.note ? `<dt>客人備註</dt><dd>${esc(o.note)}</dd>` : ''}<dt>金額</dt><dd>商品 ${money(o.sub)}＋運費 ${money(o.ship)}＝<b>${money(o.total)}</b></dd></dl>
+        <dl class="kv" style="margin:10px 0"><dt>手機</dt><dd><a href="tel:${esc(o.phone)}" style="color:var(--brand);text-decoration:underline">${esc(o.phone)}</a></dd>${o.line ? `<dt>LINE</dt><dd>${esc(o.line)}</dd>` : ''}${o.note ? `<dt>客人備註</dt><dd>${esc(o.note)}</dd>` : ''}<dt>金額</dt><dd>商品 ${money(o.sub)}${o.disc ? `－折扣 ${money(o.disc)}（${ST.fold(o.pct)}）` : ''}＋運費 ${money(o.ship)}＝<b>${money(o.total)}</b></dd></dl>
         <div class="form">
           <div class="fld"><label>7-11 賣貨便連結<small>貼上後客人在「查訂單」就看得到</small></label><input class="inp" data-f="mhb" type="text" value="${esc(o.mhb || '')}" placeholder="https://myship.7-11.com.tw/…"></div>
           <div class="fld"><label>給客人的話<small>選填，會顯示在查訂單</small></label><input class="inp" data-f="msg" type="text" value="${esc(o.msg || '')}"></div>
@@ -155,19 +155,21 @@ body{padding-bottom:30px}
 
   /* ── 設定 ── */
   const G = [['基本', [['name', '店名'], ['notice', '最上面的公告', '沒有就留空']]], ['運費與出貨', [['ship_fee', '運費（每張訂單）', '數字，例如 38'], ['free_ship_at', '滿多少免運', '不做免運就留空'], ['ship_days', '出貨時間說明', '例如：下單後 1–2 個工作天出貨'], ['reply_time', '多久開好取貨連結', '例如：通常當天開好']]],
-    ['聯絡方式', [['line_url', 'LINE 連結', 'https://line.me/…'], ['line_id', 'LINE ID'], ['phone', '客服電話'], ['email', '客服信箱'], ['hours', '服務時間']]], ['商家資訊（法規要求公開）', [['company', '公司或商號名稱'], ['owner', '負責人'], ['tax_id', '統一編號'], ['address', '營業地址']]]];
+    ['滿額折扣（看商品小計，系統自動算）', [['d1_at', '第一級：商品滿多少', '例如 299'], ['d1_pct', '第一級：打幾折', '95 就是 95 折'], ['d2_at', '第二級：商品滿多少', '沒有就留空'], ['d2_pct', '第二級：打幾折'], ['d3_at', '第三級：商品滿多少', '沒有就留空'], ['d3_pct', '第三級：打幾折']]], ['聯絡方式', [['line_id', 'LINE ID', '客人結帳後要加的 LINE'], ['line_url', 'LINE 加好友連結', '有填 ID 就可以留空'], ['phone', '客服電話'], ['email', '客服信箱'], ['hours', '服務時間']]], ['商家資訊（法規要求公開）', [['company', '公司或商號名稱'], ['owner', '負責人'], ['tax_id', '統一編號'], ['address', '營業地址']]]];
   const NEED = [['company', '公司或商號名稱'], ['owner', '負責人'], ['phone', '客服電話'], ['email', '客服信箱'], ['address', '營業地址']];
+  const SV = k => { const m = k.match(/^d(\d)_(at|pct)$/); if (m) { const t = (S.discounts || [])[m[1] - 1]; return t ? t[m[2]] : ''; } return S[k] ?? ''; };
   function drawSettings() {
     const miss = NEED.filter(([k]) => !S[k]);
     $('#sbox').innerHTML = `<div class="box" style="margin-bottom:10px"><h2>${S.open ? '已正式開站' : '現在是測試中'}</h2>
       ${S.open ? '<p class="muted" style="font-size:15px">客人下的單都是正式訂單。</p>' : `<p class="muted" style="font-size:15px">官網最上面會顯示「網站測試中」，下的單都算測試單。</p>${miss.length ? `<p style="margin-top:8px;font-size:15px"><b>開站前還要填：</b></p><ul class="todo">${miss.map(m => `<li>${m[1]}</li>`).join('')}</ul><p class="small muted" style="margin-top:6px">法規規定網路賣東西要公開這幾項。</p>` : ''}`}
       <button class="btn ${S.open ? '' : 'pri'} sm" id="openBtn" style="margin-top:10px" ${!S.open && miss.length ? 'disabled' : ''}>${S.open ? '改回測試中' : '正式開站'}</button></div>` +
-      G.map(([g, fs], i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${g}</summary><div class="in"><div class="form">${fs.map(([k, l, ph]) => `<div class="fld"><label>${l}</label><input class="inp" data-sf="${k}" type="text" value="${esc(S[k] ?? '')}" placeholder="${esc(ph || '')}"></div>`).join('')}<button class="btn pri sm" data-save style="justify-self:start">儲存這一區</button></div></div></details>`).join('');
+      G.map(([g, fs], i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${g}</summary><div class="in"><div class="form">${fs.map(([k, l, ph]) => `<div class="fld"><label>${l}</label><input class="inp" data-sf="${k}" type="text" value="${esc(SV(k))}" placeholder="${esc(ph || '')}"></div>`).join('')}<button class="btn pri sm" data-save style="justify-self:start">儲存這一區</button></div></div></details>`).join('');
   }
   $('#sbox').addEventListener('click', async e => {
     if (e.target.id === 'openBtn') { const r = await call('st_admin_settings_set', { p: { open: !S.open } }); if (r.s === 'ok') { S = r.data; toast(S.open ? '已正式開站' : '已改回測試中'); try { sessionStorage.removeItem('st_site'); } catch (x) { } drawSettings(); } return; }
     const b = e.target.closest('[data-save]'); if (!b) return; const p = {};
-    $$('[data-sf]', b.closest('.form')).forEach(i => { let v = i.value.trim(); if (['ship_fee', 'free_ship_at'].includes(i.dataset.sf)) { v = half(v).replace(/[^\d]/g, ''); v = v === '' ? null : +v; } p[i.dataset.sf] = v === '' ? null : v; });
+    $$('[data-sf]', b.closest('.form')).forEach(i => { let v = i.value.trim(); if (['ship_fee', 'free_ship_at'].includes(i.dataset.sf) || /^d\d_/.test(i.dataset.sf)) { v = half(v).replace(/[^\d]/g, ''); v = v === '' ? null : +v; } p[i.dataset.sf] = v === '' ? null : v; });
+    if ('d1_at' in p) { p.discounts = [1, 2, 3].map(n => ({ at: p['d' + n + '_at'], pct: p['d' + n + '_pct'] })).filter(t => t.at > 0 && t.pct >= 1 && t.pct <= 99).sort((a, b) => a.at - b.at); [1, 2, 3].forEach(n => { delete p['d' + n + '_at']; delete p['d' + n + '_pct']; }); }
     const r = await call('st_admin_settings_set', { p }).catch(() => null);
     if (r && r.s === 'ok') { S = r.data; toast('已儲存'); try { sessionStorage.removeItem('st_site'); } catch (x) { } const open = $$('#sbox details').map(d => d.open); drawSettings(); $$('#sbox details').forEach((d, i) => d.open = open[i]); } else toast('儲存失敗，請再試一次');
   });
