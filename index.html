@@ -1654,7 +1654,7 @@ function renderRiteZone(zoneKey){   // 各區：金色法會卡
 /* 公告排版：連續幾行短的日期/時間，排成兩欄小方塊，不用拉那麼長 */
 function chipHTML(line){
   line = line.trim();
-  let m = line.match(/^([^\s：:]+)[：:]\s*(.+)$/) || line.match(/^(\d{1,2}\/\d{1,2}(?:[（(][^）)]*[）)])?)\s+(.+)$/);
+  let m = (/^\d{1,2}[：:]\d{2}/.test(line) ? null : line.match(/^([^\s：:]+)[：:]\s*(.+)$/)) || line.match(/^(\d{1,2}\/\d{1,2}(?:[（(][^）)]*[）)])?)\s+(.+)$/);
   return `<span class="ann-chip">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(line)}</span>`;
 }
 function annHTML(text){
