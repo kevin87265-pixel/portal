@@ -9,10 +9,10 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link rel="stylesheet" href="assets/app.css?v=13">
 <style>
 .atabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
-.atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2)}
+.atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2);white-space:nowrap;padding:0}
 .atabs button.on{background:var(--brand);color:#fff}
 .atabs button em{font-style:normal;font:700 13px var(--num);background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;margin-left:5px}
 .osum{display:grid;gap:2px;width:100%}
@@ -75,7 +75,7 @@ body{padding-bottom:30px}
     <section id="t-settings" hidden><div id="sbox"></div></section>
   </div>
 </main>
-<script src="assets/core.js?v=12"></script>
+<script src="assets/core.js?v=13"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, store, toast, copy, thumb, CATS, half } = ST;

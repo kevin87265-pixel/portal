@@ -16,7 +16,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link rel="stylesheet" href="assets/app.css?v=13">
 </head>
 <body class="has-bar">
 <main class="wrap" id="main">
@@ -25,12 +25,13 @@
   <section class="sec" id="relSec" hidden><div class="sec-h"><h2>同類商品</h2><a id="relMore" href="list.html">看全部</a></div><div class="grid" id="rel"></div></section>
 </main>
 <div class="buybar" id="bar" hidden><div class="in">
-  <div class="sum" id="sum"><span>請先選規格和數量</span></div>
+  <div class="sum" id="sum"><span>請先選規格</span></div>
   <button class="btn" id="addBtn" disabled>加入購物車</button>
   <button class="btn pri" id="buyBtn" disabled>直接結帳</button>
 </div></div>
 <script>window.PID = "26734613766";</script>
-<script src="assets/core.js?v=12"></script>
+<script src="assets/core.js?v=13"></script>
+<script src="assets/spec.js?v=13"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, qs, rpc, thumb, cart, card, cats, list, mount, toast, copy } = ST;
@@ -43,54 +44,53 @@
   const C = cats(s), cname = (C.find(c => c[0] === P.c) || [])[1] || '';
   document.title = P.t + '｜' + (s.name || '妮琪 Nikki');
   $('#crumb').innerHTML = `<a href="index.html">首頁</a> › <a href="list.html?c=${esc(P.c)}">${esc(cname)}</a>`;
-  const T = P.tiers || [], V = P.vs || [], sel = new Map();
+  const T = P.tiers || [], V = P.vs || [];
   const prices = V.map(v => v.p), p0 = Math.min(...prices), p1 = Math.max(...prices);
   const anyIn = V.some(v => v.in);
-  // 兩層規格：一層做按鈕、一層做清單
-  let chipTier = -1, rowTier = -1, chipIx = 0;
-  if (T.length === 2) {
-    chipTier = (T[1].images && T[1].images.length && !(T[0].images && T[0].images.length)) ? 1 : (T[0].images && T[0].images.length) ? 0 : (T[0].options.length <= T[1].options.length ? 0 : 1);
-    if (T[chipTier].options.length > 14 && T[1 - chipTier].options.length <= 14) chipTier = 1 - chipTier;
-    rowTier = 1 - chipTier;
-    const firstIn = T[chipTier].options.findIndex((_, i) => V.some(v => v.ix[chipTier] === i && v.in));
-    chipIx = firstIn < 0 ? 0 : firstIn;
-  }
-  // 一層規格很多時：抓出常見的字當快速篩選
-  let tokens = [], tokOn = new Set(), showAll = false;
+  // 選規格：一步一步點（款式 → 顏色 → 尺寸），最後只有一個數量。步驟怎麼來的看 assets/spec.js
+  const SP = STSPEC.build(T, V), D = SP.dims, PATH = SP.paths;
+  let pick = D.map(() => -1), qty = 1;
   const norm = n => String(n).replace(/[【】\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (T.length < 2 && V.length > 10) {
-    const cnt = new Map();
-    V.forEach(v => new Set(norm(v.n).split(/[\s\/]+/)).forEach(t => { if (t && t.length <= 9) cnt.set(t, (cnt.get(t) || 0) + 1); }));
-    tokens = [...cnt].filter(([t, n]) => n >= 2 && n < V.length).map(([t]) => t).slice(0, 18);
-  }
   const maxQ = v => v.left ? v.left : 99;
-  const rowHtml = (v, label) => {
-    const q = sel.get(v.id) || 0;
-    return `<div class="vrow${v.in ? '' : ' off'}" data-v="${esc(v.id)}"><div><div class="n">${esc(label)}</div><div class="pp">${money(v.p)}${v.in ? (v.left ? `<small>剩 ${v.left} 件</small>` : '') : '<small>補貨中</small>'}</div></div>
-      ${P.mhb ? '' : `<div class="step${q ? ' has' : ''}"><button type="button" data-d="-1" aria-label="減少" ${q ? '' : 'disabled'}>−</button><output>${q}</output><button type="button" data-d="1" aria-label="增加" ${v.in && q < maxQ(v) ? '' : 'disabled'}>+</button></div>`}</div>`;
-  };
-  function picker() {
-    if (T.length === 2) {
-      const ct = T[chipTier], rt = T[rowTier];
-      const chips = ct.options.map((o, i) => { const vs = V.filter(v => v.ix[chipTier] === i); if (!vs.length) return ''; const n = vs.reduce((a, v) => a + (sel.get(v.id) || 0), 0), img = ct.images && ct.images[i];
-        return `<button type="button" class="ochip${img ? '' : ' noimg'}${i === chipIx ? ' on' : ''}" data-chip="${i}" aria-pressed="${i === chipIx}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}${esc(o)}${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
-      const rows = rt.options.map((o, j) => { const v = V.find(v => v.ix[chipTier] === chipIx && v.ix[rowTier] === j); return v ? rowHtml(v, o) : ''; }).join('');
-      return `<div class="tier-h">${esc(ct.name)}<small>${ct.note ? esc(ct.note) : '先選一個，再選下面的數量'}</small></div><div class="chips">${chips}</div>
-        <div class="tier-h">${esc(rt.name)}<small>${esc(ct.options[chipIx])}${rt.note ? '・' + esc(rt.note) : ''}</small></div><div class="rows">${rows || '<p class="muted small">這個選項目前沒有可以買的規格。</p>'}</div>`;
+  const under = d => V.map((v, i) => i).filter(i => PATH[i].slice(0, d).every((x, k) => pick[k] === x));   // 前面幾步選完後還符合的規格
+  function settle() {                       // 前面改了，後面不合的清掉；只剩一個選項的自動選
+    let open = true;
+    for (let d = 0; d < D.length; d++) {
+      if (!open) { pick[d] = -1; continue; }
+      const opts = [...new Set(under(d).map(i => PATH[i][d]))];
+      if (!opts.includes(pick[d])) pick[d] = -1;
+      if (opts.length === 1) pick[d] = opts[0];
+      if (pick[d] < 0) open = false;
     }
-    let R = V.filter(v => [...tokOn].every(t => norm(v.n).split(/[\s\/]+/).includes(t)));
-    const limited = !showAll && !tokOn.size && R.length > 10;
-    const shown = limited ? R.slice(0, 8) : R;
-    const hiddenSel = limited ? R.slice(8).filter(v => sel.get(v.id)) : [];
-    return `${T[0] ? `<div class="tier-h">${esc(T[0].name)}<small>${T[0].note ? esc(T[0].note) + '・' : ''}共 ${V.length} 種</small></div>` : ''}
-      ${tokens.length ? `<div class="chips" style="margin-bottom:8px">${tokens.map(t => `<button type="button" class="chip${tokOn.has(t) ? ' on' : ''}" data-tok="${esc(t)}" aria-pressed="${tokOn.has(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
-      <div class="rows">${[...shown, ...hiddenSel].map(v => rowHtml(v, norm(v.n) || '單一規格')).join('') || '<p class="muted small">沒有符合的規格，請取消上面的篩選。</p>'}</div>
-      ${limited ? `<button type="button" class="btn block more" id="moreBtn">顯示全部 ${R.length} 種規格</button>` : ''}`;
+  }
+  const chosen = () => { if (!V.length || pick.some(x => x < 0)) return null; const i = PATH.findIndex(p => p.every((x, d) => x === pick[d])); return i < 0 ? null : V[i]; };
+  const hidden = d => D[d].options.length === 1 && !D[d].options[0];          // 沒有名字的單一選項不用給人看
+  function picker() {
+    if (P.mhb) return `<div class="rows">${V.map(v => `<div class="vrow${v.in ? '' : ' off'}"><div><div class="n">${esc(norm(v.n) || '單一規格')}</div><div class="pp">${money(v.p)}${v.in ? '' : '<small>補貨中</small>'}</div></div></div>`).join('')}</div>`;
+    settle();
+    let no = 0, wait = '';
+    const steps = D.map((dm, d) => {
+      if (hidden(d)) return '';
+      no++;
+      if (wait) return `<div class="tier-h wait"><span class="sn">${no}</span>${esc(dm.name)}<small>先選${esc(wait)}</small></div>`;
+      const ids = under(d), opts = [...new Set(ids.map(i => PATH[i][d]))].sort((a, b) => a - b);
+      const html = opts.map(o => { const any = ids.some(i => PATH[i][d] === o && V[i].in), img = dm.images && dm.images[o], on = pick[d] === o;
+        return `<button type="button" class="ochip${img ? '' : ' noimg'}${on ? ' on' : ''}${any ? '' : ' off'}" data-dim="${d}" data-opt="${o}" aria-pressed="${on}" ${any ? '' : 'disabled'}>${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}${esc(dm.options[o] || '單一規格')}${any ? '' : '<small>補貨中</small>'}</button>`; }).join('');
+      if (pick[d] < 0) wait = dm.name;
+      return `<div class="tier-h"><span class="sn">${no}</span>${esc(dm.name)}${pick[d] < 0 ? '<small>請點一個</small>' : ''}${dm.note ? `<small>${esc(dm.note)}</small>` : ''}</div><div class="opts">${html}</div>`;
+    }).join('');
+    const v = chosen(); no++;
+    if (v && qty > maxQ(v)) qty = maxQ(v);
+    const q = v ? `<div class="tier-h"><span class="sn">${no}</span>數量</div>
+      <div class="qrow" id="qrow"><div><div class="n">${esc(label(v))}</div><div class="pp">${money(v.p)}${v.left ? `<small>剩 ${v.left} 件</small>` : ''}</div></div>
+        <div class="step has"><button type="button" data-q="-1" aria-label="減少" ${qty > 1 ? '' : 'disabled'}>−</button><output>${qty}</output><button type="button" data-q="1" aria-label="增加" ${qty < maxQ(v) ? '' : 'disabled'}>+</button></div></div>`
+      : `<div class="tier-h wait"><span class="sn">${no}</span>數量<small>${D.length ? '上面選好就能填' : ''}</small></div>`;
+    return steps + q;
   }
   function bar() {
-    let n = 0, amt = 0; sel.forEach((q, vid) => { const v = V.find(x => x.id === vid); if (v && q) { n += q; amt += q * v.p; } });
-    $('#sum').innerHTML = n ? `<b>${money(amt)}</b><span>已選 ${n} 件</span>` : `<span>請先選規格和數量</span>`;
-    $('#addBtn').disabled = $('#buyBtn').disabled = !n;
+    const v = chosen(), need = D.findIndex((dm, d) => pick[d] < 0);
+    $('#sum').innerHTML = v ? `<b>${money(v.p * qty)}</b><span>${qty} 件</span>` : `<span>${need >= 0 ? '請先選' + esc(D[need].name) : '請先選規格'}</span>`;
+    $('#addBtn').disabled = $('#buyBtn').disabled = !(v && v.in);
   }
   const imgs = P.imgs || [];
   const specs = (P.specs || []).filter(x => x.k !== '尺寸表'), sizeImg = ((P.specs || []).find(x => x.k === '尺寸表') || {}).v;
@@ -105,7 +105,7 @@
         ${ST.promos(s).length ? `<div class="callout warm" style="margin-top:10px;font-size:14.5px;font-weight:700;padding:9px 12px">${esc(ST.promoLine(s))}</div>` : ''}
         ${(P.tags || []).length ? `<div class="tags">${P.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="share"><a class="btn line sm" id="lineBtn" target="_blank" rel="noopener">分享到 LINE</a><button type="button" class="btn sm" id="shareBtn">複製連結</button></div></div>
-      <div class="box"><h2>${P.mhb ? '規格與價格' : '選規格和數量'}</h2><div id="picker"></div>
+      <div class="box"><h2>${P.mhb ? '規格與價格' : '選規格'}</h2><div id="picker"></div>
         ${P.mhb ? `<a class="btn pri block" style="margin-top:12px" href="${esc(P.mhb)}" target="_blank" rel="noopener">到 7-11 賣貨便下單</a><p class="muted small" style="margin-top:8px">會開啟 7-11 賣貨便的頁面，在那邊選規格、選門市，取貨時付款。</p>` : ''}</div>
       <div>
         <details class="acc" open><summary>商品說明</summary><div class="in">${P.d ? `<div class="desc">${esc(P.d)}</div>` : '<p class="muted">詳細內容請看商品圖。</p>'}<p class="small muted" style="margin-top:10px">實際能買的款式、顏色、尺寸和價格，以上面的選項為準。</p>
@@ -124,23 +124,22 @@
   drawPicker();
   if (!P.mhb) $('#bar').hidden = false; else document.body.classList.remove('has-bar');
   $('#picker').addEventListener('click', e => {
-    const chip = e.target.closest('[data-chip]'), tok = e.target.closest('[data-tok]'), st = e.target.closest('[data-d]');
-    if (chip) { chipIx = +chip.dataset.chip; drawPicker(); return; }
-    if (tok) { const t = tok.dataset.tok; tokOn.has(t) ? tokOn.delete(t) : tokOn.add(t); drawPicker(); return; }
-    if (e.target.id === 'moreBtn') { showAll = true; drawPicker(); return; }
-    if (st) {
-      const row = st.closest('[data-v]'), v = V.find(x => x.id === row.dataset.v); if (!v) return;
-      const q = Math.max(0, Math.min(maxQ(v), (sel.get(v.id) || 0) + (+st.dataset.d)));
-      q ? sel.set(v.id, q) : sel.delete(v.id);
-      const keepY = row.getBoundingClientRect().top; drawPicker();
-      const again = $(`[data-v="${CSS.escape(v.id)}"]`); if (again) { window.scrollBy(0, again.getBoundingClientRect().top - keepY); const b = again.querySelector(`[data-d="${st.dataset.d}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+    const o = e.target.closest('[data-opt]'), st = e.target.closest('[data-q]');
+    if (o && !o.disabled) {
+      const d = +o.dataset.dim, keepY = o.getBoundingClientRect().top, had = !!chosen();
+      pick[d] = +o.dataset.opt; qty = 1; drawPicker();
+      const again = $(`[data-dim="${d}"][data-opt="${o.dataset.opt}"]`); if (again) window.scrollBy(0, again.getBoundingClientRect().top - keepY);
+      const qr = $('#qrow'); if (qr && !had) { const r = qr.getBoundingClientRect(), lim = innerHeight - $('#bar').offsetHeight - 12; if (r.bottom > lim) window.scrollBy({ top: r.bottom - lim, behavior: 'smooth' }); }
+      return;
     }
+    if (st) { const v = chosen(); if (!v) return; qty = Math.max(1, Math.min(maxQ(v), qty + (+st.dataset.q))); drawPicker(); const b = $(`#qrow [data-q="${st.dataset.q}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
   });
-  const label = v => T.length === 2 ? T[0].options[v.ix[0]] + ' / ' + T[1].options[v.ix[1]] : (norm(v.n) || '單一規格');
+  function label(v) { return T.length === 2 ? T[0].options[v.ix[0]] + ' / ' + T[1].options[v.ix[1]] : (norm(v.n) || '單一規格'); }
   const optImg = v => (T[0] && T[0].images && T[0].images[v.ix[0]]) || thumb(imgs[0]);
   function addSel() {
-    const items = []; sel.forEach((q, vid) => { const v = V.find(x => x.id === vid); if (v && q) items.push({ v: v.id, pid: P.id, t: P.t, n: label(v), p: v.p, img: optImg(v), q }); });
-    if (!items.length) return 0; cart.add(items); const n = items.reduce((a, x) => a + x.q, 0); sel.clear(); drawPicker(); return n;
+    const v = chosen(); if (!v || !v.in) return 0;
+    cart.add([{ v: v.id, pid: P.id, t: P.t, n: label(v), p: v.p, img: optImg(v), q: qty }]);
+    const n = qty; qty = 1; drawPicker(); return n;
   }
   const nudge = () => { const PR = ST.promos(s), sub = cart.total(), next = PR.find(p => p.at > sub); return next ? `，再買 ${money(next.at - sub)} 就${ST.nextWord(PR, next)}` : ''; };
   $('#addBtn').onclick = () => { const n = addSel(); if (n) toast(`已加入 ${n} 件` + nudge(), 3200); };
