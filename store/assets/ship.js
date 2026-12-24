@@ -56,6 +56,7 @@
     document.querySelectorAll('.shipbox').forEach(x => x.remove());
     const d = document.createElement('div'); d.className = 'shipbox';
     d.innerHTML = `<div class="in"><div class="top"><b>出貨明細</b><button type="button" data-x aria-label="關閉">×</button></div>
+      ${o.status === 'new' || o.status === 'link' ? '<div class="callout warm">這張還在等客人到賣貨便下單。賣貨便有單、金額也對了，再出貨。</div>' : ''}
       <div id="shipPic"><p class="muted">圖片產生中…</p></div>
       <div class="btnrow"><button type="button" class="btn pri sm" data-share hidden>傳給員工</button><a class="btn sm" data-dl hidden>存圖片</a><button type="button" class="btn sm" data-copy>複製文字明細</button></div>
       <p class="muted small">手機長按圖片也可以存起來或轉傳。</p><pre>${esc(text(o))}</pre></div>`;

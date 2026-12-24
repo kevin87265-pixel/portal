@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=16">
+<link rel="stylesheet" href="assets/app.css?v=17">
 <style>
 .atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
 .atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2);white-space:nowrap;padding:0}
@@ -42,12 +42,13 @@ body{padding-bottom:30px}
     <p class="small muted" style="margin-top:10px">每 60 秒自動更新。這一頁只能看要出貨的訂單，不能改價錢和設定。</p>
   </div>
 </main>
-<script src="assets/core.js?v=16"></script>
-<script src="assets/ship.js?v=16"></script>
+<script src="assets/core.js?v=17"></script>
+<script src="assets/ship.js?v=17"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, store, toast } = ST;
-  const hk = (location.hash.match(/k=([^&]+)/) || [])[1];
+  const hk = (location.hash.match(/k=([^&]+)/) || [])[1], want = decodeURIComponent((location.hash.match(/ship=([^&]+)/) || [])[1] || '');   // ship=訂單編號：LINE 通知的連結，打開就直接看那張單的出貨明細
+  if (location.hash) history.replaceState(null, '', 'staff.html');
   if (hk) { store.set('st_staff_key', decodeURIComponent(hk)); history.replaceState(null, '', 'staff.html'); }
   const KEY = store.get('st_staff_key', '');
   const call = (fn, a = {}) => rpc(fn, { p_key: KEY, ...a });
@@ -87,6 +88,7 @@ body{padding-bottom:30px}
     toast(r && r.s === 'ok' ? '已儲存' : '儲存失敗，請再試一次'); await load(true);
   });
   draw();
+  if (want) { const o = L.find(x => x.no === want); if (o) { tab = o.status === 'new' || o.status === 'link' ? 'wait' : o.status; openNo.add(o.no); draw(); STSHIP.open(o); } else toast('這張單不在要處理的清單裡（可能已完成或取消）', 3500); }
   setInterval(() => { if (!document.hidden && !(document.activeElement && document.activeElement.matches('input,textarea'))) load(true); }, 60000);
 })();
 </script>
