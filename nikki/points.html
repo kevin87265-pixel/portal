@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Nikki 代購｜會員點數</title>
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sum div{background:#fff;border-radius:14px;padding:12px 14px}.sum small{display:block;color:var(--sub);font-size:13px}.sum b{font-size:26px;font-weight:900}
+.h2{font-size:15px;font-weight:800;color:var(--sub);margin:22px 0 8px;letter-spacing:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{margin:0;padding:8px 12px;font-size:14px;border-radius:20px;background:#fff;color:var(--ink,#222);border:1px solid var(--line);font-weight:700;width:auto}
+.chips button.on{background:#b88400;color:#fff;border-color:#b88400}
+#q{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.row{background:#fff;border-radius:12px;padding:10px 14px;margin-top:6px;display:flex;align-items:center;gap:10px}
+.row .n{flex:1;min-width:0}.row .n b{display:block;font-size:17px;word-break:break-all}.row .n small{color:var(--sub);font-size:12.5px;line-height:1.4;display:block}
+.row .p{flex:none;text-align:right}.row .p b{font-size:22px;font-weight:900;color:#b88400}.row .p small{display:block;font-size:12px;color:var(--sub)}
+.row .p.z b{color:var(--gray)}
+.more{background:#fff;color:var(--blue);border:1px solid var(--line);margin-top:10px}
+.note{background:#fff7e8;color:#a45c00;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-top:12px}
+.homebtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px}
+</style></head><body>
+<header class="bar"><h1>會員點數</h1><p>取貨完成的消費，每滿 $500 得 1 點</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
+<div class="wrap">
+ <div class="sum" id="sum"></div>
+ <div class="h2">找人</div>
+ <div class="chips" id="chips"></div>
+ <input id="q" type="text" placeholder="打名字搜尋" autocomplete="off">
+ <div id="list"><p class="hint">載入中…</p></div>
+ <div class="note" id="note"></div>
+ <p class="hint" style="margin:16px 0 40px">兌換：10 點 免運一次｜20 點 折 $100｜40 點 折 $300｜60 點 折 $500。要扣點，到「自助結單」那張結單上按黃色按鈕。</p>
+</div>
+<script src="common.js?v=6"></script>
+<script>
+const K=decodeURIComponent((location.hash.match(/k=([^&]+)/)||[])[1]||"");const $=i=>document.getElementById(i);
+let R=[],F="all",ALL=false;const T=[["all","全部"],["60","滿 60"],["40","滿 40"],["20","滿 20"],["10","滿 10"],["lt","未滿 10"]];
+function next(b){const t=[10,20,40,60].find(x=>b<x);return t?"再 "+(t-b)+" 點到 "+t+" 點":"已達最高級"}
+function draw(){const L=$("list");L.textContent="";const q=$("q").value.trim().toLowerCase();
+  let a=R.filter(r=>F==="all"?true:F==="lt"?r.bal<10:r.bal>=+F).filter(r=>!q||r.name.toLowerCase().includes(q));
+  if(!a.length){L.appendChild(el("p","hint","沒有符合的人"));return}
+  const show=(ALL||q)?a:a.slice(0,30);
+  show.forEach(r=>{const d=el("div","row");const n=el("div","n");n.appendChild(el("b",null,r.name));
+    n.appendChild(el("small",null,"已取貨 "+money(r.paid)+(r.way?"・路上 "+money(r.way):"")+(r.used?"・已用 "+r.used+" 點":"")));
+    n.appendChild(el("small",null,next(r.bal)+(r.cp?"・有免運券":"")+(r.bound?"・已綁 LINE":"")));d.appendChild(n);
+    const p=el("div","p"+(r.bal?"":" z"));p.appendChild(el("b",null,String(r.bal)));p.appendChild(el("small",null,"點"));d.appendChild(p);L.appendChild(d)});
+  if(show.length<a.length){const b=el("button","btn more","顯示全部 "+a.length+" 位");b.onclick=()=>{ALL=true;draw()};L.appendChild(b)}}
+function chips(){const C=$("chips");C.textContent="";T.forEach(([k,t])=>{const n=k==="all"?R.length:k==="lt"?R.filter(r=>r.bal<10).length:R.filter(r=>r.bal>=+k).length;
+  const b=el("button",F===k?"on":"",t+" "+n);b.onclick=()=>{F=k;ALL=false;chips();draw()};C.appendChild(b)})}
+(async()=>{let L=null;try{L=await rpc("dg_admin_points",{p_key:K})}catch(e){}
+  if(!L||L.s!=="ok"){$("list").textContent="";$("list").appendChild(el("p","msg err","網址不對或連線失敗，請從後台首頁重新打開"));return}
+  R=L.rows;const S=$("sum");const add=(t,v)=>{const d=el("div");d.appendChild(el("small",null,t));d.appendChild(el("b",null,v));S.appendChild(d)};
+  add("有點數的客人",R.filter(r=>r.bal>0).length+" 位");add("目前總點數",R.reduce((s,r)=>s+r.bal,0)+" 點");
+  add("可以換免運（滿 10）",R.filter(r=>r.bal>=10).length+" 位");add("可以折 $100（滿 20）",R.filter(r=>r.bal>=20).length+" 位");
+  $("note").textContent="另外有 "+L.nomatch.n+" 筆已取貨訂單（"+money(L.nomatch.amt)+"）對不到查詢頁的名字，沒有算進來。客人用同一個名字登入過之後會自動補上；訂單本身沒名字的要個別補。";
+  $("q").oninput=()=>draw();chips();draw()})();
+</script></body></html>
