@@ -290,6 +290,7 @@ $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$
    if(r.s==='wrong'){$('lm2').textContent='密碼不對（還可以試 '+r.left+' 次）。忘記請私訊 Jacky';return}
    if(r.s==='locked'){$('lm2').textContent='錯太多次已鎖住，請私訊 Jacky 解鎖';return}
    if(r.s!=='ok'){$('lm2').textContent='登入失敗，請再試一次';return}
+   try{const bt=sessionStorage.getItem('nk_b')||'';if(bt){sessionStorage.removeItem('nk_b');const b=await rpc('dg_shop_line_bind',{p_name:n,p_pin:p,p_token:bt});if(b&&b.s==='ok')alert(b.coupon?'✅ 綁定完成！送你一張免運券 🎟，結單時會自動帶上。之後付款連結也會直接傳到你的 LINE':'✅ 已開啟官方 LINE 通知，之後結單的付款連結會直接傳給你')}}catch(e){}
    store(r.name,p);showMain(r)}catch(e){$('lm2').textContent=e.message}finally{$('lok').disabled=false}};
 $('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
 function chg(p,d,o){const k=OKEY(p,o);const n=(CART[k]||0)+d;if(d>0&&n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}if(n<=0)delete CART[k];else CART[k]=n;keep();sum();const y=window.scrollY;render();window.scrollTo(0,y);openSheet(true)}

@@ -100,7 +100,7 @@ async function step1(){
   $("go1").disabled=true;
   try{
     const r=await rpc("dg_open",{p_name:n,p_pin:null});
-    if(r.s==="not_found"){$("phf").classList.remove("hidden");$("m1").textContent="找不到這個名字。可以改用下面的「用手機查」，用賣貨便的收件人全名＋手機後三碼一定查得到。";return;}
+    if(r.s==="not_found"){$("phf").classList.remove("hidden");let hb="";try{hb=sessionStorage.getItem("nk_b")||""}catch(e){}if(hb){$("m1").innerHTML='還沒有這個名字的資料。<br>第一次來的話，先到下單頁設定名字和密碼，就會自動完成綁定、領到免運券：<br><a href="shop.html" style="display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#e8508a;color:#fff;font-weight:700;text-decoration:none">第一次來，去設定並領券</a><br><span style="font-size:13px">買過的話，改用下面的「用手機查」。</span>'}else{$("m1").textContent="找不到這個名字。可以改用下面的「用手機查」，用賣貨便的收件人全名＋手機後三碼一定查得到。"}return;}
     if(r.s==="locked"){$("m1").textContent="密碼錯太多次已鎖住，請私訊 Jacky 幫你解鎖。";return;}
     NAME=n; PH=""; try{localStorage.setItem("nk_name",n);}catch(e){}
     $("nm2").textContent=r.name; $("pin").value="";$("pin2").value="";$("m2").textContent="";
