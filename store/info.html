@@ -84,7 +84,7 @@
   const { $, $$, esc, money, mount } = ST;
   const s = await mount('info');
   const set = (k, html) => $$(`[data-s="${k}"]`).forEach(e => e.innerHTML = html);
-  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，商品滿 ${money(s.free_ship_at)} 免運` : '') + (ST.perk(s) ? `；從 ${esc(ST.perk(s).name)} 連結進來，商品滿 ${money(ST.perk(s).at)} 就免運` : ''));
+  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，商品滿 ${money(s.free_ship_at)} 免運` : '') + (ST.perk(s) ? `；從 ${esc(ST.perk(s).name)}連結進來，商品滿 ${money(ST.perk(s).at)} 就免運` : ''));
   if (s.ship_days) { set('days', esc(s.ship_days)); $$('[data-s="days-li"]').forEach(e => e.hidden = false); }
   if (s.reply_time) set('reply', esc(s.reply_time));
   const PR = ST.promos(s); if (PR.length) { set('deal', PR.map(p => `<li>商品滿 ${money(p.at)}：全部商品${ST.promoWord(p)}</li>`).join('')); $('#deal').hidden = false; }
