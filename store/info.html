@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -18,7 +18,7 @@
   <div style="max-width:820px;margin-top:14px">
   <details class="acc" id="how" open><summary>怎麼買、怎麼付款</summary><div class="in">
     <ol class="steps">
-      <li><div><b>選商品，加入購物車</b><span>同一款可以一次選好幾個尺寸、顏色。</span></div></li>
+      <li><div><b>選商品，加入購物車</b><span>一步一步點款式、顏色、尺寸。要買別的顏色或尺寸，加入後再選一次。</span></div></li>
       <li><div><b>填姓名、手機，送出訂單</b><span>不用註冊，這時候也不用付款。</span></div></li>
       <li><div><b>加 LINE，把訂單明細傳給我們</b><span>送出訂單後會給你一段明細，複製貼到 LINE 就好。</span></div></li>
       <li><div><b>收 7-11 賣貨便連結</b><span>我們確認有貨後，用 LINE 把連結傳給你。<span data-s="reply"></span></span></div></li>
@@ -31,7 +31,7 @@
 
   <details class="acc" id="ship"><summary>運費與取貨</summary><div class="in"><ul class="ul">
     <li>寄送方式：7-11 門市取貨（透過 7-11 賣貨便）。</li>
-    <li>運費：<span data-s="fee">依購物車顯示的金額</span>，由買家負擔，結帳時會一起列出來。</li>
+    <li>運費：<span data-s="fee">依購物車顯示的金額</span>，由買家負擔，結帳時會一起列出來。從活動連結（例如 LINE 群組）進來如果有專屬的免運門檻，以購物車顯示的金額為準。</li>
     <li data-s="days-li" hidden>出貨時間：<span data-s="days"></span></li>
     <li>貨到門市後，請在 7-11 簡訊通知的期限內取貨，逾期商品會被退回。</li>
   </ul></div></details>
@@ -78,13 +78,13 @@
   <details class="acc" id="contact"><summary>聯絡我們</summary><div class="in"><div id="ct"><p class="muted">聯絡方式整理中。</p></div></div></details>
   </div>
 </main>
-<script src="assets/core.js?v=13"></script>
+<script src="assets/core.js?v=14"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, mount } = ST;
   const s = await mount('info');
   const set = (k, html) => $$(`[data-s="${k}"]`).forEach(e => e.innerHTML = html);
-  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，商品滿 ${money(s.free_ship_at)} 免運` : ''));
+  if (s.ship_fee != null && s.ship_fee !== '') set('fee', `每張訂單 ${money(s.ship_fee)}` + (s.free_ship_at ? `，商品滿 ${money(s.free_ship_at)} 免運` : '') + (ST.perk(s) ? `；從 ${esc(ST.perk(s).name)} 連結進來，商品滿 ${money(ST.perk(s).at)} 就免運` : ''));
   if (s.ship_days) { set('days', esc(s.ship_days)); $$('[data-s="days-li"]').forEach(e => e.hidden = false); }
   if (s.reply_time) set('reply', esc(s.reply_time));
   const PR = ST.promos(s); if (PR.length) { set('deal', PR.map(p => `<li>商品滿 ${money(p.at)}：全部商品${ST.promoWord(p)}</li>`).join('')); $('#deal').hidden = false; }

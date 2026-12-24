@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 <style>
 .atabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
 .atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2);white-space:nowrap;padding:0}
@@ -48,6 +48,10 @@ details.acc summary{font-size:16px}
 .ch .l2 em{font-style:normal;color:var(--accent-d);font-weight:700}
 .lk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .lk b{min-width:0;overflow-wrap:anywhere}
+.lkf{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.lkf span{min-width:0}
+.lkf .inp{width:96px;min-height:40px;padding:6px 10px}
+.lkf small{font-size:13px;color:var(--ink3)}
 body{padding-bottom:30px}
 </style>
 </head>
@@ -75,7 +79,7 @@ body{padding-bottom:30px}
     <section id="t-settings" hidden><div id="sbox"></div></section>
   </div>
 </main>
-<script src="assets/core.js?v=13"></script>
+<script src="assets/core.js?v=14"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, store, toast, copy, thumb, CATS, half } = ST;
@@ -92,6 +96,8 @@ body{padding-bottom:30px}
 
   /* 管道名稱（成效分頁和訂單明細共用） */
   const CH = () => Array.isArray(S.channels) ? S.channels : [];
+  const chFree = c => { const ch = CH().find(x => x.code === c); return ch && ch.free_at != null && ch.free_at !== '' && +ch.free_at >= 0 ? +ch.free_at : null; };
+  const freeBy = o => { const f = o.src ? chFree(o.src) : null, g = S.free_ship_at !== '' && S.free_ship_at != null ? +S.free_ship_at : null; return !o.ship && f != null && o.sub >= f && (g == null || o.sub < g) ? chName(o.src) : ''; };
   const chName = c => c === 'none' ? '沒帶記號（直接開網址）' : c === 'other' ? '其他' : ((CH().find(x => x.code === c) || {}).name || '已刪除的管道');
 
   /* ── 訂單 ── */
@@ -106,7 +112,7 @@ body{padding-bottom:30px}
         <span class="l2">${esc(o.name)}・<span style="white-space:nowrap">${esc(o.at)}</span>・<span style="white-space:nowrap">${ST_NAME[o.status]}</span>${o.test ? ' <span class="tag out">測試單</span>' : ''}</span></span></summary>
       <div class="in">
         <div>${o.items.map(x => `<div class="oi"><img src="${esc(x.img || '')}" alt=""><div><b>${esc(x.t)}</b><small>${esc(x.n || '')}${x.sku ? '・貨號 ' + esc(x.sku) : ''}・${money(x.p)}</small></div><span class="q">× ${x.q}</span></div>`).join('')}</div>
-        <dl class="kv" style="margin:10px 0"><dt>手機</dt><dd><a href="tel:${esc(o.phone)}" style="color:var(--brand);text-decoration:underline">${esc(o.phone)}</a></dd>${o.line ? `<dt>LINE</dt><dd>${esc(o.line)}</dd>` : ''}${o.note ? `<dt>客人備註</dt><dd>${esc(o.note)}</dd>` : ''}${o.src ? `<dt>從哪來</dt><dd>${esc(chName(o.src))}</dd>` : ''}<dt>金額</dt><dd>商品 ${money(o.sub)}${o.disc ? `－折扣 ${money(o.disc)}（${ST.fold(o.pct)}）` : ''}＋運費 ${money(o.ship)}＝<b>${money(o.total)}</b></dd></dl>
+        <dl class="kv" style="margin:10px 0"><dt>手機</dt><dd><a href="tel:${esc(o.phone)}" style="color:var(--brand);text-decoration:underline">${esc(o.phone)}</a></dd>${o.line ? `<dt>LINE</dt><dd>${esc(o.line)}</dd>` : ''}${o.note ? `<dt>客人備註</dt><dd>${esc(o.note)}</dd>` : ''}${o.src ? `<dt>從哪來</dt><dd>${esc(chName(o.src))}</dd>` : ''}<dt>金額</dt><dd>商品 ${money(o.sub)}${o.disc ? `－折扣 ${money(o.disc)}（${ST.fold(o.pct)}）` : ''}＋運費 ${money(o.ship)}${freeBy(o) ? `（${esc(freeBy(o))}優惠免運）` : ''}＝<b>${money(o.total)}</b></dd></dl>
         <div class="form">
           <div class="fld"><label>7-11 賣貨便連結<small>貼上後客人在「查訂單」就看得到</small></label><input class="inp" data-f="mhb" type="text" value="${esc(o.mhb || '')}" placeholder="https://myship.7-11.com.tw/…"></div>
           <div class="fld"><label>給客人的話<small>選填，會顯示在查訂單</small></label><input class="inp" data-f="msg" type="text" value="${esc(o.msg || '')}"></div>
@@ -173,7 +179,7 @@ body{padding-bottom:30px}
     if (!(n >= 0)) return toast('價格請填數字'); if (okToast(await call('st_admin_variant_set', { p_id: row.dataset.v, p: { p: n } }))) { const p = PR.find(x => x.id === d.dataset.p), v = p.vs.find(x => x.id === row.dataset.v); v.p = n; inp.value = n; } });
 
   /* ── 成效：每個管道來了幾次、出了幾單 ── */
-  let SD = null, per = 7, lkOpen = false;
+  let SD = null, per = 7, lkOpen = false, freeEdit = '';
   const PER = [[1, '今天'], [7, '7 天'], [30, '30 天'], [0, '全部']];
   const chLink = c => base + '?f=' + c;
   function drawStats() {
@@ -191,9 +197,11 @@ body{padding-bottom:30px}
       ${R.map(x => `<div class="ch"><div class="l1"><b>${esc(chName(x.c))}</b><span>來訪 ${x.v} 次</span></div>
         <div class="l2">${x.o ? `<em>訂單 ${x.o} 張・${money(x.amt)}</em>${x.v ? `・每 ${Math.max(1, Math.round(x.v / x.o))} 次來訪出 1 單` : ''}` : (x.v ? '還沒有訂單' : '還沒有人從這裡來')}</div></div>`).join('')}
       <p class="small muted" style="margin:4px 0 14px">同一個人同一次逛只算 1 次來訪。訂單不含測試單和取消的單。</p>
-      <details class="acc" id="lkBox" ${lkOpen ? 'open' : ''}><summary>各管道的專屬連結</summary><div class="in">
-        <p class="small muted" style="margin-bottom:6px">貼在哪個管道，就用那個管道的連結，這裡才分得出來是從哪裡來的。</p>
-        ${CH().map(c => `<div class="lk" data-c="${esc(c.code)}"><b>${esc(c.name)}</b>${c.sys ? '<span class="small muted">官網的分享鍵自動帶</span><span></span>' : `<button class="btn sm" data-lk="copy">複製連結</button><button class="btn sm" data-lk="del">刪除</button>`}</div>`).join('')}
+      <details class="acc" id="lkBox" ${lkOpen ? 'open' : ''}><summary>各管道的連結和專屬免運</summary><div class="in">
+        <p class="small muted" style="margin-bottom:6px">貼在哪個管道，就用那個管道的連結，這裡才分得出來是從哪裡來的。有設專屬免運的管道，客人從那條連結進來，結帳會自動照那個門檻免運。</p>
+        ${CH().map(c => `<div class="lk" data-c="${esc(c.code)}"><b>${esc(c.name)}</b>${c.sys ? '<span class="small muted">官網的分享鍵自動帶</span><span></span>' : `<button class="btn sm" data-lk="copy">複製連結</button><button class="btn sm" data-lk="del">刪除</button>
+          <div class="lkf">${freeEdit === c.code ? `<input class="inp" id="freeIn" type="text" maxlength="5" value="${chFree(c.code) == null ? '' : chFree(c.code)}" aria-label="${esc(c.name)}的免運門檻"><button class="btn sm pri" data-lk="fsave">儲存</button><small>空白＝跟全館一樣</small>`
+            : `<span>${chFree(c.code) == null ? '免運門檻跟全館一樣' : `專屬優惠：滿 ${money(chFree(c.code))} 免運`}</span><button class="btn sm" data-lk="fedit">改</button>`}</div>`}</div>`).join('')}
         <div class="fld" style="margin-top:12px"><label for="chNew">新增管道<small>取一個自己看得懂的名字，例如：代購 2 群</small></label><div class="search"><input class="inp" id="chNew" type="text" maxlength="20"><button class="btn sm" id="chAdd" style="min-height:48px">新增</button></div></div>
       </div></details>`;
   }
@@ -204,6 +212,9 @@ body{padding-bottom:30px}
   $('#sview').addEventListener('click', async e => {
     const lk = e.target.closest('[data-lk]');
     if (lk) { const code = lk.closest('[data-c]').dataset.c;
+      if (lk.dataset.lk === 'fedit') { freeEdit = code; lkOpen = true; drawStats(); const i = $('#freeIn'); if (i) i.focus(); return; }
+      if (lk.dataset.lk === 'fsave') { const raw = ST.half($('#freeIn').value).replace(/[^0-9]/g, ''); const list = CH().map(c => { if (c.code !== code) return c; const x = Object.assign({}, c); if (raw === '') delete x.free_at; else x.free_at = +raw; return x; });
+        freeEdit = ''; if (await saveCh(list)) toast(raw === '' ? '已改成跟全館一樣' : `已設定滿 ${money(+raw)} 免運`); return; }
       if (lk.dataset.lk === 'copy') { toast((await copy(chLink(code))) ? '連結已複製' : '複製失敗'); return; }
       if (!lk.dataset.sure) { lk.dataset.sure = 1; lk.textContent = '再按一次刪除'; lk.classList.add('pri'); return; }
       if (await saveCh(CH().filter(c => c.code !== code))) toast('已刪除'); return; }

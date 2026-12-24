@@ -9,14 +9,14 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 </head>
 <body>
 <main class="wrap" id="main">
   <div class="page-h"><h1 id="h1">購物車</h1></div>
   <div id="view" style="margin-top:12px"><div class="empty">讀取中…</div></div>
 </main>
-<script src="assets/core.js?v=13"></script>
+<script src="assets/core.js?v=14"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, cart, store, mount, toast, copy, half, IC } = ST;
@@ -34,7 +34,7 @@
     } catch (e) { info = null; }
   }
   const problem = x => { if (info === null) return ''; const i = info[x.v]; if (!i) return '這個規格已經下架，請移除。'; if (!i.in) return '這個規格補貨中，請先移除。'; if (i.max != null && x.q > i.max) return `只剩 ${i.max} 件，請調整數量。`; return ''; };
-  const homeShare = () => ST.lineShare(`我在「${s.name || '妮琪 Nikki'}」挑保暖衣和內衣褲，${ST.promoLine(s)}，要不要一起湊？`, ST.shareUrl());
+  const homeShare = () => ST.lineShare(`我在「${s.name || '妮琪 Nikki'}」挑保暖衣和內衣褲，${ST.promoLine(s, true)}，要不要一起湊？`, ST.shareUrl());
   const invite = sub => { const P = ST.promos(s); return P.length && sub < P[P.length - 1].at ? `<div class="invite"><span>揪朋友一起買，更快湊到折扣</span><a class="btn line sm" href="${esc(homeShare())}" target="_blank" rel="noopener">分享到 LINE</a></div>` : ''; };
   function draw() {
     const c = cart.all();
@@ -54,7 +54,7 @@
         ${invite(sub)}
         <div class="sumbox"><div class="r"><span>商品小計（${c.reduce((a, x) => a + x.q, 0)} 件）</span><span class="num">${money(sub)}</span></div>
           ${k.disc ? `<div class="r" style="color:var(--accent-d);font-weight:700"><span>滿額折扣（${ST.fold(k.pct)}）</span><span class="num">−${money(k.disc)}</span></div>` : ''}
-          <div class="r"><span>運費</span><span class="num">${ship ? money(ship) : '免運'}</span></div>
+          <div class="r"><span>運費${k.by ? `<small class="by">${esc(k.by)}優惠</small>` : ''}</span><span class="num">${ship ? money(ship) : '免運'}</span></div>
           <div class="r tot"><span>取貨時付</span><b>${money(k.total)}</b></div></div>
         <div class="box"><h2>填資料、送出訂單</h2>
           <form class="form" id="f" novalidate>
@@ -95,11 +95,12 @@
       cart.clear(); done(r, phone, c, name); return;
     }
     keep();
-    if (r.s === 'price' || r.s === 'changed') { await check(); if (r.s === 'changed') notice = '有商品剛剛賣完或下架了，請看下面標紅的品項。'; draw(); restore(); window.scrollTo({ top: 0 }); return; }
+    if (r.s === 'price' || r.s === 'changed') { if (r.s === 'price') { try { sessionStorage.removeItem('st_site'); Object.assign(s, await ST.site()); } catch (e) { } }
+      await check(); notice = r.s === 'changed' ? '有商品剛剛賣完或下架了，請看下面標紅的品項。' : '金額剛剛有更新，請看一下下面的金額再送出。'; draw(); restore(); window.scrollTo({ top: 0 }); return; }
     draw(); restore(); fail(WHY[r.why] || '訂單沒有送出，請再試一次。');
   });
   function done(r, phone, items, name) {
-    const o = { no: r.no, name, phone, items, sub: r.sub, disc: r.disc, pct: r.pct, ship: r.ship, total: r.total };
+    const o = { no: r.no, name, phone, items, sub: r.sub, disc: r.disc, pct: r.pct, ship: r.ship, total: r.total, free_by: r.free_by || '' };
     $('#h1').textContent = '訂單已送出';
     $('#view').innerHTML = `<div class="label done" style="padding:24px 18px"><div class="ck">${IC.check}</div>
       <p class="muted">訂單編號</p><div class="no">${esc(r.no)}</div>

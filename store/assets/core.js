@@ -45,7 +45,8 @@
   (() => {
     let f = ''; try { f = (new URLSearchParams(location.search).get('f') || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16).toLowerCase(); } catch (e) { }
     if (!f) return;
-    store.set('st_src', { c: f, at: Date.now() });
+    const cur = store.get('st_src', null), live = cur && cur.c && Date.now() - cur.at < 30 * 864e5;
+    if (!(f === 'sh' && live)) store.set('st_src', { c: f, at: Date.now() });   // 分享鍵的記號不蓋掉原本的管道
     try { const u = new URL(location.href); u.searchParams.delete('f'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
   })();
   const src = () => { const v = store.get('st_src', null); return v && v.c && Date.now() - v.at < 30 * 864e5 ? v.c : ''; };
@@ -73,20 +74,28 @@
   /* 滿額折扣：門檻看商品小計（折扣前），跟資料庫 st_calc 算法一樣 */
   const fold = pct => (pct % 10 === 0 ? pct / 10 : pct) + ' 折';
   const tiers = s => (Array.isArray(s.discounts) ? s.discounts : []).map(x => ({ at: +x.at, pct: +x.pct })).filter(x => x.at > 0 && x.pct >= 1 && x.pct <= 99).sort((a, b) => a.at - b.at);
-  const freeAt = s => (s.free_ship_at != null && s.free_ship_at !== '' && +s.free_ship_at >= 0 ? +s.free_ship_at : null);
-  function calc(s, sub) {
+  const baseFree = s => (s.free_ship_at != null && s.free_ship_at !== '' && +s.free_ship_at >= 0 ? +s.free_ship_at : null);
+  /* 管道專屬免運（例：從 LINE 群組連結進來滿 $99 免運）。比全館門檻低才算；跟資料庫 st_calc(小計, 管道) 算法一樣 */
+  const perk = s => { const c = src(), ch = c && Array.isArray(s.channels) ? s.channels.find(x => x.code === c) : null, g = baseFree(s);
+    return ch && ch.free_at != null && ch.free_at !== '' && +ch.free_at >= 0 && (g == null || +ch.free_at < g) ? { name: ch.name, at: +ch.free_at } : null; };
+  const freeAt = (s, base) => { const k = base ? null : perk(s); return k ? k.at : baseFree(s); };
+  function calc(s, sub, base) {
     let pct = 100; for (const t of tiers(s)) if (sub >= t.at) pct = t.pct;
-    const disc = sub - Math.round(sub * pct / 100), f = freeAt(s), ship = (f != null && sub >= f) ? 0 : (+s.ship_fee || 0);
-    return { pct, disc, ship, total: sub - disc + ship };
+    const disc = sub - Math.round(sub * pct / 100), f = freeAt(s, base), g = baseFree(s), k = base ? null : perk(s), ship = (f != null && sub >= f) ? 0 : (+s.ship_fee || 0);
+    return { pct, disc, ship, total: sub - disc + ship, by: k && sub >= k.at && (g == null || sub < g) ? k.name : '' };
   }
   /* 每一級門檻：{at, pct, free} */
-  function promos(s) {
-    const T = tiers(s), f = freeAt(s), at = [...new Set([...T.map(t => t.at), ...(f ? [f] : [])])].sort((a, b) => a - b);
-    return at.map(a => ({ at: a, pct: calc(s, a).pct, free: f != null && a >= f }));
+  function promos(s, base) {
+    const T = tiers(s), f = freeAt(s, base), at = [...new Set([...T.map(t => t.at), ...(f ? [f] : [])])].sort((a, b) => a - b);
+    return at.map(a => ({ at: a, pct: calc(s, a, base).pct, free: f != null && a >= f }));
   }
   const promoWord = p => (p.pct < 100 ? '打 ' + fold(p.pct) : '') + (p.free ? (p.pct < 100 ? '再' : '') + '免運' : '');
-  const nextWord = (P, n) => { const i = P.indexOf(n), prev = i > 0 ? P[i - 1] : null; return prev && prev.pct === n.pct && n.free ? '免運' : promoWord(n); };
-  const promoLine = s => promos(s).map((p, i, P) => `滿 ${money(p.at)} ${i && P[i - 1].pct === p.pct && p.free ? '再免運' : promoWord(p)}`).join('、');
+  const nextWord = (P, n) => { const i = P.indexOf(n), prev = i > 0 ? P[i - 1] : null; if (prev && prev.pct === n.pct && n.free) return '免運'; if (prev && prev.free && n.pct < 100) return '打 ' + fold(n.pct); return promoWord(n); };
+  /* 一句話講完全部門檻。免運只講一次；base=true 是不看管道優惠的版本（分享給朋友用） */
+  const promoLine = (s, base) => { let said = false; const k = base ? null : perk(s);
+    return promos(s, base).map((p, i, P) => { const same = i && P[i - 1].pct === p.pct; let w = same ? '' : (p.pct < 100 ? '打 ' + fold(p.pct) : '');
+      if (p.free && !said) { w += (w || same ? '再' : '') + '免運' + (k ? `（${k.name}優惠）` : ''); said = true; }
+      return `滿 ${money(p.at)} ${w}`; }).join('、'); };
   function goalHtml(s, sub) {
     const P = promos(s); if (!P.length) return '';
     const next = P.find(p => p.at > sub), top = P[P.length - 1], now = [...P].reverse().find(p => p.at <= sub);
@@ -141,10 +150,10 @@
   /* 訂單明細文字、「把訂單傳給我們」區塊（結帳完成頁和查訂單頁共用） */
   function orderText(s, o) {
     return `【${s.name || '妮琪 Nikki'} 訂單】${o.no}\n${o.name}　${o.phone}\n` + o.items.map((x, i) => `${i + 1}. ${x.t}（${x.n}）${money(x.p)} × ${x.q}`).join('\n') +
-      `\n商品小計 ${money(o.sub)}` + (o.disc ? `\n滿額折扣（${fold(o.pct)}）−${money(o.disc)}` : '') + `\n運費 ${o.ship ? money(o.ship) : '免運'}\n取貨時付 ${money(o.total)}`;
+      `\n商品小計 ${money(o.sub)}` + (o.disc ? `\n滿額折扣（${fold(o.pct)}）−${money(o.disc)}` : '') + `\n運費 ${o.ship ? money(o.ship) : '免運' + (o.free_by ? `（${o.free_by}優惠）` : '')}\n取貨時付 ${money(o.total)}`;
   }
   function sendHtml(s, o) {
-    const lu = lineUrl(s), f = freeAt(s), ship = `運費 ${money(+s.ship_fee || 0)}${f ? `（滿 ${money(f)} 免運）` : ''}`;
+    const lu = lineUrl(s), f = freeAt(s), ship = o && o.ship === 0 ? '這張單免運' : `運費 ${money(+s.ship_fee || 0)}${f ? `（滿 ${money(f)} 免運）` : ''}`;
     return `<ol class="steps"><li><div><b>${lu ? '按綠色按鈕' : '複製訂單明細'}</b><span>${lu ? '明細會自動複製好，並打開我們的 LINE。' : '按下面的按鈕，整段文字就複製好了。'}</span></div></li>
       <li><div><b>加好友，貼上傳給我們</b><span>在 LINE 聊天室長按、貼上、送出。</span></div></li>
       <li><div><b>收賣貨便連結下單</b><span>我們開 7-11 賣貨便給你，${ship}，取貨時付款。</span></div></li></ol>
@@ -164,8 +173,9 @@
     const s = await site().catch(() => ({}));
     const name = s.name || '妮琪 Nikki';
     const [zh, en] = name.includes(' ') ? [name.split(' ')[0], name.split(' ').slice(1).join(' ')] : [name, ''];
-    const P = promos(s), f = freeAt(s), firstDisc = P.find(p => p.pct < 100);
-    const tk = [firstDisc && `全館滿 ${money(firstDisc.at)} 起享折扣`, f ? `滿 ${money(f)} 免運` : ''].filter(Boolean).join('，');
+    const P = promos(s), f = freeAt(s), firstDisc = P.find(p => p.pct < 100), pk = perk(s);
+    const tk = pk ? [`${pk.name}優惠：滿 ${money(pk.at)} 免運`, firstDisc && `滿 ${money(firstDisc.at)} 起享折扣`].filter(Boolean).join('，')
+      : [firstDisc && `全館滿 ${money(firstDisc.at)} 起享折扣`, f ? `滿 ${money(f)} 免運` : ''].filter(Boolean).join('，');
     const top = document.createElement('div');
     top.innerHTML = (s.open ? '' : '<div class="preview">網站測試中，還沒正式開放下單。這裡下的單不會出貨。</div>') +
       (tk ? `<a class="tk" href="info.html#deal">${esc(tk)}</a>` : '') + (s.notice ? `<div class="notice">${esc(s.notice)}</div>` : '');
@@ -199,5 +209,5 @@
     if (e.target.matches && e.target.matches('input.inp,textarea.inp')) setTimeout(() => { try { e.target.closest('.fld,.search,div').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 280);
   });
 
-  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
+  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, perk, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
 })();
