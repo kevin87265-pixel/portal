@@ -245,6 +245,8 @@ nav.tabs button.on svg{stroke-width:2.2}
 .dblk{flex:none;width:64px;border-radius:14px;background:var(--pri);color:#fff;text-align:center;padding:8px 2px 7px}
 .dblk b{display:block;font-size:28px;line-height:1.05;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
 .dblk span{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.dblk.multi b{font-size:21px;line-height:1.4;letter-spacing:-.02em;white-space:nowrap}.dblk.multi b i{font-style:normal;font-size:15px;opacity:.8;margin:0 1px}
+.sc-days{font-style:normal;font-size:12px;font-weight:700;color:var(--pri);border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .sc-body{flex:1;min-width:0;display:flex;flex-direction:column}
 .sc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
 .sc-name{font-family:"Noto Serif TC","Songti TC",serif;font-size:20px;line-height:1.35;color:var(--ink)}
@@ -1756,12 +1758,17 @@ function aCourses(){
 
 /* ---------- 學員：課表、我的課、聯絡我們（字級分層更清楚） ---------- */
 var TF='all';
-function dateBlock(s){ var d=new Date(s.date+'T12:00:00'); return '<div class="dblk"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+' 月</span><span>週'+'日一二三四五六'[d.getDay()]+'</span></div>'; }
+function dateBlock(s){ var d=new Date(s.date+'T12:00:00'), W='日一二三四五六';
+  if(s.end&&s.end!==s.date){ var e=new Date(s.end+'T12:00:00'), sm=d.getMonth()===e.getMonth();
+    return '<div class="dblk multi"><b>'+d.getDate()+'<i>–</i>'+e.getDate()+'</b><span>'+(d.getMonth()+1)+(sm?'':'–'+(e.getMonth()+1))+' 月</span><span>週'+W[d.getDay()]+'–'+W[e.getDay()]+'</span></div>'; }
+  return '<div class="dblk"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+' 月</span><span>週'+W[d.getDay()]+'</span></div>'; }
+function daysOf(s){ if(!(s.end&&s.end!==s.date)) return 1; return Math.round((new Date(s.end+'T12:00:00')-new Date(s.date+'T12:00:00'))/864e5)+1; }
+function stime(s){ return esc(s.time)+(daysOf(s)>1?'<em class="sc-days">連續 '+daysOf(s)+' 天</em>':''); }
 function subjTag(c){ var k=c.price>0?cSubj(c):'free'; return '<span class="stag st-'+k+'">'+(k==='bazi'?'八字':k==='tarot'?'塔羅':'免費')+'</span>'; }
 function sessCard(x,mine){
   var n=left(x.s), past=(x.s.end||x.s.date)<today();
   var tag= past?'<span class="chip c-gray">已結束</span>': mine?'<span class="chip c-ok">'+(mine.status==='wait'?'候補中':'已報名')+'</span>': n>0?'<span class="chip c-blue">剩 '+n+' 位</span>':'<span class="chip c-warn">額滿</span>';
-  return '<button class="scard" onclick="openCourse(\''+x.c.id+'\')">'+dateBlock(x.s)+'<span class="sc-body"><span class="sc-top">'+subjTag(x.c)+tag+'</span><b class="sc-name">'+esc(x.c.name)+'</b><span class="sc-time">'+(x.s.end&&x.s.end!==x.s.date?sdate(x.s)+'　':'')+esc(x.s.time)+'</span><span class="sc-sub">'+esc(x.s.note||x.c.teacher)+'</span></span></button>';
+  return '<button class="scard" onclick="openCourse(\''+x.c.id+'\')">'+dateBlock(x.s)+'<span class="sc-body"><span class="sc-top">'+subjTag(x.c)+tag+'</span><b class="sc-name">'+esc(x.c.name)+'</b><span class="sc-time">'+stime(x.s)+'</span><span class="sc-sub">'+esc(x.s.note||x.c.teacher)+'</span></span></button>';
 }
 function sessRow(x){ var mine=S.enroll.find(function(e){return e.acct===S.me&&e.session===x.s.id&&e.status!=='refunded';}); return sessCard(x,mine); }
 function viewTable(){
@@ -1783,7 +1790,7 @@ function viewMine(){
   if(!list.length) h+='<div class="card soft"><p>你還沒有報名任何課程。</p><button class="btn" onclick="go(\'table\')">看課表</button></div>';
   if(upc.length) h+='<div class="grp"><span>即將上課</span></div>';
   upc.forEach(function(x){ var e=x.e,o=x.o, st=ST[e.status]||['',''];
-    h+='<div class="card mc">'+'<div class="mc-top">'+dateBlock(o.s)+'<div class="sc-body"><span class="sc-top">'+subjTag(o.c)+'<span class="chip '+st[1]+'">'+st[0]+'</span></span><b class="sc-name">'+esc(o.c.name)+'</b><span class="sc-time">'+(o.s.end&&o.s.end!==o.s.date?sdate(o.s)+'　':'')+esc(o.s.time)+'</span><span class="sc-sub">'+esc(o.s.note||o.c.place)+'</span></div></div>';
+    h+='<div class="card mc">'+'<div class="mc-top">'+dateBlock(o.s)+'<div class="sc-body"><span class="sc-top">'+subjTag(o.c)+'<span class="chip '+st[1]+'">'+st[0]+'</span></span><b class="sc-name">'+esc(o.c.name)+'</b><span class="sc-time">'+stime(o.s)+'</span><span class="sc-sub">'+esc(o.s.note||o.c.place)+'</span></div></div>';
     if(e.status==='paid'&&onDay(o.s)) h+='<button class="btn block big" onclick="askCheckin(\''+e.id+'\')">我到了，簽到 ›</button>';
     else if(e.status==='paid') h+='<p class="hint">上課當天這裡會出現「簽到」按鈕</p>';
     if(typeof olHtml==='function') h+=olHtml(e,o);
