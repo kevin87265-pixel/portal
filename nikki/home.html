@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
+<title>Nikki 代購｜會員首頁</title><link rel="stylesheet" href="style.css?v=6">
+<style>
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.hero{display:block;background:#14285a;color:#fff;padding:20px 18px 54px}
+.hero small{display:block;font-size:13px;color:#c8d4f5;letter-spacing:1px}
+.hero h1{margin:4px 0 0;font-size:26px;letter-spacing:.5px}
+.hero p{margin:6px 0 0;font-size:14px;color:#c8d4f5}
+.wrap{padding-bottom:20px}
+.stats{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(20,40,90,.12);margin-top:-38px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stats a{display:block;text-decoration:none;color:var(--ink);background:#f4f6fb;border-radius:13px;padding:12px 14px}
+.stats small{display:block;font-size:13px;color:var(--sub);font-weight:700}
+.stats b{display:block;font-size:26px;line-height:1.25;margin-top:2px}
+.stats em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}
+.stats .pt b{color:#c98a00}.stats .cp b{color:var(--red)}.stats .bl b{color:var(--green)}.stats .wt b{color:var(--blue)}
+.alert{display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:16px;padding:14px 16px;margin-top:12px}
+.alert div{flex:1}.alert b{display:block;font-size:17px}.alert small{display:block;font-size:13px;margin-top:2px}
+.alert i{font-style:normal;font-weight:800;font-size:15px;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.alert.pay{background:#e7f6ee;border:2px solid var(--green);color:#0f5a35}.alert.pay i{background:var(--green);color:#fff}
+.alert.bind{background:#fff0f3;border:2px solid #f0a7b8;color:#9c2543}.alert.bind i{background:#e0456b;color:#fff}
+.alert.rd{background:#fff8e1;border:1px solid #f0d58a;color:#7a5600}
+h2.sec{font-size:18px;margin:22px 4px 10px;display:flex;align-items:baseline;justify-content:space-between}
+h2.sec a{font-size:14px;font-weight:700;color:var(--blue);text-decoration:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts a{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(20,40,90,.08)}
+.acts svg{width:42px;height:42px;flex:none;border-radius:12px;padding:9px;background:#eef2fb;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acts b{display:block;font-size:17px}.acts small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.posts a{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(20,40,90,.08)}
+.posts img{width:72px;height:72px;border-radius:12px;object-fit:cover;background:#f4f6fb;flex:none}
+.posts b{display:block;font-size:16px;line-height:1.35}.posts small{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.posts span.k{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;background:#eef2fb;color:var(--blue)}
+.posts span.k.now{background:#e7f6ee;color:var(--green)}
+.goods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goods a{background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(20,40,90,.08)}
+.goods img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block}
+.goods div{padding:8px 12px 12px}
+.goods small{display:block;font-size:12px;color:var(--sub)}
+.goods b{display:block;font-size:14px;line-height:1.35;height:38px;overflow:hidden}
+.goods em{display:flex;justify-content:space-between;font-style:normal;font-size:16px;font-weight:800;color:var(--red);margin-top:4px}
+.goods em span{font-size:12px;font-weight:700;color:var(--orange)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(20,40,90,.08);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;text-decoration:none;color:var(--sub);font-size:12px;font-weight:700}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{color:var(--blue)}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin:22px 0 0}
+.out{all:unset;cursor:pointer;color:var(--sub);font-size:13px;text-decoration:underline}
+</style></head><body>
+<div class="hero"><small>NIKKI 日本代購</small><h1 id="hi">歡迎光臨</h1><p id="sub">現貨、預購、結單、點數，都在這一頁</p></div>
+<div class="wrap">
+ <div class="stats" id="stats">
+  <a class="pt" href="index.html"><small>我的點數</small><b id="s_pt">—</b><em id="s_pt2">滿 $500 得 1 點</em></a>
+  <a class="cp" href="index.html"><small>免運券</small><b id="s_cp">—</b><em id="s_cp2">加官方 LINE 就送</em></a>
+  <a class="bl" href="index.html"><small>可以結單</small><b id="s_bl">—</b><em id="s_bl2">已買到、還沒結的</em></a>
+  <a class="wt" href="index.html"><small>還在幫你買</small><b id="s_wt">—</b><em id="s_wt2">登記了、還沒買到</em></a>
+ </div>
+ <div id="alerts"></div>
+ <div class="acts">
+  <a href="shop.html"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.500a2 2 0 0 1-2-1.700z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><div><b>現貨・預購</b><small>現貨、預購都在這</small></div></a>
+  <a href="index.html"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><div><b>我的訂單</b><small>買到沒、寄了沒</small></div></a>
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.900 6.800 19.600l1-5.800L3.500 9.700l5.900-.900z"/></svg><div><b>點數兌換</b><small>換免運、折抵</small></div></a>
+  <a id="a_line" href="https://line.me/R/ti/p/@807aqyud"><svg viewBox="0 0 24 24"><path d="M4 11.500C4 7.900 7.600 5 12 5s8 2.900 8 6.500S16.400 18 12 18c-.700 0-1.400-.100-2-.200L6.500 20l.400-3.100C5.100 15.700 4 13.700 4 11.500z"/></svg><div><b>找 Jacky</b><small>官方 LINE 私訊</small></div></a>
+ </div>
+ <h2 class="sec">最新開團 <a href="shop.html">看全部</a></h2>
+ <div class="posts" id="posts"><p class="hint">載入中…</p></div>
+ <h2 class="sec">現貨區 <a href="shop.html">看全部</a></h2>
+ <div class="goods" id="goods"></div>
+ <p class="foot" id="foot"></p>
+</div>
+<nav class="nav"><div class="in">
+ <a class="on" href="home.html"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>首頁</a>
+ <a href="shop.html"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.500 11a2 2 0 0 1-2 1.700H7.500a2 2 0 0 1-2-1.700z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>現貨</a>
+ <a href="index.html"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>訂單</a>
+ <a href="index.html"><svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.900 6.800 19.600l1-5.800L3.500 9.700l5.900-.900z"/></svg>點數</a>
+ <a href="https://line.me/R/ti/p/@807aqyud"><svg viewBox="0 0 24 24"><path d="M4 11.500C4 7.900 7.600 5 12 5s8 2.900 8 6.500S16.400 18 12 18c-.700 0-1.400-.100-2-.200L6.500 20l.400-3.100C5.100 15.700 4 13.700 4 11.500z"/></svg>客服</a>
+</div></nav>
+<script src="common.js?v=7"></script>
+<script>
+const $=id=>document.getElementById(id);
+const OA="https://line.me/R/oaMessage/%40807aqyud/?"+encodeURIComponent("綁定");
+function disp(c){return /^NO\d/.test(c)?"NO."+c.slice(2):c}
+function alertBox(cls,title,sub,btn,href){const a=el(href?"a":"div","alert "+cls);if(href)a.href=href;const d=el("div");d.appendChild(el("b",null,title));if(sub)d.appendChild(el("small",null,sub));a.appendChild(d);if(btn)a.appendChild(el("i",null,btn));$("alerts").appendChild(a)}
+function guest(){$("hi").textContent="歡迎光臨";["s_pt","s_cp","s_bl","s_wt"].forEach(i=>$(i).textContent="—");
+  alertBox("bind","還沒登入","輸入名字和 4 位數密碼，就能看訂單、點數","登入","index.html")}
+async function me(){
+  let n=null,p=null;try{n=localStorage.getItem("nk_name");p=localStorage.getItem("nk_pin")}catch(e){}
+  if(!n||!p){guest();return}
+  try{
+    const [o,b]=await Promise.all([rpc("dg_open",{p_name:n,p_pin:p}),rpc("dg_shop_bill_status",{p_name:n,p_pin:p})]);
+    if(o.s!=="ok"){guest();return}
+    $("hi").textContent=(o.name||n)+" 你好";$("sub").textContent="買了什麼、買到沒、點數幾點，一頁看完";
+    const it=o.items||[];const done=it.filter(x=>x.state==="已買"),wait=it.filter(x=>x.state!=="已買"&&x.state!=="沒買到"&&x.state!=="已結");
+    const amt=done.reduce((s,x)=>s+(+x.price||0)*(+x.qty||1),0);
+    $("s_bl").textContent=money(amt);$("s_bl2").textContent=done.length?done.length+" 樣已買到，可以結單":"目前沒有要結的";
+    $("s_wt").textContent=wait.length+" 樣";$("s_wt2").textContent=wait.length?"買到會更新在訂單裡":"目前沒有在等的";
+    const pt=(b&&b.pts)||{bal:0};$("s_pt").textContent=(pt.bal||0)+" 點";
+    const T=[[10,"免運一次"],[20,"折 $80"],[40,"折 $180"],[60,"折 $300"]];const nx=T.find(t=>(pt.bal||0)<t[0]);
+    $("s_pt2").textContent=nx?"再 "+(nx[0]-(pt.bal||0))+" 點換「"+nx[1]+"」":"可以換最高的折 $300";
+    $("s_cp").textContent=b&&b.coupon?"1 張":"0 張";$("s_cp2").textContent=b&&b.coupon?"結單時跟 Jacky 說要用":(b&&b.bound?"已經用過了":"加官方 LINE 就送");
+    const q=b&&b.req;
+    if(q&&q.status==="已開")alertBox("pay","結單 "+q.id+" 已開好，應付 "+money(q.total),"按這裡看付款連結和填法","去付款","index.html");
+    else if(q&&q.status==="待開")alertBox("rd","結單 "+q.id+" 已送出，等 Jacky 開單","開好會傳到你的 LINE");
+    if(b&&b.redeem)alertBox("rd","已兌換「"+b.redeem.label+"」","下次結單一起扣");
+    if(b&&!b.bound)alertBox("bind","綁定官方 LINE，送免運券一張","付款連結之後直接傳到你的 LINE","去綁定",OA);
+    const f=$("foot");f.textContent="";const x=el("button","out","不是 "+(o.name||n)+"？換人登入");x.onclick=()=>{try{localStorage.removeItem("nk_pin")}catch(e){}location.href="index.html"};f.appendChild(x);
+  }catch(e){guest()}
+}
+async function cat(){
+  try{
+    const C=(await rpc("dg_catalog_list",{})).filter(x=>!/爆米花桶/.test(x.title||""));
+    const ps={};C.forEach(x=>{const k=x.post||x.grp||"";if(!k)return;const o=ps[k]||(ps[k]={post:k,grp:x.grp,d:x.d||"",n:0,img:"",now:0});o.n++;if(x.d>o.d)o.d=x.d;if(!o.img&&x.img)o.img=x.img;if(x.kind==="現貨"&&x.left!==0)o.now++});
+    const pl=Object.values(ps).sort((a,b)=>(b.d||"").localeCompare(a.d||"")).slice(0,3);
+    const P=$("posts");P.textContent="";pl.forEach(o=>{const a=el("a");a.href="shop.html";const im=new Image();im.alt="";im.loading="lazy";im.src=o.img;im.onerror=()=>{im.style.visibility="hidden"};a.appendChild(im);const d=el("div");d.appendChild(el("b",null,o.post));const s=el("small");s.appendChild(el("span","k"+(o.now?" now":""),o.now?"有現貨":"預購"));s.appendChild(document.createTextNode((o.d?o.d.slice(5).replace("-","/")+" 上架・":"")+"共 "+o.n+" 款"));d.appendChild(s);a.appendChild(d);P.appendChild(a)});
+    if(!pl.length)P.appendChild(el("p","hint","目前沒有開團"));
+    const now=C.filter(x=>x.kind==="現貨"&&x.left>0&&x.img).sort((a,b)=>(b.d||"").localeCompare(a.d||"")||a.left-b.left).slice(0,6);
+    const G=$("goods");G.textContent="";now.forEach(x=>{const a=el("a");a.href="shop.html";const im=new Image();im.alt="";im.loading="lazy";im.src=x.img;a.appendChild(im);const d=el("div");d.appendChild(el("small",null,disp(x.code)));d.appendChild(el("b",null,x.title));const e=el("em",null,money(x.price));e.appendChild(el("span",null,"剩 "+x.left));d.appendChild(e);a.appendChild(d);G.appendChild(a)});
+    if(!now.length)G.appendChild(el("p","hint","現貨都賣完了，下一批到貨再上"));
+  }catch(e){$("posts").textContent="";$("posts").appendChild(el("p","hint","商品載入失敗，請重新整理"))}
+}
+me();cat();
+</script></body></html>
