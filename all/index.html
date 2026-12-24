@@ -48,9 +48,13 @@ section h2{margin:0;font-family:'Noto Serif TC',serif;font-weight:900;font-size:
 section .note{margin:1px 0 0;font-size:12.5px;color:var(--sub)}
 section .cnt{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 9px;background:#fff}
 .items{padding:6px 10px 8px}
-.item{display:flex;align-items:center;gap:12px;padding:11px 6px;text-decoration:none;color:inherit;border-bottom:1px dashed var(--line)}
+.item{padding:11px 6px;border-bottom:1px dashed var(--line)}
+.item .main{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.sub{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px 52px}
+.sub a{font-size:13px;font-weight:700;color:var(--c);background:#fff;border:1px solid var(--c);border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
+.sub a:active{background:var(--cs)}
 .item:last-child{border-bottom:0}
-.item:active{background:var(--cs)}
+.item .main:active{background:var(--cs)}
 .ic{flex:0 0 40px;height:40px;border-radius:12px;background:var(--cs);display:flex;align-items:center;justify-content:center;font-size:20px}
 .tx{flex:1;min-width:0}
 .tx b{display:block;font-size:16px;font-weight:700;color:var(--ink)}
@@ -96,66 +100,45 @@ footer{margin-top:28px;font-size:12.5px;color:var(--sub);text-align:center}
 <nav id="nav"></nav>
 <div id="list"></div>
 
-<footer>最後整理：2026-12-24　・　連結壞了或要加新系統，跟 Claude 說「更新總控台」</footer>
+<footer>最後整理：2026-12-24<br>要加新系統，跟 Claude 說「更新總控台」</footer>
 </div>
 <div id="toast"></div>
 <script>
 var P='https://kevin87265-pixel.github.io/';
 var SECS=[
- {id:'pub',t:'公開入口',n:'可以直接傳給對方的短網址',items:[
-  ['🏠','入口網站（全部人）','行政、老師、學員共用的首頁','https://tinyurl.com/miiragic','pubt','公開'],
-  ['👩‍🏫','老師區','業績、填單、積點、課程、獎金規則','https://tinyurl.com/miiragic-teacher','pubt','公開'],
-  ['🎓','學員區','學員系統、積點查詢、課表、官方 LINE','https://tinyurl.com/miiragic-student','pubt','公開'],
-  ['🗂','行政區','行政每天用的系統；要用行政帳號登入','https://tinyurl.com/miiragic-admin','adm','要登入'],
-  ['📅','公開課表','本月＋下月上課時間，不用登入也能看',P+'portal/class/','pubt','公開']
- ]},
- {id:'daily',t:'每天會開',n:'每個角色的首頁',items:[
-  ['📈','業績系統','老師看即時業績、待辦、客戶提醒','https://tinyurl.com/miiragic-perf','','','帳號＝老師姓名，密碼同填單'],
-  ['🧭','老師儀表台','全公司業績、排行、需要關心的老師','https://tinyurl.com/miiragic-dash','adm','股東・行政','用業績系統登入，管理身分才看得到'],
-  ['🎓','學員系統','報名、課表、簽到、八字命盤','https://tinyurl.com/miiragic-learn','','','帳號密碼同積點系統'],
-  ['⭐','積點系統','積點、PV 申報、兌換','https://tinyurl.com/miiragic-points','','','學員用 Email 登入'],
-  ['✅','積點・去審核','登入後直接跳到待審核頁','https://tinyurl.com/miiragic-review']
+ {id:'daily',t:'每天會開',n:'大家每天用的入口和系統',items:[
+  ['🏠','入口網站','行政、老師、學員共用的首頁','https://tinyurl.com/miiragic','pubt','公開','',[['老師區','https://tinyurl.com/miiragic-teacher'],['學員區','https://tinyurl.com/miiragic-student'],['行政區','https://tinyurl.com/miiragic-admin'],['公開課表',P+'portal/class/']]],
+  ['📈','業績系統','老師看即時業績、待辦、客戶提醒','https://tinyurl.com/miiragic-perf','','','帳號＝老師姓名，密碼同填單',[['老師儀表台（管理）','https://tinyurl.com/miiragic-dash']]],
+  ['🎓','學員系統','報名、課表、簽到；行政登入就是後台','https://tinyurl.com/miiragic-learn','','','學員同積點帳號；行政用 admin'],
+  ['⭐','積點系統','積點、PV 申報、兌換、審核、備份','https://tinyurl.com/miiragic-points','','','學員用 Email；管理員用 admin',[['直接去審核','https://tinyurl.com/miiragic-review']]],
+  ['🔮','命理工具','塔羅、紫微、八字、六爻、奇門、風水',P+'magic-tools/']
  ]},
  {id:'ritual',t:'法會作業',n:'填單、疏文、月底算獎金',items:[
-  ['📝','香量填單（老師）','法會、斗燈、還陰債、祭改、普桌',P+'statistics.html/','','','帳號＝老師姓名'],
-  ['🛠','填單行政後台','開放項目、祈願／試算表模式權限、學員升等、老師帳號',P+'statistics.html/?admin','adm','後台','用行政帳號 admin 的密碼'],
-  ['📜','疏文批次產生器','讀填單資料批次出疏文；範本存在雲端',P+'statistics.html/%E7%96%8F%E6%96%87%E6%89%B9%E6%AC%A1%E7%94%A2%E7%94%9F%E5%99%A8_2.html','adm','後台','登入「公司內部」或「蕭竣方」'],
+  ['📝','香量填單','法會、斗燈、還陰債、祭改、普桌',P+'statistics.html/','','','帳號＝老師姓名',[['行政後台（開放項目、權限）',P+'statistics.html/?admin']]],
+  ['📜','疏文批次產生器','讀填單資料批次出疏文',P+'statistics.html/%E7%96%8F%E6%96%87%E6%89%B9%E6%AC%A1%E7%94%A2%E7%94%9F%E5%99%A8_2.html','adm','後台','登入「公司內部」或「蕭竣方」'],
   ['💰','月度獎金計算','全組織 PV 與獎金',P+'statistics.html/%E7%8D%8E%E9%87%91%E8%A8%88%E7%AE%97%E7%B3%BB%E7%B5%B1.html','adm','後台'],
   ['📊','香量總表（試算表）','只能看，在上面改系統讀不到','https://docs.google.com/spreadsheets/d/1EJsLHTamRMZCfA4EvIkF-G0Js6nA2uX2fgVTGBT_KKY/edit','adm','只看']
  ]},
- {id:'admin',t:'行政後台',n:'學員、課程、積點、入口網站',items:[
-  ['🎓','學員系統・行政後台','開通學員、收款、簽到、課程管理',P+'portal/student/','adm','後台','用積點管理員帳號 admin 登入'],
-  ['⭐','積點系統・管理員','審核、學員管理、兌換、備份',P+'miiragic-points/','adm','後台','用管理員帳號 admin 登入'],
-  ['🗂','入口網站・行政區','行事曆改課表、編輯卡片（右上 ⚙）',P+'portal/#admin','adm','後台','用管理員帳號 admin 登入']
- ]},
- {id:'tools',t:'命理工具',n:'老師、學員查盤用的工具',items:[
-  ['🔮','命理工具入口','塔羅、紫微、八字、六爻、奇門、風水',P+'magic-tools/']
- ]},
  {id:'tech',t:'技術後台',n:'資料庫、程式、同步排程',items:[
-  ['🗄','資料庫 Supabase','填單、積點、學員、入口網站的資料庫','https://supabase.com/dashboard/project/plgrsxtlaznajzqgcuqr','me','K'],
+  ['🗄','資料庫 Supabase','填單、積點、學員、入口網站的資料','https://supabase.com/dashboard/project/plgrsxtlaznajzqgcuqr','me','K'],
   ['⏱','試算表同步程式','每 5 分鐘把填單同步到老師試算表','https://script.google.com/home/projects/1l4oE4h9yY_xCKRWWPt3ZKz0LD6U3zdwK8xhfJENMyT1OHHQ8igKT4tEd/executions','me','K','看「執行項目」有沒有紅字'],
-  ['📦','程式・入口網站／業績／學員','GitHub：portal','https://github.com/kevin87265-pixel/portal','me','K'],
-  ['📦','程式・填單／疏文／獎金','GitHub：statistics.html','https://github.com/kevin87265-pixel/statistics.html','me','K'],
-  ['📦','程式・積點','GitHub：miiragic-points','https://github.com/kevin87265-pixel/miiragic-points','me','K']
+  ['📦','程式（GitHub）','三個程式庫','https://github.com/kevin87265-pixel?tab=repositories','me','K','',[['入口／業績／學員','https://github.com/kevin87265-pixel/portal'],['填單／疏文／獎金','https://github.com/kevin87265-pixel/statistics.html'],['積點','https://github.com/kevin87265-pixel/miiragic-points']]]
  ]},
  {id:'other',t:'其他',n:'不是學苑的，方便自己切換',items:[
-  ['🐚','神奇海螺・法會報名表','Magic Halo 報名表單（個人）','https://magichalo0217.github.io/magichaloform/'],
-  ['🧾','神奇海螺・訂單管理','Magic Halo 訂單後台','https://magichalo0217.github.io/magichalo-orders/','me','K'],
+  ['🐚','神奇海螺・法會報名表','Magic Halo 報名表單（個人）','https://magichalo0217.github.io/magichaloform/','','','',[['訂單管理','https://magichalo0217.github.io/magichalo-orders/']]],
   ['🛍','Nikki 代購・後台首頁','代購各後台的入口',P+'portal/nikki/hub.html','me','K'],
-  ['👕','妮琪官網','發熱衣、保暖褲、內衣褲',P+'portal/store/'],
-  ['⚙','妮琪官網・後台','訂單與商品',P+'portal/store/admin.html','me','K']
+  ['👕','妮琪官網','發熱衣、保暖褲、內衣褲',P+'portal/store/','','','',[['後台（訂單與商品）',P+'portal/store/admin.html']]]
  ]}
 ];
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var COL={pub:['#3d6b4a','#e8f0e2'],daily:['#a8853a','#f6eeda'],ritual:['#6b4a8a','#efe8f5'],admin:['#a3523a','#f7e9e3'],tools:['#2f7a80','#e2f1f1'],tech:['#46557f','#e7eaf3'],other:['#7a7466','#efece4']};
-var NUM=['壹','貳','參','肆','伍','陸','柒'];
 var nav='',h='';
 SECS.forEach(function(s,n){
   var c=COL[s.id]||COL.daily, st='--c:'+c[0]+';--cs:'+c[1];
   nav+='<a href="#'+s.id+'" style="'+st+'">'+esc(s.t)+'</a>';
   h+='<section id="'+s.id+'" style="'+st+'"><div class="hd"><div class="no" style="background-image:url(img/ic_'+s.id+'.jpg)"></div><div><h2>'+esc(s.t)+'</h2><p class="note">'+esc(s.n)+'</p></div><div class="cnt">'+s.items.length+' 個</div></div><div class="items">';
   s.items.forEach(function(i){
-    h+='<a class="item" href="'+esc(i[3])+'" target="_blank" rel="noopener"><div class="ic">'+i[0]+'</div><div class="tx"><b>'+esc(i[1])+(i[4]?'<span class="tag '+i[4]+'">'+esc(i[5])+'</span>':'')+'</b><small>'+esc(i[2])+'</small>'+(i[6]?'<em>'+esc(i[6])+'</em>':'')+'</div><div class="go">›</div></a>';
+    h+='<div class="item"><a class="main" href="'+esc(i[3])+'" target="_blank" rel="noopener"><div class="ic">'+i[0]+'</div><div class="tx"><b>'+esc(i[1])+(i[4]?'<span class="tag '+i[4]+'">'+esc(i[5])+'</span>':'')+'</b><small>'+esc(i[2])+'</small>'+(i[6]?'<em>'+esc(i[6])+'</em>':'')+'</div><div class="go">›</div></a>'+(i[7]?'<div class="sub">'+i[7].map(function(c){return '<a href="'+esc(c[1])+'" target="_blank" rel="noopener">'+esc(c[0])+' ›</a>';}).join('')+'</div>':'')+'</div>';
   });
   h+='</div></section>';
 });
