@@ -15,7 +15,7 @@
 .bsheet .step{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin:6px 0}
 .bsheet .step i{font-style:normal;background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
 .billst{margin-top:12px;border-radius:14px;padding:14px;line-height:1.55;background:#fff;border:2px solid var(--green)}
-.billst.wait{border-color:var(--orange);background:#fffaf0}.billst.bad{border-color:var(--gray)}
+.billst.gift{border-color:#e7b6c6;background:#fff7fa}.billst.wait{border-color:var(--orange);background:#fffaf0}.billst.bad{border-color:var(--gray)}
 .billst h4{margin:0;font-size:17px}.billst .amt{font-size:30px;font-weight:900;color:var(--green);margin:2px 0}.billst.wait .amt{color:var(--orange)}
 .billst small{display:block;color:var(--sub);font-size:13px}.billst .btn{margin-top:10px}
 .billst .fill{background:var(--bg);border-radius:12px;padding:4px 12px;margin-top:10px}
@@ -199,15 +199,15 @@ let BILL="",BST=null;
 function showBill(st){const on=st&&st.ok.length;{const c=$("canbill");c.textContent="";const all=on&&!st.wait.length;c.className="canbill "+(all?"all":"part")+(on?"":" hidden");if(all){c.appendChild(el("b",null,"🎉 東西都買到了，可以結單囉！"));c.appendChild(el("small",null,"按「我要結單」送出就可以"))}else if(on){c.appendChild(document.createTextNode("已買到的可以先結，待買的之後再結"))}}$("billtop").classList.toggle("hidden",!on);$("billbar").classList.toggle("hidden",!on);document.body.style.paddingBottom=on?"84px":"";
   if(on){$("billtop").textContent="✅ 我要結單 "+money(st.sum);$("bbn").textContent="已買到・可結單 "+st.on+" 件";$("bbs").textContent=money(st.sum);}if(!RLOAD){RLOAD=true;loadReq()}else drawReq()}
 const FN="https://plgrsxtlaznajzqgcuqr.supabase.co/functions/v1/nikki-line";const OA="https://line.me/R/oaMessage/%40807aqyud/?"+encodeURIComponent("綁定");
-let REQ=null,BOUND=false,RLOAD=false,BTOK=(location.hash.match(/b=([A-Za-z0-9]+)/)||[])[1]||"";
+let CPN=false;let REQ=null,BOUND=false,RLOAD=false,BTOK=(location.hash.match(/b=([A-Za-z0-9]+)/)||[])[1]||"";
 try{if(BTOK){sessionStorage.setItem("nk_b",BTOK);history.replaceState(null,"",location.pathname)}else BTOK=sessionStorage.getItem("nk_b")||""}catch(e){}
 async function loadReq(){
-  if(BTOK){const t=BTOK;BTOK="";try{sessionStorage.removeItem("nk_b")}catch(e){}try{const b=await rpc("dg_shop_line_bind",{p_name:NAME,p_pin:PIN,p_token:t});if(b.s==="ok"){alert("✅ 已開啟官方 LINE 通知，之後結單的付款連結會直接傳給你")}else if(b.s==="expired"){alert("這個綁定連結過期了，請回官方 LINE 再打一次「綁定」")}}catch(e){}}
-  try{const r=await rpc("dg_shop_bill_status",{p_name:NAME,p_pin:PIN});REQ=r.s==="ok"?r.req:null;BOUND=!!r.bound}catch(e){}drawReq()}
+  if(BTOK){const t=BTOK;BTOK="";try{sessionStorage.removeItem("nk_b")}catch(e){}try{const b=await rpc("dg_shop_line_bind",{p_name:NAME,p_pin:PIN,p_token:t});if(b.s==="ok"){alert(b.coupon?"✅ 綁定完成！送你一張免運券 🎟，結單時會自動帶上。之後付款連結也會直接傳到你的 LINE":"✅ 已開啟官方 LINE 通知，之後結單的付款連結會直接傳給你")}else if(b.s==="expired"){alert("這個綁定連結過期了，請回官方 LINE 再打一次「綁定」")}}catch(e){}}
+  try{const r=await rpc("dg_shop_bill_status",{p_name:NAME,p_pin:PIN});REQ=r.s==="ok"?r.req:null;BOUND=!!r.bound;CPN=!!r.coupon}catch(e){}drawReq()}
 function cpBtn(v){const b=el("button",null,"複製");b.onclick=async()=>{try{await navigator.clipboard.writeText(String(v));b.textContent="已複製"}catch(e){b.textContent="請長按"}};return b}
-function bindBox(c){if(BOUND){c.appendChild(el("div","okline","✓ 付款連結也會傳到你的官方 LINE"))}else{const a=el("a","btn ghost","🔔 用官方 LINE 通知我");a.href=OA;a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";c.appendChild(a);c.appendChild(el("small",null,"會打開 LINE，直接按送出，再點回傳的連結就好"))}}
+function bindBox(c){if(BOUND){c.appendChild(el("div","okline","✓ 付款連結也會傳到你的官方 LINE"));if(CPN)c.appendChild(el("div","okline","🎟 你有 1 張免運券，結單時 Jacky 會幫你用上"))}else{const a=el("a","btn ghost","🎁 綁定官方 LINE，送免運券一張");a.href=OA;a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";c.appendChild(a);c.appendChild(el("small",null,"會打開 LINE，直接按送出，再點回傳的連結就好"))}}
 function drawReq(){const c=$("billst");if(!c)return;c.textContent="";const q=REQ;const lock=q&&(q.status==="待開"||(q.status==="已開"&&q.same&&q.grp===G));
-  if(!q){c.className="billst hidden"}
+  if(!q){if(BOUND&&!CPN){c.className="billst hidden"}else{c.className="billst gift";c.appendChild(el("h4",null,BOUND?"🎟 你有 1 張免運券":"🎁 加好友禮：免運券一張"));c.appendChild(el("small",null,BOUND?"結單時 Jacky 會幫你用上，不用另外說。":"綁定官方 LINE 就送，結單的付款連結也會直接傳給你。"));if(!BOUND)bindBox(c)}}
   else if(q.status==="待開"){c.className="billst wait";c.appendChild(el("h4",null,"📨 已送出結單（編號 "+q.id+"）"));c.appendChild(el("div","amt",money(q.amount)));c.appendChild(el("small",null,"共 "+q.n+" 件・"+q.at+" 送出。Jacky 確認運費後，付款連結會出現在這裡。"));bindBox(c)}
   else if(q.status==="已開"){c.className="billst";c.appendChild(el("h4",null,"✅ 可以付款了（結單 "+q.id+"）"));c.appendChild(el("div","amt",money(q.total)));c.appendChild(el("small",null,"商品 "+money(q.amount)+(q.ship?"＋運費 "+money(q.ship):"（免運）")+"・共 "+q.n+" 件"));
     const a=el("a","btn ok","去賣貨便付款 ›");a.href=q.link;a.target="_blank";a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";c.appendChild(a);

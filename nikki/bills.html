@@ -13,7 +13,7 @@
 .rq .it div{flex:1;min-width:0}.rq .it em{font-style:normal;flex:none;font-weight:700}
 .rq .tip{background:#fff7e8;color:#a45c00;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px;font-weight:700}
 .rq .two{display:flex;gap:8px;margin-top:10px}.rq .two button{flex:1;margin:0;padding:14px 6px;font-size:16px;color:#fff;background:var(--green)}
-.rq .two button.free{background:var(--blue)}.rq .two button small{display:block;font-size:12px;font-weight:400;opacity:.9}
+.rq .two button.free{background:var(--blue)}.rq .two button.cpn{background:#c9507e}.rq .two button small{display:block;font-size:12px;font-weight:400;opacity:.9}
 .rq .x{background:none;color:var(--gray);font-size:13px;padding:8px 0 0;width:100%;text-align:center}
 .rq pre{background:var(--bg);border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;word-break:break-all;margin:10px 0 0;max-height:40vh;overflow:auto}
 .rq .res{font-weight:800;font-size:15px;margin-top:10px}.rq .res.ok{color:var(--green)}.rq .res.no{color:var(--orange)}
@@ -47,14 +47,14 @@ function result(box,msg,p){const ok=p&&p.s==="ok";box.appendChild(el("div","res 
   const pre=el("pre");pre.textContent=msg;box.appendChild(pre);box.appendChild(copyBtn(msg))}
 function todoCard(r){const c=el("div","rq");const h=el("div","hd");h.appendChild(el("b",null,r.name));h.appendChild(el("span",null,money(r.amount)));c.appendChild(h);
   c.appendChild(el("div","meta","結單 "+r.id+"｜"+r.at+" 送出｜"+(r.grp||"")+"｜共 "+r.n+" 件"+(r.bound?"｜已綁定官方 LINE":"")));c.appendChild(items(r));
-  const tips=[];if(r.newc)tips.push("新客人（沒有訂單紀錄）→ 你的規則是含運費");if(r.ch)tips.push("有 CHANEL 唇釉 → 你的規則是含運費");if(tips.length)c.appendChild(el("div","tip","⚠ "+tips.join("；")));
-  const two=el("div","two");const mk=(cls,t,sub,ship)=>{const b=el("button",cls,t);b.appendChild(el("small",null,sub));b.onclick=async()=>{two.querySelectorAll("button").forEach(x=>x.disabled=true);
-    try{const o=await rpc("dg_admin_bill_open",{p_key:K,p_id:r.id,p_ship:ship});if(o.s!=="ok")throw new Error(o.s==="gone"?"這張已經處理過了，請重新整理":"沒有成功，請重新整理再試");
+  const tips=[];if(r.newc)tips.push("新客人（沒有訂單紀錄）→ 你的規則是含運費");if(r.ch)tips.push("有 CHANEL 唇釉 → 你的規則是含運費");if(r.cp)tips.push("🎟 這位有一張加好友免運券還沒用；要讓他用就按「用免運券」");if(tips.length)c.appendChild(el("div","tip","⚠ "+tips.join("；")));
+  const two=el("div","two");const mk=(cls,t,sub,ship,cpn)=>{const b=el("button",cls,t);b.appendChild(el("small",null,sub));b.onclick=async()=>{two.querySelectorAll("button").forEach(x=>x.disabled=true);
+    try{const o=await rpc("dg_admin_bill_open",{p_key:K,p_id:r.id,p_ship:ship,p_coupon:!!cpn});if(o.s!=="ok")throw new Error(o.s==="gone"?"這張已經處理過了，請重新整理":"沒有成功，請重新整理再試");
       two.remove();x.remove();const p=o.bound?await push(r.id):{s:"nobind"};result(c,o.msg,p)}catch(e){alert(e.message);two.querySelectorAll("button").forEach(x=>x.disabled=false)}};two.appendChild(b)};
-  mk("","含運費","收 "+money(r.amount+38),38);mk("free","免運","收 "+money(r.amount),0);c.appendChild(two);
+  mk("","含運費","收 "+money(r.amount+38),38);mk("free","免運","收 "+money(r.amount),0);if(r.cp)mk("cpn","用免運券","收 "+money(r.amount)+"・券用掉",0,true);c.appendChild(two);
   const x=el("button","x","取消這張（客人會看到沒開成）");x.onclick=async()=>{if(!confirm("確定取消「"+r.name+"」這張結單？"))return;const o=await rpc("dg_admin_bill_done",{p_key:K,p_id:r.id,p_status:"沒開成",p_link:null,p_spec:null,p_note:"Jacky 取消了這張。"});if(o.s==="ok")c.remove()};c.appendChild(x);return c}
 function doneRow(r){const d=el("details","old");const s=el("summary");s.appendChild(el("b",null,r.name+"　"+(r.status==="已開"?money(r.amount+(r.ship||0)):"已取消")));s.appendChild(el("span",null,(r.done||"")+(r.status==="已開"?(r.pushed?"・LINE 已傳":"・沒傳 LINE"):"")));d.appendChild(s);
-  const i=el("div","in rq");i.style.padding="0";i.appendChild(el("div","meta","結單 "+r.id+"｜"+(r.ship?"含運費 $"+r.ship:"免運")+"｜共 "+r.n+" 件"));
+  const i=el("div","in rq");i.style.padding="0";i.appendChild(el("div","meta","結單 "+r.id+"｜"+(r.ship?"含運費 $"+r.ship:(r.used_coupon?"用免運券":"免運"))+"｜共 "+r.n+" 件"));
   if(r.msg){const pre=el("pre");pre.textContent=r.msg;i.appendChild(pre);i.appendChild(copyBtn(r.msg));
     if(r.bound){const b=el("button","btn ghost",r.pushed?"用官方 LINE 再傳一次":"用官方 LINE 傳給客人");b.onclick=async()=>{b.disabled=true;const p=await push(r.id);b.textContent=p.s==="ok"?"✓ 已傳":"沒傳成功，請用複製的";};i.appendChild(b)}}
   d.appendChild(i);return d}
