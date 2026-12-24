@@ -187,7 +187,7 @@ h1 .sub::before{content:"";width:18px;height:1px;background:var(--gold);}
 }
 .card:hover .seal{background:var(--accent);color:#fff;box-shadow:none;}
 .card .name{font-family:'Noto Serif TC',serif;font-weight:700;font-size:var(--fs-card-title);letter-spacing:.04em;line-height:1.4;}
-.card .desc{color:var(--text-dim);font-size:.82em;line-height:1.55;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card .desc{color:var(--text-dim);font-size:.82em;line-height:1.55;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .card .foot{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .card .kind{font-size:11px;letter-spacing:.12em;color:var(--text-faint);}
 .card .go{
@@ -1422,7 +1422,7 @@ function makeCard(item, zoneKey, ci, ii){
     el = document.createElement("div");
     el.className = "is-cal"; el.tabIndex = 0;
     const nx = upcoming(zoneKey, 60)[0];
-    const sub = nx ? `下一個：<span style="display:inline-block;max-width:100%"><b>${dateLabel(nx).replace(/（.）/g,"")}</b> ${esc(evLook(nx).label)}</span>` : esc(item.desc || "出單・法會・課程時間");
+    const sub = nx ? `<span style="white-space:nowrap">下一個：</span><span style="display:inline-block;max-width:100%"><b>${dateLabel(nx).replace(/（.）/g,"")}</b> ${esc(evLook(nx).label)}</span>` : esc(item.desc || "出單・法會・課程時間");
     el.innerHTML = `<span class="seal">曆</span>
                     <span class="name">${esc(item.name || "行事曆")}</span>
                     <span class="desc">${sub}</span>
