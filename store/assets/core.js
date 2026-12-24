@@ -172,8 +172,22 @@
     return `【${s.name || '妮琪 Nikki'} 訂單】${o.no}\n${o.name}　${o.phone}\n` + o.items.map((x, i) => `${i + 1}. ${x.t}（${x.n}）${money(x.p)} × ${x.q}`).join('\n') +
       `\n商品小計 ${money(o.sub)}` + (o.disc ? `\n滿額折扣（${fold(o.pct)}）−${money(o.disc)}` : '') + `\n運費 ${o.ship ? money(o.ship) : '免運' + (o.free_by ? `（${o.free_by}優惠）` : '')}\n取貨時付 ${money(o.total)}`;
   }
+  /* 下單後怎麼結帳：設定裡有 pay_url（賣貨便固定的「便利自填單」）→ 客人自己到賣貨便下單，不用等店家開連結；
+     沒有 pay_url → 原本的做法：加 LINE 傳明細，店家開賣貨便連結。個別訂單後台有填連結時，查訂單頁會顯示那一條。 */
+  const payName = o => (o.no + ' ' + String(o.name || '').replace(/[&()=;'"<>\\,]/g, ' ').replace(/\s+/g, ' ')).trim().slice(0, 40);
   function sendHtml(s, o) {
     const lu = lineUrl(s), f = freeAt(s), ship = o && o.ship === 0 ? '這張單免運' : `運費 ${money(+s.ship_fee || 0)}${f ? `（滿 ${money(f)} 免運）` : ''}`;
+    if (s.pay_url) return `<ol class="steps"><li><div><b>按橘色按鈕，打開 7-11 賣貨便</b><span>訂單編號會先幫你複製好。</span></div></li>
+      <li><div><b>照下面的表填三格</b><span>商品名稱長按貼上，單價和數量自己打。</span></div></li>
+      <li><div><b>選取貨門市，送出</b><span>貨到門市會收到簡訊，取貨時付 ${money(o.total)}。</span></div></li></ol>
+      <dl class="payfill"><dt>商品名稱</dt><dd><b>${esc(payName(o))}</b><button type="button" class="cp" data-cp="${esc(payName(o))}">複製</button></dd>
+        <dt>單價</dt><dd><b class="num">${+o.total}</b><button type="button" class="cp" data-cp="${+o.total}">複製</button></dd>
+        <dt>數量</dt><dd><b class="num">1</b></dd></dl>
+      <div style="display:grid;gap:12px;margin-top:14px"><a class="btn pri block" id="opay" href="${esc(s.pay_url)}" target="_blank" rel="noopener">複製訂單編號，去賣貨便下單</a>
+      <p class="muted small">金額已經含運費，賣貨便不會再另外加。已經在賣貨便下過單，就不用再下一次。</p>
+      ${lu ? `<a class="btn block" href="${esc(lu)}" target="_blank" rel="noopener">有問題，加 LINE 問我們</a>` : ''}</div>
+      <details class="acc" style="margin-top:14px"><summary>訂單明細</summary><div class="in"><div class="otext">${esc(orderText(s, o))}</div>
+      <button type="button" class="btn block" id="ocopy" style="margin-top:10px">複製訂單明細</button></div></details>`;
     return `<ol class="steps"><li><div><b>${lu ? '按綠色按鈕' : '複製訂單明細'}</b><span>${lu ? '明細會自動複製好，並打開我們的 LINE。' : '按下面的按鈕，整段文字就複製好了。'}</span></div></li>
       <li><div><b>加好友，貼上傳給我們</b><span>在 LINE 聊天室長按、貼上、送出。</span></div></li>
       <li><div><b>收賣貨便連結下單</b><span>我們開 7-11 賣貨便給你，${ship}，取貨時付款。</span></div></li></ol>
@@ -183,14 +197,17 @@
       ${lu && s.line_id ? `<p class="muted small" style="margin-top:10px">按鈕打不開的話，在 LINE 搜尋 ID：<b>${esc(s.line_id)}</b></p>` : ''}`;
   }
   function sendBind(s, o) {
-    const b = $('#ocopy'), l = $('#oline'), txt = orderText(s, o);
-    if (b) b.onclick = async () => { const ok = await copy(txt); toast(ok ? '已複製，到 LINE 貼上就可以了' : '複製失敗，請長按文字自己複製'); };
+    const b = $('#ocopy'), l = $('#oline'), p = $('#opay'), txt = orderText(s, o);
+    if (b) b.onclick = async () => { const ok = await copy(txt); toast(ok ? (p ? '已複製訂單明細' : '已複製，到 LINE 貼上就可以了') : '複製失敗，請長按文字自己複製'); };
     if (l) l.onclick = () => { copy(txt).then(ok => toast(ok ? '明細已複製，到 LINE 貼上傳給我們' : '沒複製成功，請回來按「只複製明細」', 4000)); };
+    if (p) p.onclick = () => { copy(payName(o)).then(ok => toast(ok ? '訂單編號複製好了，到賣貨便的商品名稱長按貼上' : '沒複製成功，請回來按「複製」', 4500)); };
+    $$('.payfill .cp').forEach(c => c.onclick = async () => toast((await copy(c.dataset.cp)) ? '已複製' : '複製失敗，請自己打'));
   }
 
   /* 頁首、頁尾、底部導覽 */
   async function mount(active) {
     const s = await site().catch(() => ({}));
+    $$('[data-flow]').forEach(e => { e.hidden = (e.dataset.flow === 'pay') !== !!s.pay_url; });   // 「怎麼買」的步驟：有固定付款連結和沒有的兩種寫法
     const name = s.name || '妮琪 Nikki';
     const [zh, en] = name.includes(' ') ? [name.split(' ')[0], name.split(' ').slice(1).join(' ')] : [name, ''];
     const P = promos(s), f = freeAt(s), firstDisc = P.find(p => p.pct < 100), pk = perk(s);
@@ -229,5 +246,5 @@
     if (e.target.matches && e.target.matches('input.inp,textarea.inp')) setTimeout(() => { try { e.target.closest('.fld,.search,div').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 280);
   });
 
-  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, packCart, unpackCart, PACK_MAX, vLabel, vImg, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, perk, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
+  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, packCart, unpackCart, PACK_MAX, vLabel, vImg, payName, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, perk, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
 })();

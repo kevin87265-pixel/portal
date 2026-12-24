@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 <style>
 .atabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
 .atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2);white-space:nowrap;padding:0}
@@ -79,7 +79,8 @@ body{padding-bottom:30px}
     <section id="t-settings" hidden><div id="sbox"></div></section>
   </div>
 </main>
-<script src="assets/core.js?v=15"></script>
+<script src="assets/core.js?v=16"></script>
+<script src="assets/ship.js?v=16"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, store, toast, copy, thumb, CATS, half } = ST;
@@ -91,7 +92,8 @@ body{padding-bottom:30px}
   const first = await call('st_admin_orders', { p_status: null, p_q: null }).catch(e => ({ s: 'err', m: e.message }));
   if (first.s !== 'ok') { $('#gate').innerHTML = first.s === 'no' ? '<b>這個連結打不開後台</b>請用 Claude 給你的後台連結再開一次。' : '<b>讀取失敗</b>' + esc(first.m || ''); return; }
   $('#gate').hidden = true; $('#app').hidden = false; O = first; S = await rpc('st_site') || {};
-  const ST_NAME = { new: '待開連結', link: '已給連結', placed: '已下單', shipped: '已寄出', done: '完成', cancel: '取消' };
+  const newName = () => S.pay_url ? '等客人下單' : '待開連結';   // 有固定付款連結時，新單是在等客人自己到賣貨便下單
+  const ST_NAME = { new: newName(), link: '已給連結', placed: '已下單', shipped: '已寄出', done: '完成', cancel: '取消' };
   const base = new URL('.', location.href).href;
 
   /* 管道名稱（成效分頁和訂單明細共用） */
@@ -118,7 +120,8 @@ body{padding-bottom:30px}
           <div class="fld"><label>給客人的話<small>選填，會顯示在查訂單</small></label><input class="inp" data-f="msg" type="text" value="${esc(o.msg || '')}"></div>
           <div class="fld"><label>配送編號<small>選填</small></label><input class="inp" data-f="code" type="text" value="${esc(o.code || '')}"></div>
           <div class="fld"><label>自己的備註<small>客人看不到</small></label><input class="inp" data-f="memo" type="text" value="${esc(o.memo || '')}"></div>
-          <div class="btnrow"><button class="btn pri sm" data-act="save" data-to="${o.status === 'new' ? 'link' : o.status}">${o.status === 'new' ? '存好，改成「已給連結」' : '儲存'}</button><button class="btn sm" data-act="copy">複製給客人的訊息</button></div>
+          <div class="btnrow"><button class="btn pri sm" data-act="save" data-to="${o.status === 'new' ? 'link' : o.status}">${o.status === 'new' ? '存好，改成「已給連結」' : '儲存'}</button><button class="btn sm" data-act="copy">複製給客人的訊息</button><button class="btn sm" data-act="ship">出貨明細</button></div>
+          ${S.pay_url && o.status === 'new' ? `<p class="small muted">客人會自己到賣貨便下單。賣貨便有這張單（商品名稱有 ${esc(o.no)}、金額 ${money(o.total)}）就按下面的「已下單」。要另外開連結給他，才填上面的賣貨便連結。</p>` : ''}
           <div><p class="small muted" style="margin-bottom:6px">改狀態（現在：${ST_NAME[o.status]}）</p><div class="btnrow">${Object.keys(ST_NAME).filter(k => k !== o.status).map(k => `<button class="btn sm" data-act="st" data-to="${k}">${k === 'cancel' ? '取消訂單' : ST_NAME[k]}</button>`).join('')}</div></div>
         </div></div></details>`).join('') : `<div class="empty"><b>${ost === 'new' ? '沒有要處理的新訂單' : '這裡沒有訂單'}</b>${kw ? '換個關鍵字試試。' : ''}</div>`;
     const tests = O.orders.filter(o => o.test).length;
@@ -130,6 +133,7 @@ body{padding-bottom:30px}
   $('#olist').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-no]'); if (d) d.open ? openNo.add(d.dataset.no) : openNo.delete(d.dataset.no); }, true);
   $('#olist').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const d = b.closest('[data-no]'), no = d.dataset.no, o = O.orders.find(x => x.no === no);
+    if (b.dataset.act === 'ship') { STSHIP.open(o); return; }
     const val = f => d.querySelector(`[data-f="${f}"]`).value.trim();
     if (b.dataset.act === 'copy') { const m = custMsg({ ...o, mhb: val('mhb') || o.mhb }); toast((await copy(m)) ? '已複製，可以直接貼給客人' : '複製失敗'); return; }
     const p = { mhb: val('mhb'), msg: val('msg'), code: val('code'), memo: val('memo') };
@@ -226,7 +230,7 @@ body{padding-bottom:30px}
   });
 
   /* ── 設定 ── */
-  const G = [['基本', [['name', '店名'], ['notice', '最上面的公告', '沒有就留空']]], ['運費與出貨', [['ship_fee', '運費（每張訂單）', '數字，例如 38'], ['free_ship_at', '滿多少免運', '不做免運就留空'], ['ship_days', '出貨時間說明', '例如：下單後 1–2 個工作天出貨'], ['reply_time', '多久開好取貨連結', '例如：通常當天開好']]],
+  const G = [['基本', [['name', '店名'], ['notice', '最上面的公告', '沒有就留空']]], ['運費與出貨', [['ship_fee', '運費（每張訂單）', '數字，例如 38'], ['free_ship_at', '滿多少免運', '不做免運就留空'], ['ship_days', '出貨時間說明', '例如：下單後 1–2 個工作天出貨'], ['reply_time', '多久開好取貨連結', '例如：通常當天開好']]], ['賣貨便付款（客人自己下單）', [['pay_url', '賣貨便付款連結', '留空就改回：客人加 LINE、由你開連結']]],
     ['滿額折扣（看商品小計，系統自動算）', [['d1_at', '第一級：商品滿多少', '例如 299'], ['d1_pct', '第一級：打幾折', '95 就是 95 折'], ['d2_at', '第二級：商品滿多少', '沒有就留空'], ['d2_pct', '第二級：打幾折'], ['d3_at', '第三級：商品滿多少', '沒有就留空'], ['d3_pct', '第三級：打幾折']]], ['聯絡方式', [['line_id', 'LINE ID', '客人結帳後要加的 LINE'], ['line_url', 'LINE 加好友連結', '有填 ID 就可以留空'], ['phone', '客服電話'], ['email', '客服信箱'], ['hours', '服務時間']]], ['商家資訊（法規要求公開）', [['company', '公司或商號名稱'], ['owner', '負責人'], ['tax_id', '統一編號'], ['address', '營業地址']]]];
   const NEED = [['company', '公司或商號名稱'], ['owner', '負責人'], ['phone', '客服電話'], ['email', '客服信箱'], ['address', '營業地址']];
   const SV = k => { const m = k.match(/^d(\d)_(at|pct)$/); if (m) { const t = (S.discounts || [])[m[1] - 1]; return t ? t[m[2]] : ''; } return S[k] ?? ''; };
@@ -235,15 +239,28 @@ body{padding-bottom:30px}
     $('#sbox').innerHTML = `<div class="box" style="margin-bottom:10px"><h2>${S.open ? '已正式開站' : '現在是測試中'}</h2>
       ${S.open ? '<p class="muted" style="font-size:15px">客人下的單都是正式訂單。</p>' : `<p class="muted" style="font-size:15px">官網最上面會顯示「網站測試中」，下的單都算測試單。</p>${miss.length ? `<p style="margin-top:8px;font-size:15px"><b>開站前還要填：</b></p><ul class="todo">${miss.map(m => `<li>${m[1]}</li>`).join('')}</ul><p class="small muted" style="margin-top:6px">法規規定網路賣東西要公開這幾項。</p>` : ''}`}
       <button class="btn ${S.open ? '' : 'pri'} sm" id="openBtn" style="margin-top:10px" ${!S.open && miss.length ? 'disabled' : ''}>${S.open ? '改回測試中' : '正式開站'}</button></div>` +
-      G.map(([g, fs], i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${g}</summary><div class="in"><div class="form">${fs.map(([k, l, ph]) => `<div class="fld"><label>${l}</label><input class="inp" data-sf="${k}" type="text" value="${esc(SV(k))}" placeholder="${esc(ph || '')}"></div>`).join('')}<button class="btn pri sm" data-save style="justify-self:start">儲存這一區</button></div></div></details>`).join('');
+      G.map(([g, fs], i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${g}</summary><div class="in"><div class="form">${fs.map(([k, l, ph]) => `<div class="fld"><label>${l}</label><input class="inp" data-sf="${k}" type="text" value="${esc(SV(k))}" placeholder="${esc(ph || '')}"></div>`).join('')}<button class="btn pri sm" data-save style="justify-self:start">儲存這一區</button></div></div></details>`).join('') +
+      `<details class="acc"><summary>員工出貨頁</summary><div class="in"><p class="muted" style="font-size:15px">給員工看要出貨的訂單和出貨明細，可以標「已寄出」、填配送編號。看不到客人手機，也不能改價錢和設定。</p>
+        <div class="btnrow" style="margin-top:10px"><button class="btn pri sm" id="staffCopy">複製員工連結</button><a class="btn sm" href="${esc(base + 'staff.html#k=' + encodeURIComponent(KEY))}" target="_blank" rel="noopener">自己打開看看</a><button class="btn sm" id="staffNew">換新連結</button></div>
+        <p class="small muted" style="margin-top:8px">員工離職或連結流出去時按「換新連結」，舊的馬上不能用。</p></div></details>`;
   }
   $('#sbox').addEventListener('click', async e => {
     if (e.target.id === 'openBtn') { const r = await call('st_admin_settings_set', { p: { open: !S.open } }); if (r.s === 'ok') { S = r.data; toast(S.open ? '已正式開站' : '已改回測試中'); try { sessionStorage.removeItem('st_site'); } catch (x) { } drawSettings(); } return; }
+    if (e.target.id === 'staffCopy' || e.target.id === 'staffNew') {
+      const renew = e.target.id === 'staffNew'; if (renew && !e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '再按一次，舊連結就失效'; return; }
+      const rnd = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', u = crypto.getRandomValues(new Uint8Array(24)); return [...u].map(x => A[x % A.length]).join(''); };
+      let r = await call('st_admin_staff', renew ? { p_new: rnd() } : {}).catch(() => null);
+      if (r && r.s === 'ok' && !r.key) r = await call('st_admin_staff', { p_new: rnd() }).catch(() => null);
+      if (!r || r.s !== 'ok' || !r.key) { toast('沒有成功，請再試一次'); return; }
+      toast((await copy(base + 'staff.html#k=' + r.key)) ? (renew ? '換好了，新連結已複製' : '員工連結已複製，貼給員工就可以了') : '複製失敗，請再按一次', 3200);
+      if (renew) { e.target.textContent = '換新連結'; delete e.target.dataset.sure; }
+      return;
+    }
     const b = e.target.closest('[data-save]'); if (!b) return; const p = {};
     $$('[data-sf]', b.closest('.form')).forEach(i => { let v = i.value.trim(); if (['ship_fee', 'free_ship_at'].includes(i.dataset.sf) || /^d\d_/.test(i.dataset.sf)) { v = half(v).replace(/[^\d]/g, ''); v = v === '' ? null : +v; } p[i.dataset.sf] = v === '' ? null : v; });
     if ('d1_at' in p) { p.discounts = [1, 2, 3].map(n => ({ at: p['d' + n + '_at'], pct: p['d' + n + '_pct'] })).filter(t => t.at > 0 && t.pct >= 1 && t.pct <= 99).sort((a, b) => a.at - b.at); [1, 2, 3].forEach(n => { delete p['d' + n + '_at']; delete p['d' + n + '_pct']; }); }
     const r = await call('st_admin_settings_set', { p }).catch(() => null);
-    if (r && r.s === 'ok') { S = r.data; toast('已儲存'); try { sessionStorage.removeItem('st_site'); } catch (x) { } const open = $$('#sbox details').map(d => d.open); drawSettings(); $$('#sbox details').forEach((d, i) => d.open = open[i]); } else toast('儲存失敗，請再試一次');
+    if (r && r.s === 'ok') { S = r.data; ST_NAME.new = newName(); toast('已儲存'); try { sessionStorage.removeItem('st_site'); } catch (x) { } const open = $$('#sbox details').map(d => d.open); drawSettings(); $$('#sbox details').forEach((d, i) => d.open = open[i]); } else toast('儲存失敗，請再試一次');
   });
 
   /* ── 分頁 ── */

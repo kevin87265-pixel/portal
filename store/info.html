@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -20,9 +20,10 @@
     <ol class="steps">
       <li><div><b>選商品，加入購物車</b><span>一步一步點款式、顏色、尺寸。要買別的顏色或尺寸，加入後再選一次。</span></div></li>
       <li><div><b>填姓名、手機，送出訂單</b><span>不用註冊，這時候也不用付款。</span></div></li>
-      <li><div><b>加 LINE，把訂單明細傳給我們</b><span>送出訂單後會給你一段明細，複製貼到 LINE 就好。</span></div></li>
-      <li><div><b>收 7-11 賣貨便連結</b><span>我們確認有貨後，用 LINE 把連結傳給你。<span data-s="reply"></span></span></div></li>
-      <li><div><b>點連結選取貨門市</b><span>連結會開啟 7-11 賣貨便，選門市後送出。</span></div></li>
+      <li data-flow="line"><div><b>加 LINE，把訂單明細傳給我們</b><span>送出訂單後會給你一段明細，複製貼到 LINE 就好。</span></div></li>
+      <li data-flow="line"><div><b>收 7-11 賣貨便連結</b><span>我們確認有貨後，用 LINE 把連結傳給你。<span data-s="reply"></span></span></div></li>
+      <li data-flow="line"><div><b>點連結選取貨門市</b><span>連結會開啟 7-11 賣貨便，選門市後送出。</span></div></li>
+      <li data-flow="pay" hidden><div><b>到 7-11 賣貨便下單</b><span>送出訂單後，畫面會給你賣貨便的連結，和要填的訂單編號、金額。照著填好，選取貨門市後送出。</span></div></li>
       <li><div><b>到門市取貨、付款</b><span>貨到門市會收到 7-11 的簡訊，取貨時付款。</span></div></li>
     </ol>
     <p style="margin-top:14px" id="together"><b>跟朋友一起買：</b>想合在一起算折扣，可以合成一張單。朋友在自己手機選好，到購物車按「傳給朋友」，用 LINE 把連結傳給要結帳的人；結帳的人點開連結，按「加進我的購物車」就合在一起了。訂單只有一張，由下單的人取貨、付款，退換貨也由下單的人跟我們聯絡。</p>
@@ -79,7 +80,7 @@
   <details class="acc" id="contact"><summary>聯絡我們</summary><div class="in"><div id="ct"><p class="muted">聯絡方式整理中。</p></div></div></details>
   </div>
 </main>
-<script src="assets/core.js?v=15"></script>
+<script src="assets/core.js?v=16"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, mount } = ST;

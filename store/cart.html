@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -17,7 +17,7 @@
   <div id="gift" hidden></div>
   <div id="view" style="margin-top:12px"><div class="empty">讀取中…</div></div>
 </main>
-<script src="assets/core.js?v=15"></script>
+<script src="assets/core.js?v=16"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, cart, store, mount, toast, copy, half, IC } = ST;
@@ -140,7 +140,7 @@
             <div class="fld"><label for="line">LINE ID<small>選填，方便我們聯絡</small></label><input class="inp" id="line" type="text" maxlength="60" autocapitalize="off" value="${esc(me.line || '')}"></div>
             <div class="fld"><label for="note">備註<small>選填</small></label><textarea class="inp" id="note" maxlength="300"></textarea></div>
             <label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>我已經看過並同意<a href="info.html#terms" target="_blank">服務條款</a>、<a href="info.html#return" target="_blank">退換貨規定</a>和<a href="info.html#privacy" target="_blank">隱私權政策</a>。內衣褲、襪子等貼身衣物拆封後不能退換。</span></label>
-            <div class="callout">送出後<b>不用馬上付款</b>。下一步會給你訂單明細，加 LINE 傳給我們，我們就開 7-11 賣貨便連結給你。</div>
+            <div class="callout">送出後<b>不用馬上付款</b>。${s.pay_url ? '下一步照畫面到 7-11 賣貨便下單、選取貨門市，取貨時才付款。' : '下一步會給你訂單明細，加 LINE 傳給我們，我們就開 7-11 賣貨便連結給你。'}</div>
             <div class="fld" id="fErr" hidden><div class="err" id="err"></div></div>
             <button class="btn pri block" id="go" type="submit" ${bad ? 'disabled' : ''}>${bad ? '請先處理上面標紅的商品' : '送出訂單'}</button>
           </form></div></div></div>`;
@@ -178,6 +178,8 @@
     if (r.s === 'ok') {
       store.set('st_me', { name, phone, line: $('#line').value.trim() });
       const hist = store.get('st_orders', []).filter(o => o.no !== r.no); hist.unshift({ no: r.no, phone, at: Date.now() }); store.set('st_orders', hist.slice(0, 10));
+      // 通知店家有新單（自動檢查程式不通知；失敗不影響客人）
+      if (!navigator.webdriver) { try { fetch(ST.CFG.api + '/functions/v1/store-notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ no: r.no }), keepalive: true }).catch(() => { }); } catch (e2) { } }
       cart.clear(); done(r, phone, c, name); return;
     }
     keep();
@@ -192,7 +194,7 @@
       <p class="muted">訂單編號</p><div class="no">${esc(r.no)}</div>
       <p>取貨時付 <b class="num" style="font-size:22px;color:var(--accent)">${money(r.total)}</b></p></div>
       ${s.open ? '' : '<div class="callout warm" style="margin-top:12px">網站還在測試，這張是測試單，不會出貨。</div>'}
-      <div class="box" style="margin-top:12px"><h2>最後一步：把訂單傳給我們</h2>${ST.sendHtml(s, o)}</div>
+      <div class="box" style="margin-top:12px"><h2>${s.pay_url ? '最後一步：到 7-11 賣貨便下單' : '最後一步：把訂單傳給我們'}</h2>${ST.sendHtml(s, o)}</div>
       <a class="btn block" style="margin-top:14px" href="list.html">繼續逛</a>
       <a class="btn block" style="margin-top:10px" href="${esc(homeShare())}" target="_blank" rel="noopener">把官網分享給朋友</a>`;
     ST.sendBind(s, o); window.scrollTo({ top: 0 });

@@ -13,7 +13,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body>
 <main id="main">
@@ -32,14 +32,15 @@
     <section class="sec"><div class="sec-h"><h2>怎麼買</h2><a href="info.html#how">詳細說明</a></div>
       <div class="box"><ol class="steps">
         <li><div><b>選商品、送出訂單</b><span>填姓名和手機就好，不用註冊。</span></div></li>
-        <li><div><b>加 LINE 傳訂單明細</b><span>送出後會給你一段明細，複製貼給我們。</span></div></li>
-        <li><div><b>收 7-11 賣貨便連結</b><span>我們開好連結，用 LINE 傳給你。</span></div></li>
-        <li><div><b>到門市取貨付款</b><span>選好門市，貨到再付款。</span></div></li>
+        <li data-flow="line"><div><b>加 LINE 傳訂單明細</b><span>送出後會給你一段明細，複製貼給我們。</span></div></li>
+        <li data-flow="line"><div><b>收 7-11 賣貨便連結</b><span>我們開好連結，用 LINE 傳給你。</span></div></li>
+        <li data-flow="pay" hidden><div><b>到 7-11 賣貨便下單</b><span>照畫面填訂單編號和金額，選取貨門市。</span></div></li>
+        <li><div><b>到門市取貨付款</b><span>貨到門市會收到簡訊，取貨時付款。</span></div></li>
       </ol></div>
     </section>
   </div>
 </main>
-<script src="assets/core.js?v=15"></script>
+<script src="assets/core.js?v=16"></script>
 <script>
 (async () => {
   const { $, esc, money, card, cats, catIcon, list, mount, promos } = ST;

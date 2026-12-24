@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body>
 <main class="wrap" id="main">
@@ -23,14 +23,14 @@
     <div id="res" style="margin-top:12px"></div>
   </div>
 </main>
-<script src="assets/core.js?v=15"></script>
+<script src="assets/core.js?v=16"></script>
 <script>
 (async () => {
   const { $, esc, money, qs, rpc, store, mount, half, toast, copy } = ST;
   const s = await mount('order');
   const hist = store.get('st_orders', []);
   $('#no').value = qs('no') || (hist[0] && hist[0].no) || ''; $('#phone').value = qs('phone') || (hist[0] && hist[0].phone) || '';
-  const STEPS = [['new', '已收到訂單', '請把訂單明細用 LINE 傳給我們，我們會開 7-11 賣貨便連結給你。'], ['link', '請選取貨門市', '點下面的按鈕到 7-11 賣貨便，選門市後送出。'], ['placed', '備貨中', '已收到你選的門市，正在準備出貨。'], ['shipped', '已寄出', '貨到門市時，7-11 會傳簡訊通知你。'], ['done', '已取貨', '謝謝你，有問題隨時聯絡我們。']];
+  const STEPS = [['new', '已收到訂單', s.pay_url ? '請照下面的說明到 7-11 賣貨便下單、選取貨門市，取貨時才付款。' : '請把訂單明細用 LINE 傳給我們，我們會開 7-11 賣貨便連結給你。'], ['link', '請選取貨門市', '點下面的按鈕到 7-11 賣貨便，選門市後送出。'], ['placed', '備貨中', '已收到你在賣貨便的訂單，正在準備出貨。'], ['shipped', '已寄出', '貨到門市時，7-11 會傳簡訊通知你。'], ['done', '已取貨', '謝謝你，有問題隨時聯絡我們。']];
   const contact = () => [ST.lineUrl(s) && `<a class="btn sm" href="${esc(ST.lineUrl(s))}" target="_blank" rel="noopener">LINE 聯絡我們</a>`, s.phone && `<a class="btn sm" href="tel:${esc(s.phone)}">打電話 ${esc(s.phone)}</a>`].filter(Boolean).join(' ');
   function show(o, phone) { o.phone = phone;
     const idx = STEPS.findIndex(x => x[0] === o.status), cancel = o.status === 'cancel';
@@ -40,7 +40,7 @@
       ${o.msg ? `<div class="callout" style="margin-top:12px"><b>店家留言：</b>${esc(o.msg)}</div>` : ''}
       <ol class="status" style="margin-top:16px">${STEPS.map((x, i) => `<li class="${i < idx ? 'did' : i === idx ? (x[0] === 'done' ? 'did' : 'now') : ''}"><div><b>${x[1]}</b><span>${x[2]}${x[0] === 'shipped' && o.code ? '<br>取貨編號／配送編號：' + esc(o.code) : ''}</span></div></li>`).join('')}</ol>`}
       </div>
-      ${o.status === 'new' ? `<div class="box" style="margin-top:12px"><h2>把訂單傳給我們</h2>${ST.sendHtml(s, o)}</div>` : ''}
+      ${o.status === 'new' ? `<div class="box" style="margin-top:12px"><h2>${s.pay_url ? '到 7-11 賣貨便下單' : '把訂單傳給我們'}</h2>${ST.sendHtml(s, o)}</div>` : ''}
       <div class="cl" style="margin-top:12px">${o.items.map(x => `<div class="ci"><a href="p.html?id=${esc(x.pid)}"><img src="${esc(x.img || '')}" alt="" width="72" height="72"></a><div><div class="t">${esc(x.t)}</div><div class="n">${esc(x.n || '')}</div><div class="ft"><span class="muted small">${money(x.p)} × ${x.q}</span><span class="pp">${money(x.p * x.q)}</span></div></div></div>`).join('')}</div>
       <div class="sumbox" style="margin-top:12px"><div class="r"><span>商品小計</span><span class="num">${money(o.sub)}</span></div>${o.disc ? `<div class="r" style="color:var(--accent-d);font-weight:700"><span>滿額折扣（${ST.fold(o.pct)}）</span><span class="num">−${money(o.disc)}</span></div>` : ''}<div class="r"><span>運費</span><span class="num">${o.ship ? money(o.ship) : '免運'}</span></div><div class="r tot"><span>取貨時付</span><b>${money(o.total)}</b></div>${o.note ? `<div class="small muted">你的備註：${esc(o.note)}</div>` : ''}</div>
       <div class="box" style="margin-top:12px"><h2>要改訂單或有問題</h2><p class="muted" style="font-size:15px">送出後不能自己修改。要改品項、取消或退換貨，請直接聯絡我們，並提供訂單編號。</p><div class="chips" style="margin-top:10px">${contact() || '<a class="btn sm" href="info.html#contact">聯絡方式</a>'}</div></div>`;

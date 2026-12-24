@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>官網出貨頁</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
+<link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css?v=16">
+<style>
+.atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;margin:12px 0}
+.atabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:700;font-size:16px;color:var(--ink2);white-space:nowrap;padding:0}
+.atabs button.on{background:var(--brand);color:#fff}
+.atabs button em{font-style:normal;font:700 13px var(--num);background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;margin-left:5px}
+.osum{display:grid;gap:2px;width:100%}
+.osum .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.osum .l1 b{font-family:var(--num);font-size:17px}
+.osum .l1 span{font:700 17px var(--num);color:var(--accent)}
+.osum .l2{font-size:13.5px;color:var(--ink2);font-weight:400}
+.oi{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.oi img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+.oi b{display:block;line-height:1.3} .oi .n{font-weight:700;color:var(--brand);font-size:15.5px;line-height:1.35} .oi small{color:var(--ink2)}
+.oi .q{font:700 20px var(--num);color:var(--accent)} .oi .q.many{background:var(--warm);border-radius:8px;padding:2px 8px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.amt{font-size:15px;margin:10px 0;line-height:1.6}
+.amt b{font:700 19px var(--num);color:var(--accent)}
+details.acc summary{font-size:16px}
+body{padding-bottom:30px}
+</style>
+</head>
+<body>
+<main class="wrap" id="main" style="max-width:820px">
+  <div class="page-h"><h1>官網出貨頁</h1></div>
+  <div id="gate" class="empty" style="margin-top:14px">讀取中…</div>
+  <div id="app" hidden>
+    <div class="atabs" role="tablist"><button data-tab="wait">等下單<em id="nWait" hidden></em></button><button data-tab="placed" class="on">要出貨<em id="nPlaced" hidden></em></button><button data-tab="shipped">已寄出</button></div>
+    <div class="callout" id="hint" style="margin-bottom:10px"></div>
+    <div id="list"></div>
+    <p class="small muted" style="margin-top:10px">每 60 秒自動更新。這一頁只能看要出貨的訂單，不能改價錢和設定。</p>
+  </div>
+</main>
+<script src="assets/core.js?v=16"></script>
+<script src="assets/ship.js?v=16"></script>
+<script>
+(async () => {
+  const { $, $$, esc, money, rpc, store, toast } = ST;
+  const hk = (location.hash.match(/k=([^&]+)/) || [])[1];
+  if (hk) { store.set('st_staff_key', decodeURIComponent(hk)); history.replaceState(null, '', 'staff.html'); }
+  const KEY = store.get('st_staff_key', '');
+  const call = (fn, a = {}) => rpc(fn, { p_key: KEY, ...a });
+  let L = [], tab = 'placed'; const openNo = new Set();
+  const first = await call('st_staff_orders').catch(e => ({ s: 'err', m: e.message }));
+  if (first.s !== 'ok') { $('#gate').innerHTML = first.s === 'no' ? '<b>這個連結打不開出貨頁</b>請跟老闆要最新的出貨頁連結。' : '<b>讀取失敗</b>' + esc(first.m || ''); return; }
+  $('#gate').hidden = true; $('#app').hidden = false; L = first.orders;
+  const HINT = { wait: '客人送出訂單了，還沒到賣貨便下單。<b>賣貨便有這張單、金額也一樣</b>，才按「賣貨便有單了」。', placed: '這些可以包貨、寄出。寄出後填配送編號，按「已寄出」。', shipped: '最近 14 天寄出的。按錯可以改回「要出貨」。' };
+  const group = o => o.status === 'new' || o.status === 'link' ? 'wait' : o.status;
+  function draw() {
+    const n = { wait: 0, placed: 0, shipped: 0 }; L.forEach(o => n[group(o)]++);
+    $('#nWait').textContent = n.wait || ''; $('#nWait').hidden = !n.wait; $('#nPlaced').textContent = n.placed || ''; $('#nPlaced').hidden = !n.placed;
+    $$('.atabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); $('#hint').innerHTML = HINT[tab];
+    const R = L.filter(o => group(o) === tab);
+    $('#list').innerHTML = R.length ? R.map(o => `<details class="acc" data-no="${esc(o.no)}" ${openNo.has(o.no) ? 'open' : ''}><summary><span class="osum"><span class="l1"><b>${esc(o.no)}</b><span>${money(o.total)}</span></span>
+        <span class="l2">${esc(o.name)}・${o.items.reduce((a, x) => a + x.q, 0)} 件・<span style="white-space:nowrap">${esc(o.at)} 下單</span>${o.test ? ' <span class="tag out">測試單</span>' : ''}</span></span></summary>
+      <div class="in">
+        <div>${o.items.map(x => `<div class="oi"><img src="${esc(x.img || '')}" alt="" loading="lazy"><div><b>${esc(x.t)}</b><div class="n">${esc(x.n || '單一規格')}</div><small>${money(x.p)}${x.sku ? '・貨號 ' + esc(x.sku) : ''}</small></div><span class="q${x.q > 1 ? ' many' : ''}">×${x.q}</span></div>`).join('')}</div>
+        <p class="amt">商品 ${money(o.sub)}${o.disc ? `－折扣 ${money(o.disc)}` : ''}＋運費 ${money(o.ship)}，賣貨便金額要是 <b>${money(o.total)}</b></p>
+        ${o.note ? `<div class="callout warm" style="margin-bottom:10px"><b>客人備註：</b>${esc(o.note)}</div>` : ''}
+        ${tab === 'shipped' && o.code ? `<p class="amt">配送編號：${esc(o.code)}</p>` : ''}
+        <div class="form">
+          ${tab === 'placed' ? `<div class="fld"><label>配送編號<small>選填，客人查訂單看得到</small></label><input class="inp" data-f="code" type="text" value="${esc(o.code || '')}"></div>` : ''}
+          <div class="btnrow">${tab === 'wait' ? '<button class="btn pri sm" data-to="placed">賣貨便有單了，金額對</button>' : tab === 'placed' ? '<button class="btn pri sm" data-to="shipped">已寄出</button><button class="btn sm" data-to="new">改回等下單</button>' : '<button class="btn sm" data-to="placed">改回要出貨</button>'}
+            <button class="btn sm" data-ship>出貨明細</button></div>
+        </div></div></details>`).join('') : `<div class="empty"><b>${tab === 'wait' ? '沒有在等下單的訂單' : tab === 'placed' ? '現在沒有要出貨的訂單' : '最近沒有寄出的訂單'}</b></div>`;
+  }
+  async function load(quiet) { const r = await call('st_staff_orders').catch(() => null); if (r && r.s === 'ok') { L = r.orders; draw(); } else if (!quiet) toast('讀取失敗，請再試一次'); }
+  $('.atabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; draw(); } });
+  $('#list').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-no]'); if (d) d.open ? openNo.add(d.dataset.no) : openNo.delete(d.dataset.no); }, true);
+  $('#list').addEventListener('click', async e => {
+    const d = e.target.closest('[data-no]'); if (!d) return; const o = L.find(x => x.no === d.dataset.no); if (!o) return;
+    if (e.target.closest('[data-ship]')) { STSHIP.open(o); return; }
+    const b = e.target.closest('[data-to]'); if (!b) return;
+    const p = { status: b.dataset.to }, c = d.querySelector('[data-f="code"]'); if (c) p.code = c.value.trim();
+    b.disabled = true; const r = await call('st_staff_set', { p_no: o.no, p }).catch(() => null);
+    toast(r && r.s === 'ok' ? '已儲存' : '儲存失敗，請再試一次'); await load(true);
+  });
+  draw();
+  setInterval(() => { if (!document.hidden && !(document.activeElement && document.activeElement.matches('input,textarea'))) load(true); }, 60000);
+})();
+</script>
+</body>
+</html>
