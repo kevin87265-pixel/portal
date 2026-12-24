@@ -9,14 +9,15 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=14">
+<link rel="stylesheet" href="assets/app.css?v=15">
 </head>
 <body>
 <main class="wrap" id="main">
   <div class="page-h"><h1 id="h1">購物車</h1></div>
+  <div id="gift" hidden></div>
   <div id="view" style="margin-top:12px"><div class="empty">讀取中…</div></div>
 </main>
-<script src="assets/core.js?v=14"></script>
+<script src="assets/core.js?v=15"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, rpc, cart, store, mount, toast, copy, half, IC } = ST;
@@ -34,8 +35,84 @@
     } catch (e) { info = null; }
   }
   const problem = x => { if (info === null) return ''; const i = info[x.v]; if (!i) return '這個規格已經下架，請移除。'; if (!i.in) return '這個規格補貨中，請先移除。'; if (i.max != null && x.q > i.max) return `只剩 ${i.max} 件，請調整數量。`; return ''; };
-  const homeShare = () => ST.lineShare(`我在「${s.name || '妮琪 Nikki'}」挑保暖衣和內衣褲，${ST.promoLine(s, true)}，要不要一起湊？`, ST.shareUrl());
-  const invite = sub => { const P = ST.promos(s); return P.length && sub < P[P.length - 1].at ? `<div class="invite"><span>揪朋友一起買，更快湊到折扣</span><a class="btn line sm" href="${esc(homeShare())}" target="_blank" rel="noopener">分享到 LINE</a></div>` : ''; };
+  const brand = s.name || '妮琪 Nikki';
+  const homeShare = () => ST.lineShare(`我在「${brand}」買了保暖衣和內衣褲，${ST.promoLine(s, true)}，分享給你看看。`, ST.shareUrl());
+  /* —— 跟朋友一起買：合成一張單 ——
+     要結帳的人按「揪朋友」把官網傳出去；朋友選好按「傳給朋友」，把自己的購物車包在連結裡傳回來；
+     要結帳的人點開連結，確認後加進自己的購物車。連結裡只有商品、規格代號和數量。 */
+  const inviteText = `我在「${brand}」挑保暖衣和內衣褲，${ST.promoLine(s, true)}。要不要一起買？你選好之後，到購物車按「傳給朋友」把連結傳回來給我，我一起結帳，折扣一起算。`;
+  const count = c => c.reduce((a, x) => a + x.q, 0);
+  const giftUrl = c => { const u = new URL('cart.html', new URL('.', document.baseURI)); u.searchParams.set('f', 'sh'); u.searchParams.set('g', ST.packCart(c)); return u.href; };
+  const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+  const giftText = c => { const L = c.slice(0, 4).map(x => '・' + cut(`${x.t}（${x.n}）`, 30) + ` ×${x.q}`); if (c.length > 4) L.push(`…還有 ${c.length - 4} 種`);
+    return `我選好 ${count(c)} 件了（小計 ${money(cart.total())}），幫我一起結帳：\n${L.join('\n')}\n點連結就會加進你的購物車。`; };
+  const remember = c => { const p = ST.packCart(c), l = store.get('st_sent', []).filter(x => x !== p); l.unshift(p); store.set('st_sent', l.slice(0, 10)); };
+  let sent = false;
+  const together = c => {
+    const n = count(c);
+    if (sent) return `<div class="tg"><h2>傳給朋友了嗎？</h2>
+      <p>朋友點開連結，你選的 ${n} 件就會加進他的購物車，由他一起結帳。<b>你這邊不用再送出訂單。</b></p>
+      <div class="acts"><button type="button" class="btn sm" data-tg="clear">清空我的購物車</button><button type="button" class="btn sm" data-tg="back">先留著</button></div>
+      <p class="alt">LINE 沒有跳出來？<button type="button" data-tg="copy">複製連結</button>自己貼給朋友。</p></div>`;
+    return `<div class="tg"><h2>跟朋友一起買</h2><p>合成一張單，折扣一起算。由一個人結帳、取貨。</p>
+      <div class="way"><div><b>我來結帳</b><span>揪朋友來選，他選好會傳回來給我</span></div><a class="btn line sm" href="${esc(ST.lineShare(inviteText, ST.shareUrl()))}" target="_blank" rel="noopener">揪朋友</a></div>
+      <div class="way"><div><b>朋友結帳</b><span>${c.length > ST.PACK_MAX ? `超過 ${ST.PACK_MAX} 種，沒辦法一次傳` : `把我選的 ${n} 件傳給他，一起結帳`}</span></div>${c.length > ST.PACK_MAX ? '' : `<a class="btn line sm" data-tg="send" href="${esc(ST.lineShare(giftText(c), giftUrl(c)))}" target="_blank" rel="noopener">傳給朋友</a>`}</div></div>`;
+  };
+  /* 朋友傳來的連結（網址帶 g） */
+  const G = ST.qs('g');
+  let gift = null, adding = false;
+  async function loadGift() {
+    const items = ST.unpackCart(G);
+    if (!items) { gift = { state: 'bad' }; drawGift(); return; }
+    gift = { state: 'load' }; drawGift();
+    try {
+      const pids = [...new Set(items.map(x => x.pid))], ps = await Promise.all(pids.map(id => rpc('st_product', { p_id: id })));
+      const by = Object.fromEntries(pids.map((id, i) => [id, ps[i]]));
+      const rows = items.map(x => {
+        const P = by[x.pid], v = P && (P.vs || []).find(y => String(y.id) === x.v);
+        if (!P || !v) return { ok: false, why: '已經下架', t: P ? P.t : '這件商品', n: '', p: 0, img: P ? ST.thumb((P.imgs || [])[0]) : '', q: x.q };
+        const it = { v: String(v.id), pid: String(P.id), t: P.t, n: ST.vLabel(P, v), p: v.p, img: ST.vImg(P, v) };
+        if (P.mhb) return { ...it, ok: false, why: '這款要另外到賣貨便下單', q: x.q };
+        if (!v.in) return { ...it, ok: false, why: '補貨中', q: x.q };
+        const max = v.left ? v.left : 99, q = Math.min(x.q, max);
+        return { ...it, ok: true, q, cutq: q < x.q ? `只剩 ${max} 件，先加 ${max} 件` : '' };
+      });
+      gift = { state: 'ready', rows, own: store.get('st_sent', []).includes(G), got: store.get('st_got', []).includes(G) };
+    } catch (e) { gift = { state: 'err', msg: e.message }; }
+    drawGift();
+  }
+  function drawGift() {
+    const el = $('#gift'); if (!gift) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    if (gift.state === 'load') { el.innerHTML = `<div class="gf"><p class="muted">正在讀朋友選的商品…</p></div>`; return; }
+    if (gift.state === 'bad') { el.innerHTML = `<div class="gf"><h2>這個連結不完整</h2><p class="muted">請朋友再傳一次。</p><div class="acts one"><button type="button" class="btn sm" data-gf="no">知道了</button></div></div>`; return; }
+    if (gift.state === 'err') { el.innerHTML = `<div class="gf"><h2>朋友選的商品讀不到</h2><p class="muted">${esc(gift.msg || '')}</p><div class="acts"><button type="button" class="btn pri" data-gf="retry">再試一次</button><button type="button" class="btn" data-gf="no">不用了</button></div></div>`; return; }
+    const R = gift.rows, ok = R.filter(r => r.ok), n = ok.reduce((a, r) => a + r.q, 0), sum = ok.reduce((a, r) => a + r.q * r.p, 0), lost = R.length - ok.length;
+    const warn = !ok.length ? '' : gift.own ? '這是你自己傳出去的連結。要朋友點開，才會加進他的購物車。' : gift.got ? '這份你已經加過了，再加一次數量會變兩倍。' : '';
+    el.innerHTML = `<div class="gf" role="region" aria-label="朋友傳來的商品"><h2>${ok.length ? `朋友選了 ${n} 件，要加進你的購物車嗎？` : '朋友選的現在都沒辦法加'}</h2>
+      ${warn ? `<div class="callout warm">${warn}</div>` : ''}
+      ${ok.length && lost ? `<p class="muted">另外有 ${lost} 種現在沒辦法加，下面有標出來。</p>` : ''}
+      <div class="gl">${R.map(r => `<div class="gi${r.ok ? '' : ' off'}">${r.img ? `<img src="${esc(r.img)}" alt="" width="56" height="56">` : '<i></i>'}
+        <div><div class="t">${esc(r.t)}</div>${r.n ? `<div class="n">${esc(r.n)}</div>` : ''}${r.ok ? `<div class="n">${money(r.p)} × ${r.q}</div>` : ''}${r.ok ? (r.cutq ? `<div class="why">${esc(r.cutq)}</div>` : '') : `<div class="why">${esc(r.why)}，這件沒辦法加</div>`}</div>
+        ${r.ok ? `<span class="pp">${money(r.p * r.q)}</span>` : ''}</div>`).join('')}</div>
+      ${ok.length ? `<div class="sum"><span>朋友這 ${n} 件小計</span><b>${money(sum)}</b></div><p class="muted small">加進去之後，折扣和運費會跟你選的合在一起算。</p>` : ''}
+      <div class="acts${ok.length ? '' : ' one'}">${!ok.length ? `<button type="button" class="btn sm" data-gf="no">知道了</button>`
+        : warn ? `<button type="button" class="btn pri" data-gf="no">不用加</button><button type="button" class="btn" data-gf="add">${gift.own ? '還是加進來' : '再加一次'}</button>`
+        : `<button type="button" class="btn pri" data-gf="add">加進我的購物車</button><button type="button" class="btn" data-gf="no">不用</button>`}</div></div>`;
+  }
+  function closeGift() { gift = null; drawGift(); try { const u = new URL(location.href); u.searchParams.delete('g'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { } }
+  $('#gift').addEventListener('click', async e => {
+    const b = e.target.closest('[data-gf]'); if (!b || adding) return; const a = b.dataset.gf;
+    if (a === 'no') return closeGift();
+    if (a === 'retry') return loadGift();
+    if (a !== 'add' || !gift || gift.state !== 'ready') return;
+    const ok = gift.rows.filter(r => r.ok); if (!ok.length) return;
+    adding = true; keep(); sent = false;
+    cart.add(ok.map(r => ({ v: r.v, pid: r.pid, t: r.t, n: r.n, p: r.p, img: r.img, q: r.q })));
+    const got = store.get('st_got', []).filter(x => x !== G); got.unshift(G); store.set('st_got', got.slice(0, 10));
+    closeGift(); await check(); draw(); restore(); adding = false; window.scrollTo({ top: 0 });
+    toast(`已加入 ${ok.reduce((a, r) => a + r.q, 0)} 件，金額已經合在一起算`, 3200);
+  });
   function draw() {
     const c = cart.all();
     if (!c.length) { $('#view').innerHTML = `<div class="empty"><b>購物車是空的</b>去挑幾件吧。<br><a class="btn pri" style="margin-top:14px" href="list.html">看全部商品</a></div>`; return; }
@@ -51,7 +128,7 @@
       <p style="margin-top:12px"><a href="list.html" style="color:var(--brand);font-weight:700">‹ 繼續選商品</a></p></div>
       <div class="side" style="display:grid;gap:12px;margin-top:14px">
         ${ST.goalHtml(s, sub)}
-        ${invite(sub)}
+        ${together(c)}
         <div class="sumbox"><div class="r"><span>商品小計（${c.reduce((a, x) => a + x.q, 0)} 件）</span><span class="num">${money(sub)}</span></div>
           ${k.disc ? `<div class="r" style="color:var(--accent-d);font-weight:700"><span>滿額折扣（${ST.fold(k.pct)}）</span><span class="num">−${money(k.disc)}</span></div>` : ''}
           <div class="r"><span>運費${k.by ? `<small class="by">${esc(k.by)}優惠</small>` : ''}</span><span class="num">${ship ? money(ship) : '免運'}</span></div>
@@ -68,10 +145,19 @@
             <button class="btn pri block" id="go" type="submit" ${bad ? 'disabled' : ''}>${bad ? '請先處理上面標紅的商品' : '送出訂單'}</button>
           </form></div></div></div>`;
   }
-  $('#view').addEventListener('click', e => {
+  $('#view').addEventListener('click', async e => {
+    const tg = e.target.closest('[data-tg]');
+    if (tg) {
+      const c = cart.all(), a = tg.dataset.tg;
+      if (a === 'send') { remember(c); setTimeout(() => { sent = true; keep(); draw(); restore(); }, 400); return; }     // 連結照常打開 LINE，這邊換成「傳了嗎」的說明
+      if (a === 'copy') { remember(c); toast((await copy(giftText(c) + '\n' + giftUrl(c))) ? '已複製，貼給朋友就可以了' : '複製失敗，請再試一次'); return; }
+      if (a === 'back') { sent = false; keep(); draw(); restore(); return; }
+      if (a === 'clear') { if (tg.dataset.sure) { sent = false; cart.clear(); draw(); toast('購物車清空了'); } else { tg.dataset.sure = '1'; tg.textContent = '再按一次就清空'; } return; }
+      return;
+    }
     const row = e.target.closest('[data-v]'); if (!row) return; const v = row.dataset.v, x = cart.all().find(y => y.v === v); if (!x) return;
-    if (e.target.closest('[data-rm]')) { keep(); cart.setQty(v, 0); draw(); restore(); return; }
-    const d = e.target.closest('[data-d]'); if (d) { keep(); cart.setQty(v, x.q + (+d.dataset.d)); draw(); restore(); }
+    if (e.target.closest('[data-rm]')) { sent = false; keep(); cart.setQty(v, 0); draw(); restore(); return; }
+    const d = e.target.closest('[data-d]'); if (d) { sent = false; keep(); cart.setQty(v, x.q + (+d.dataset.d)); draw(); restore(); }
   });
   let saved = {}; const F = ['name', 'phone', 'line', 'note'];
   const keep = () => { F.forEach(k => { const el = $('#' + k); if (el) saved[k] = el.value; }); const a = $('#agree'); if (a) saved.agree = a.checked; };
@@ -101,7 +187,7 @@
   });
   function done(r, phone, items, name) {
     const o = { no: r.no, name, phone, items, sub: r.sub, disc: r.disc, pct: r.pct, ship: r.ship, total: r.total, free_by: r.free_by || '' };
-    $('#h1').textContent = '訂單已送出';
+    $('#h1').textContent = '訂單已送出'; gift = null; drawGift();
     $('#view').innerHTML = `<div class="label done" style="padding:24px 18px"><div class="ck">${IC.check}</div>
       <p class="muted">訂單編號</p><div class="no">${esc(r.no)}</div>
       <p>取貨時付 <b class="num" style="font-size:22px;color:var(--accent)">${money(r.total)}</b></p></div>
@@ -112,6 +198,7 @@
     ST.sendBind(s, o); window.scrollTo({ top: 0 });
   }
   await check(); draw();
+  if (G) loadGift();
 })();
 </script>
 </body>

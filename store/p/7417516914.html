@@ -16,7 +16,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=14">
+<link rel="stylesheet" href="assets/app.css?v=15">
 </head>
 <body class="has-bar">
 <main class="wrap" id="main">
@@ -30,8 +30,8 @@
   <button class="btn pri" id="buyBtn" disabled>直接結帳</button>
 </div></div>
 <script>window.PID = "7417516914";</script>
-<script src="assets/core.js?v=14"></script>
-<script src="assets/spec.js?v=14"></script>
+<script src="assets/core.js?v=15"></script>
+<script src="assets/spec.js?v=15"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, qs, rpc, thumb, cart, card, cats, list, mount, toast, copy } = ST;
@@ -134,8 +134,8 @@
     }
     if (st) { const v = chosen(); if (!v) return; qty = Math.max(1, Math.min(maxQ(v), qty + (+st.dataset.q))); drawPicker(); const b = $(`#qrow [data-q="${st.dataset.q}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
   });
-  function label(v) { return T.length === 2 ? T[0].options[v.ix[0]] + ' / ' + T[1].options[v.ix[1]] : (norm(v.n) || '單一規格'); }
-  const optImg = v => (T[0] && T[0].images && T[0].images[v.ix[0]]) || thumb(imgs[0]);
+  function label(v) { return ST.vLabel(P, v); }
+  const optImg = v => ST.vImg(P, v);
   function addSel() {
     const v = chosen(); if (!v || !v.in) return 0;
     cart.add([{ v: v.id, pid: P.id, t: P.t, n: label(v), p: v.p, img: optImg(v), q: qty }]);

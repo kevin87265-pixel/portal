@@ -58,6 +58,26 @@
   const shareUrl = path => { const u = new URL(path || './', new URL('.', document.baseURI)); u.searchParams.set('f', 'sh'); return u.href; };
   const lineShare = (text, url) => 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
   const flying = {};
+  /* 跟朋友一起買：把購物車包成一小段字放進連結。裡面只有商品和規格的代號、數量，沒有任何個人資料。 */
+  const enc36 = id => { id = String(id); return /^[1-9]\d{0,14}$/.test(id) ? (+id).toString(36) : /^[A-Za-z0-9]{1,24}$/.test(id) ? '~' + id : null; };
+  const dec36 = t => t[0] === '~' ? t.slice(1) : String(parseInt(t, 36));
+  const PACK_MAX = 40;
+  const packCart = items => items.slice(0, PACK_MAX).map(x => { const a = enc36(x.pid), b = enc36(x.v); return a && b ? a + '_' + b + '_' + Math.max(1, Math.min(99, x.q | 0)) : null; }).filter(Boolean).join('.');
+  function unpackCart(str) {
+    if (typeof str !== 'string' || !str || str.length > 2400) return null;
+    const out = [];
+    for (const part of str.split('.')) {
+      const m = /^(~[A-Za-z0-9]{1,24}|[0-9a-z]{1,10})_(~[A-Za-z0-9]{1,24}|[0-9a-z]{1,10})_([1-9]\d?)$/.exec(part);
+      if (!m || out.length >= PACK_MAX) return null;
+      const it = { pid: dec36(m[1]), v: dec36(m[2]), q: +m[3] }, same = out.find(x => x.v === it.v);
+      if (same) same.q = Math.min(99, same.q + it.q); else out.push(it);
+    }
+    return out.length ? out : null;
+  }
+  /* 規格在購物車裡顯示的名字和小圖（商品頁和「朋友傳來的」共用同一套） */
+  const vNorm = n => String(n == null ? '' : n).replace(/[【】\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  const vLabel = (P, v) => { const T = P.tiers || []; return T.length === 2 ? T[0].options[v.ix[0]] + ' / ' + T[1].options[v.ix[1]] : (vNorm(v.n) || '單一規格'); };
+  const vImg = (P, v) => { const T = P.tiers || []; return (T[0] && T[0].images && v.ix && T[0].images[v.ix[0]]) || thumb((P.imgs || [])[0]); };
   function cached(key, fn) {
     const c = ses.get(key); if (c) return Promise.resolve(c);
     if (!flying[key]) flying[key] = fn().then(d => { ses.set(key, d); delete flying[key]; return d; }, e => { delete flying[key]; throw e; });
@@ -209,5 +229,5 @@
     if (e.target.matches && e.target.matches('input.inp,textarea.inp')) setTimeout(() => { try { e.target.closest('.fld,.search,div').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 280);
   });
 
-  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, perk, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
+  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, packCart, unpackCart, PACK_MAX, vLabel, vImg, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, perk, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
 })();

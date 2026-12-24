@@ -186,7 +186,7 @@ details.acc .in{padding:0 16px 16px;font-size:15.5px;line-height:1.75}
 .ci img{width:72px;height:72px;max-width:none;border-radius:10px;object-fit:cover}
 .ci .t{font-weight:700;font-size:15px;line-height:1.35}
 .ci .n{font-size:13.5px;color:var(--ink2);line-height:1.4;margin-top:2px}
-.ci .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ci .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;padding:0;border:0;background:none;font-size:inherit;color:inherit}   /* 頁尾也叫 .ft，這裡要把頁尾的框線和留白清掉 */
 .ci .pp{font:700 17px var(--num);color:var(--accent)}
 .ci .rm{border:0;background:none;color:var(--ink2);font-size:13.5px;text-decoration:underline;padding:8px 4px;margin-left:auto}
 .ci.bad{outline:2px solid #E7B0A0}
@@ -316,8 +316,36 @@ details.acc .in{padding:0 16px 16px;font-size:15.5px;line-height:1.75}
   .more-row{grid-template-columns:repeat(2,220px);justify-content:center}
 }
 .share{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.invite{background:#fff;border-radius:var(--r);padding:10px 12px 10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;box-shadow:0 1px 0 #F1E4D6}
-.invite span{min-width:0;text-wrap:balance}
+/* 跟朋友一起買（購物車） */
+.tg{background:#fff;border-radius:var(--r);padding:14px;display:grid;gap:10px;box-shadow:0 1px 0 #F1E4D6}
+.tg h2{font-size:17px}
+.tg>p{font-size:14.5px;color:var(--ink2);line-height:1.55;margin-top:-6px;text-wrap:pretty}
+.tg>p b{color:var(--ink)}
+.tg .way{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.tg .way b{display:block;font-size:15.5px;line-height:1.4}
+.tg .way span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.45;text-wrap:balance}
+.tg .way .btn{min-width:96px}
+.tg .acts{display:flex;flex-wrap:wrap;gap:8px}
+.tg .alt{font-size:13.5px;margin-top:0}
+.tg .alt button{border:0;background:none;color:var(--brand);font-weight:700;font-size:13.5px;text-decoration:underline;padding:8px 3px}
+/* 朋友傳來的商品（購物車最上面） */
+.gf{background:#fff;border:2px solid var(--brand);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin-top:12px}
+.gf h2{font-size:18px;line-height:1.4;text-wrap:balance}
+.gf p{font-size:14.5px;line-height:1.55;text-wrap:pretty}
+.gf p.small{font-size:13.5px;margin-top:-4px}
+.gl{display:grid}
+.gi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gi img,.gi i{width:56px;height:56px;max-width:none;border-radius:8px;object-fit:cover;background:var(--bg)}
+.gi .t{font-weight:700;font-size:14.5px;line-height:1.35}
+.gi .n{font-size:13px;color:var(--ink2);line-height:1.45;overflow-wrap:anywhere}
+.gi .pp{font:700 16px var(--num);color:var(--accent)}
+.gi .why{font-size:13px;font-weight:700;color:var(--accent-d);line-height:1.45}
+.gi.off .t,.gi.off .n{color:var(--ink3)}
+.gi.off img{filter:grayscale(1);opacity:.6}
+.gf .sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1.5px dashed #DDC9B6;padding-top:10px;font-weight:700;font-size:15.5px}
+.gf .sum b{font:700 22px var(--num);color:var(--accent)}
+.gf .acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.gf .acts.one{grid-template-columns:auto;justify-content:start}
 .tier-h .sn{flex:none;align-self:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font:700 13px/22px var(--num);text-align:center}
 .tier-h.wait{color:var(--ink3)}
 .tier-h.wait .sn{background:#D5DBE6}
