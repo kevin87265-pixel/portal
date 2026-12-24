@@ -17,9 +17,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans 
 .serif{font-family:'Noto Serif TC',serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px 60px}
 /* 頁首 */
-.hero{position:relative;overflow:hidden;margin:0 -16px;padding:34px 22px 86px;background:linear-gradient(180deg,#fbf6e9 0%,#f3ead3 100%)}
-.hero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
-.hero .moon{position:absolute;right:9%;top:22px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#ecd08a 70%,#dcb968);box-shadow:0 0 44px rgba(226,190,110,.55)}
+.hero{position:relative;overflow:hidden;margin:0 -16px;padding:34px 22px 96px;background:#fcf3e4 url(img/hero.jpg) right top/auto 100% no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fcf3e4 0%,rgba(252,243,228,.9) 38%,rgba(252,243,228,0) 78%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(247,243,234,0),#f7f3ea)}
 .hero .in{position:relative;z-index:2;max-width:1048px;margin:0 auto}
 .hero .k{font-size:11.5px;letter-spacing:.26em;color:var(--gold);font-weight:700}
 .hero h1{font-family:'Noto Serif TC',serif;font-weight:900;font-size:38px;line-height:1.15;margin:8px 0 10px;color:#3d3014;letter-spacing:.06em}
@@ -41,9 +41,9 @@ nav a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(-
 /* 分區 */
 #list{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
 section{--c:#a8853a;--cs:#f6eeda;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:60px;box-shadow:0 3px 12px rgba(90,70,30,.06)}
-section .hd{display:flex;align-items:center;gap:12px;padding:15px 16px 13px;background:linear-gradient(90deg,var(--cs),#fffdf8);border-bottom:1px solid var(--line);position:relative}
+section .hd{display:flex;align-items:center;gap:13px;padding:14px 16px 13px 19px;background:linear-gradient(90deg,var(--cs),#fffdf8);border-bottom:1px solid var(--line);position:relative}
 section .hd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
-section .no{flex:0 0 auto;font-family:'Noto Serif TC',serif;font-weight:900;font-size:27px;line-height:1;color:var(--c);opacity:.9}
+section .no{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background-size:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--c),0 3px 8px rgba(60,45,15,.18)}
 section h2{margin:0;font-family:'Noto Serif TC',serif;font-weight:900;font-size:20px;color:#33291a;letter-spacing:.04em}
 section .note{margin:1px 0 0;font-size:12.5px;color:var(--sub)}
 section .cnt{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 9px;background:#fff}
@@ -64,8 +64,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--sub);text-align:center}
 #toast.on{opacity:1}
 @media(min-width:760px){
  .wrap{padding:0 24px 70px}
- .hero{margin:0 -24px;padding:48px 32px 100px}.hero h1{font-size:50px}.hero p{font-size:15.5px;max-width:none}.hero .moon{width:120px;height:120px;top:30px}.hero svg{height:190px}
- .pub{display:flex;align-items:center;gap:20px;padding:20px 24px}.pub .l{flex:1}.pub .row{margin-top:0;flex:0 0 280px}
+ .hero{margin:0 -24px;padding:64px 32px 130px;background-size:auto 118%;background-position:right 40%}.hero h1{font-size:50px}.hero p{font-size:15.5px;max-width:none}.hero .moon{width:120px;height:120px;top:30px} .pub{display:flex;align-items:center;gap:20px;padding:20px 24px}.pub .l{flex:1}.pub .row{margin-top:0;flex:0 0 280px}
  nav{margin:16px -24px 0;padding:10px 24px}
  #list{grid-template-columns:1fr 1fr;align-items:start;gap:20px}
 }
@@ -75,12 +74,6 @@ footer{margin-top:28px;font-size:12.5px;color:var(--sub);text-align:center}
 <body>
 <div class="wrap">
 <div class="hero">
-  <div class="moon"></div>
-  <svg viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 150 C120 90 200 120 300 95 C400 70 470 30 560 78 C650 120 720 60 820 50 C930 40 1010 110 1200 70 L1200 190 L0 190Z" fill="#d9cfae" opacity=".55"/>
-    <path d="M0 165 C140 120 240 150 360 128 C470 108 540 80 640 118 C760 160 860 100 960 104 C1060 108 1120 140 1200 120 L1200 190 L0 190Z" fill="#b9c2a0" opacity=".6"/>
-    <path d="M0 180 C160 150 300 176 440 160 C600 142 700 170 860 156 C1000 144 1100 168 1200 158 L1200 190 L0 190Z" fill="#f7f3ea"/>
-  </svg>
   <div class="in">
     <div class="k">MIIRAGIC ・ 神奇學苑 × 靈應壇</div>
     <h1>系統總控台<i></i></h1>
@@ -109,43 +102,43 @@ footer{margin-top:28px;font-size:12.5px;color:var(--sub);text-align:center}
 <script>
 var P='https://kevin87265-pixel.github.io/';
 var SECS=[
- {id:'pub',t:'公開入口',n:'可以直接傳給對方的連結，都是短網址。',items:[
+ {id:'pub',t:'公開入口',n:'可以直接傳給對方的短網址',items:[
   ['🏠','入口網站（全部人）','行政、老師、學員共用的首頁','https://tinyurl.com/miiragic','pubt','公開'],
   ['👩‍🏫','老師區','業績、填單、積點、課程資料、獎金規則','https://tinyurl.com/miiragic-teacher','pubt','公開'],
   ['🎓','學員區','學員系統、積點查詢、課表、官方 LINE','https://tinyurl.com/miiragic-student','pubt','公開'],
   ['🗂','行政區','行政每天用的系統；要用行政帳號登入','https://tinyurl.com/miiragic-admin','adm','要登入'],
   ['📅','公開課表','本月＋下月上課時間，不用登入也能看',P+'portal/class/','pubt','公開']
  ]},
- {id:'daily',t:'每天會開',n:'每個角色的首頁。',items:[
+ {id:'daily',t:'每天會開',n:'每個角色的首頁',items:[
   ['📈','業績系統','老師看自己的即時業績、待辦、客戶提醒','https://tinyurl.com/miiragic-perf','','','帳號＝老師姓名，密碼同填單'],
   ['🧭','老師儀表台','全公司業績、排行、需要關心的老師','https://tinyurl.com/miiragic-dash','adm','股東・行政','用業績系統登入，管理身分才看得到'],
   ['🎓','學員系統','報名、課表、簽到、八字命盤','https://tinyurl.com/miiragic-learn','','','帳號密碼同積點系統'],
   ['⭐','積點系統','積點、PV 申報、兌換','https://tinyurl.com/miiragic-points','','','學員用 Email 登入'],
   ['✅','積點・去審核','登入後直接跳到待審核頁','https://tinyurl.com/miiragic-review']
  ]},
- {id:'ritual',t:'法會作業',n:'老師填單、行政出疏文、月底算獎金。',items:[
+ {id:'ritual',t:'法會作業',n:'填單、疏文、月底算獎金',items:[
   ['📝','香量填單（老師）','老師填法會、斗燈、還陰債、祭改、普桌',P+'statistics.html/','','','帳號＝老師姓名'],
   ['🛠','填單行政後台','開放項目、祈願／試算表模式權限、學員升等、老師帳號',P+'statistics.html/?admin','adm','後台','用行政帳號 admin 的密碼'],
   ['📜','疏文批次產生器','讀填單資料批次出疏文；範本存在雲端',P+'statistics.html/%E7%96%8F%E6%96%87%E6%89%B9%E6%AC%A1%E7%94%A2%E7%94%9F%E5%99%A8_2.html','adm','後台','登入「公司內部」或「蕭竣方」'],
   ['💰','月度獎金計算','全組織 PV 與獎金',P+'statistics.html/%E7%8D%8E%E9%87%91%E8%A8%88%E7%AE%97%E7%B3%BB%E7%B5%B1.html','adm','後台'],
   ['📊','香量總表（試算表）','各老師香量彙總。只能看，在上面改系統讀不到','https://docs.google.com/spreadsheets/d/1EJsLHTamRMZCfA4EvIkF-G0Js6nA2uX2fgVTGBT_KKY/edit','adm','只看']
  ]},
- {id:'admin',t:'行政後台',n:'管理學員、課程、積點、入口網站內容。',items:[
+ {id:'admin',t:'行政後台',n:'學員、課程、積點、入口網站',items:[
   ['🎓','學員系統・行政後台','開通學員、確認收款、簽到名單、課程管理',P+'portal/student/','adm','後台','用積點管理員帳號 admin 登入'],
   ['⭐','積點系統・管理員','審核、學員管理、兌換、備份',P+'miiragic-points/','adm','後台','用管理員帳號 admin 登入'],
   ['🗂','入口網站・行政區','行事曆改課表、編輯卡片（右上 ⚙）',P+'portal/#admin','adm','後台','用管理員帳號 admin 登入']
  ]},
- {id:'tools',t:'命理工具',n:'老師、學員查盤用的工具站。',items:[
+ {id:'tools',t:'命理工具',n:'老師、學員查盤用的工具',items:[
   ['🔮','命理工具入口','塔羅、紫微、八字、六爻、奇門、風水',P+'magic-tools/']
  ]},
- {id:'tech',t:'技術後台',n:'只有 K 會用到：資料庫、程式、同步排程。',items:[
+ {id:'tech',t:'技術後台',n:'資料庫、程式、同步排程',items:[
   ['🗄','資料庫 Supabase','填單、積點、學員、入口網站的資料庫','https://supabase.com/dashboard/project/plgrsxtlaznajzqgcuqr','me','K'],
   ['⏱','試算表同步程式','每 5 分鐘把填單資料同步到各老師的試算表','https://script.google.com/home/projects/1l4oE4h9yY_xCKRWWPt3ZKz0LD6U3zdwK8xhfJENMyT1OHHQ8igKT4tEd/executions','me','K','看「執行項目」有沒有紅字'],
   ['📦','程式・入口網站／業績／學員','GitHub：portal','https://github.com/kevin87265-pixel/portal','me','K'],
   ['📦','程式・填單／疏文／獎金','GitHub：statistics.html','https://github.com/kevin87265-pixel/statistics.html','me','K'],
   ['📦','程式・積點','GitHub：miiragic-points','https://github.com/kevin87265-pixel/miiragic-points','me','K']
  ]},
- {id:'other',t:'其他',n:'不是學苑的系統，放這裡方便你自己切換。',items:[
+ {id:'other',t:'其他',n:'不是學苑的，方便自己切換',items:[
   ['🐚','神奇海螺・法會報名表','Magic Halo 報名表單（個人）','https://magichalo0217.github.io/magichaloform/'],
   ['🧾','神奇海螺・訂單管理','Magic Halo 訂單後台','https://magichalo0217.github.io/magichalo-orders/','me','K'],
   ['🛍','Nikki 代購・後台首頁','代購各後台的入口',P+'portal/nikki/hub.html','me','K'],
@@ -160,7 +153,7 @@ var nav='',h='';
 SECS.forEach(function(s,n){
   var c=COL[s.id]||COL.daily, st='--c:'+c[0]+';--cs:'+c[1];
   nav+='<a href="#'+s.id+'" style="'+st+'">'+esc(s.t)+'</a>';
-  h+='<section id="'+s.id+'" style="'+st+'"><div class="hd"><div class="no">'+NUM[n]+'</div><div><h2>'+esc(s.t)+'</h2><p class="note">'+esc(s.n)+'</p></div><div class="cnt">'+s.items.length+' 個</div></div><div class="items">';
+  h+='<section id="'+s.id+'" style="'+st+'"><div class="hd"><div class="no" style="background-image:url(img/ic_'+s.id+'.jpg)"></div><div><h2>'+esc(s.t)+'</h2><p class="note">'+esc(s.n)+'</p></div><div class="cnt">'+s.items.length+' 個</div></div><div class="items">';
   s.items.forEach(function(i){
     h+='<a class="item" href="'+esc(i[3])+'" target="_blank" rel="noopener"><div class="ic">'+i[0]+'</div><div class="tx"><b>'+esc(i[1])+(i[4]?'<span class="tag '+i[4]+'">'+esc(i[5])+'</span>':'')+'</b><small>'+esc(i[2])+'</small>'+(i[6]?'<em>'+esc(i[6])+'</em>':'')+'</div><div class="go">›</div></a>';
   });
