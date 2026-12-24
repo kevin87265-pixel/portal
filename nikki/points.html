@@ -43,7 +43,7 @@ function draw(){const L=$("list");L.textContent="";const q=$("q").value.trim().t
     const p=el("div","p"+(r.bal?"":" z"));p.appendChild(el("b",null,String(r.bal)));p.appendChild(el("small",null,"點"));d.appendChild(p);L.appendChild(d)});
   if(show.length<a.length){const b=el("button","btn more","顯示全部 "+a.length+" 位");b.onclick=()=>{ALL=true;draw()};L.appendChild(b)}}
 function chips(){const C=$("chips");C.textContent="";T.forEach(([k,t])=>{const n=k==="all"?R.length:k==="lt"?R.filter(r=>r.bal<10).length:R.filter(r=>r.bal>=+k).length;
-  const b=el("button",F===k?"on":"",t+" "+n);b.onclick=()=>{F=k;ALL=false;chips();draw()};C.appendChild(b)})}
+  const b=el("button",F===k?"on":"",t+"（"+n+"）");b.onclick=()=>{F=k;ALL=false;chips();draw()};C.appendChild(b)})}
 (async()=>{let L=null;try{L=await rpc("dg_admin_points",{p_key:K})}catch(e){}
   if(!L||L.s!=="ok"){$("list").textContent="";$("list").appendChild(el("p","msg err","網址不對或連線失敗，請從後台首頁重新打開"));return}
   R=L.rows;const S=$("sum");const add=(t,v)=>{const d=el("div");d.appendChild(el("small",null,t));d.appendChild(el("b",null,v));S.appendChild(d)};
