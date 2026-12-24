@@ -28,7 +28,7 @@
  <div class="h2">兌換紀錄（最近）</div>
  <div id="rds"></div>
  <div class="note" id="note"></div>
- <p class="hint" style="margin:16px 0 40px">兌換：10 點 免運一次｜20 點 折 $100｜40 點 折 $300｜60 點 折 $500。要扣點，到「自助結單」那張結單上按黃色按鈕。</p>
+ <p class="hint" style="margin:16px 0 40px">兌換：10 點 免運一次｜20 點 折 $80｜40 點 折 $180｜60 點 折 $300。要扣點，到「自助結單」那張結單上按黃色按鈕。</p>
 </div>
 <script src="common.js?v=6"></script>
 <script>
@@ -50,7 +50,7 @@ function chips(){const C=$("chips");C.textContent="";T.forEach(([k,t])=>{const n
   if(!L||L.s!=="ok"){$("list").textContent="";$("list").appendChild(el("p","msg err","網址不對或連線失敗，請從後台首頁重新打開"));return}
   R=L.rows;const S=$("sum");const add=(t,v)=>{const d=el("div");d.appendChild(el("small",null,t));d.appendChild(el("b",null,v));S.appendChild(d)};
   add("有點數的客人",R.filter(r=>r.bal>0).length+" 位");add("目前總點數",R.reduce((s,r)=>s+r.bal,0)+" 點");
-  add("可以換免運（滿 10）",R.filter(r=>r.bal>=10).length+" 位");add("可以折 $100（滿 20）",R.filter(r=>r.bal>=20).length+" 位");
+  add("可以換免運（滿 10）",R.filter(r=>r.bal>=10).length+" 位");add("可以折 $80（滿 20）",R.filter(r=>r.bal>=20).length+" 位");
   $("note").textContent="另外有 "+L.nomatch.n+" 筆已取貨訂單（"+money(L.nomatch.amt)+"）對不到查詢頁的名字，沒有算進來。客人用同一個名字登入過之後會自動補上；訂單本身沒名字的要個別補。";
   const RS=$("rds");const rr=L.redeems||[];if(!rr.length)RS.appendChild(el("p","hint","還沒有人兌換"));rr.slice(0,20).forEach(r=>{const d=el("div","row");const n=el("div","n");n.appendChild(el("b",null,r.name+"　"+(r.kind==="ship"?"免運一次":"折 $"+r.value)));n.appendChild(el("small",null,r.at+"・"+r.st));d.appendChild(n);const q=el("div","p"+(r.st==="客人取消"?" z":""));q.appendChild(el("b",null,"−"+r.pts));q.appendChild(el("small",null,"點"));d.appendChild(q);RS.appendChild(d)});
   $("q").oninput=()=>draw();chips();draw()})();
