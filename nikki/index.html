@@ -30,6 +30,7 @@
 .ptsbox .pn{font-size:15px;font-weight:700;margin-bottom:8px}.ptsbox .pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .ptsbox .pt div{border:1px solid #eadfb8;border-radius:10px;padding:8px 10px;background:#fff;color:#999}.ptsbox .pt div.on{border-color:#e9b400;background:#fff6d6;color:#333}
 .ptsbox .pt b{display:block;font-size:15px}.ptsbox .pt span{font-size:13px}
+.ptsbox details.prule{margin-top:8px;border-top:1px solid #eadfb8;padding-top:8px}.ptsbox details.prule summary{font-size:14px;font-weight:700;color:#8a6500;cursor:pointer}.ptsbox details.prule p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.5}
 </style>
 </head><body>
 <header class="bar"><h1>Nikki 代購｜我的訂單</h1><p>只有你自己看得到你的明細</p></header>
@@ -215,12 +216,12 @@ function bindBox(c){if(BOUND){c.appendChild(el("div","okline","✓ 付款連結�
 let PTS=null;
 function drawPts(){let c=$("ptsbox");if(!c){c=document.createElement("div");c.id="ptsbox";$("billst").after(c)}c.textContent="";const p=PTS;if(!p||(!p.paid&&!p.way)){c.className="hidden";return}
   c.className="ptsbox";const h=el("div","ph");h.appendChild(el("span",null,"⭐ 我的點數"));h.appendChild(el("b",null,p.bal+" 點"));c.appendChild(h);
-  c.appendChild(el("small",null,"取貨完成的消費累積 "+money(p.paid)+"・每滿 $500 得 1 點"+(p.used?"・已用 "+p.used+" 點":"")+(p.excl?"・CHANEL "+money(p.excl)+" 不計點":"")));
+  c.appendChild(el("small",null,"計點金額 "+money(p.paid)+"・每滿 $500 得 1 點"+(p.used?"・已用 "+p.used+" 點":"")));if(p.low)c.appendChild(el("small",null,"其中 CHANEL、專櫃彩妝保養 "+money(p.low)+"，每滿 $2,500 才得 1 點"));
   const T=[[10,"免運一次"],[20,"折 $100"],[40,"折 $300"],[60,"折 $500"]];const nx=T.find(t=>p.bal<t[0]);
   const bar=el("div","pb");const i=el("i");i.style.width=Math.min(100,Math.round(p.bal/(nx?nx[0]:60)*100))+"%";bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el("div","pn",nx?"再 "+(nx[0]-p.bal)+" 點可以換「"+nx[1]+"」":"點數已經可以換最高的「折 $500」"));
   const g=el("div","pt");T.forEach(t=>{const d=el("div",p.bal>=t[0]?"on":"");d.appendChild(el("b",null,t[0]+" 點"));d.appendChild(el("span",null,t[1]));g.appendChild(d)});c.appendChild(g);
-  c.appendChild(el("small",null,(p.way?"還在路上的 "+money(p.way)+" 取貨後會入點。":"")+"要用點數，結單時跟 Jacky 說一聲就好。"))}
+  c.appendChild(el("small",null,(p.way?"還在路上的 "+money(p.way)+" 取貨後會入點。":"")+"要用點數，結單時跟 Jacky 說一聲就好。"));const dt=document.createElement("details");dt.className="prule";dt.appendChild(el("summary",null,"點數規則"));["取貨完成後才入點，取消、退回不算。","一般商品：每滿 $500 得 1 點。","CHANEL、專櫃彩妝保養：滿 $2,500 得 1 點。","10 點換免運一次｜20 點折 $100｜40 點折 $300｜60 點折 $500。","一張結單用一種兌換，折抵後不找零。","點數只能本人使用，不能換現金。"].forEach(t=>dt.appendChild(el("p",null,"・"+t)));c.appendChild(dt)}
 function drawReq(){const c=$("billst");if(!c)return;c.textContent="";const q=REQ;const lock=q&&(q.status==="待開"||(q.status==="已開"&&q.same&&q.grp===G));
   if(!q){if(BOUND&&!CPN){c.className="billst hidden"}else{c.className="billst gift";c.appendChild(el("h4",null,BOUND?"🎟 你有 1 張免運券":"🎁 加好友禮：免運券一張"));c.appendChild(el("small",null,BOUND?"結單時 Jacky 會幫你用上，不用另外說。":"綁定官方 LINE 就送，結單的付款連結也會直接傳給你。"));if(!BOUND)bindBox(c)}}
   else if(q.status==="待開"){c.className="billst wait";c.appendChild(el("h4",null,"📨 已送出結單（編號 "+q.id+"）"));c.appendChild(el("div","amt",money(q.amount)));c.appendChild(el("small",null,"共 "+q.n+" 件・"+q.at+" 送出。Jacky 確認運費後，付款連結會出現在這裡。"));bindBox(c)}

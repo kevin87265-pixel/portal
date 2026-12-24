@@ -18,7 +18,7 @@
 .note{background:#fff7e8;color:#a45c00;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-top:12px}
 .homebtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px}
 </style></head><body>
-<header class="bar"><h1>會員點數</h1><p>取貨完成的消費，每滿 $500 得 1 點（CHANEL 不計點）</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
+<header class="bar"><h1>會員點數</h1><p>一般商品每滿 $500 得 1 點；CHANEL、專櫃彩妝保養每滿 $2,500 得 1 點</p><a class="homebtn" href="hub.html" onclick="this.href='hub.html'+location.hash">‹ 後台首頁</a></header>
 <div class="wrap">
  <div class="sum" id="sum"></div>
  <div class="h2">找人</div>
@@ -38,7 +38,7 @@ function draw(){const L=$("list");L.textContent="";const q=$("q").value.trim().t
   if(!a.length){L.appendChild(el("p","hint","沒有符合的人"));return}
   const show=(ALL||q)?a:a.slice(0,30);
   show.forEach(r=>{const d=el("div","row");const n=el("div","n");n.appendChild(el("b",null,r.name));
-    n.appendChild(el("small",null,"已取貨 "+money(r.paid)+(r.way?"・路上 "+money(r.way):"")+(r.used?"・已用 "+r.used+" 點":"")));
+    n.appendChild(el("small",null,"計點金額 "+money(r.paid)+(r.way?"・路上 "+money(r.way):"")+(r.used?"・已用 "+r.used+" 點":"")));
     n.appendChild(el("small",null,next(r.bal)+(r.cp?"・有免運券":"")+(r.bound?"・已綁 LINE":"")));d.appendChild(n);
     const p=el("div","p"+(r.bal?"":" z"));p.appendChild(el("b",null,String(r.bal)));p.appendChild(el("small",null,"點"));d.appendChild(p);L.appendChild(d)});
   if(show.length<a.length){const b=el("button","btn more","顯示全部 "+a.length+" 位");b.onclick=()=>{ALL=true;draw()};L.appendChild(b)}}
