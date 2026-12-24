@@ -434,6 +434,10 @@ body.editing .ann-tools{display:flex;}
 .cal-title{white-space:nowrap;}
 .cal-month b{min-width:0!important;white-space:nowrap;padding:0 4px;}
 .ann-item.auto .ann-date{white-space:nowrap;}
+.ann-item.auto .ann-date{flex:0 0 7.3em;}
+.ann-item.auto .ann-date span{display:block;white-space:nowrap;}
+.ann-item.auto.is-ritual .ann-date{flex:0 0 100%;}
+.ann-item.auto.is-ritual .ann-date span{display:inline;margin-left:0;}
 .cal.collapsed{padding:12px 14px;}
 .cal.collapsed .cal-grid,.cal.collapsed .cal-list,.cal.collapsed .cal-month,.cal.collapsed .cal-legend{display:none;}
 .cal-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:5px 12px;font-size:12px;letter-spacing:.1em;color:var(--text-dim);cursor:pointer;}
@@ -1699,7 +1703,7 @@ function renderBoard(zoneKey){
   const evRow = e=>{
     const t = evLook(e); const row = document.createElement("div");
     row.className = "ann-item auto" + (e.type==="ritual" ? " is-ritual" : "");
-    row.innerHTML = `<span class="ann-date">${dateLabel(e)}</span>
+    row.innerHTML = `<span class="ann-date">${dateLabel(e).split("～").map((x,i)=>`<span>${i?"～":""}${x}</span>`).join("")}</span>
       <span class="ann-text"><span class="ev-tag" style="background:${t.color}">${esc(tagLabel(e))}</span>${esc(e.title)}${e.time?`<span class="ann-grid">${e.time.split("・").map(x=>chipHTML(x)).join("")}</span>`:""}${e.note?`<span style="display:block;margin-top:4px;color:var(--text-dim);font-size:.92em;white-space:pre-wrap">${esc(e.note)}</span>`:""}</span>`;
     return row;
   };
