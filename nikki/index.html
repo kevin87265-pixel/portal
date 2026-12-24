@@ -215,7 +215,7 @@ function bindBox(c){if(BOUND){c.appendChild(el("div","okline","✓ 付款連結�
 let PTS=null;
 function drawPts(){let c=$("ptsbox");if(!c){c=document.createElement("div");c.id="ptsbox";$("billst").after(c)}c.textContent="";const p=PTS;if(!p||(!p.paid&&!p.way)){c.className="hidden";return}
   c.className="ptsbox";const h=el("div","ph");h.appendChild(el("span",null,"⭐ 我的點數"));h.appendChild(el("b",null,p.bal+" 點"));c.appendChild(h);
-  c.appendChild(el("small",null,"取貨完成的消費累積 "+money(p.paid)+"・每滿 $500 得 1 點"+(p.used?"・已用 "+p.used+" 點":"")));
+  c.appendChild(el("small",null,"取貨完成的消費累積 "+money(p.paid)+"・每滿 $500 得 1 點"+(p.used?"・已用 "+p.used+" 點":"")+(p.excl?"・CHANEL "+money(p.excl)+" 不計點":"")));
   const T=[[10,"免運一次"],[20,"折 $100"],[40,"折 $300"],[60,"折 $500"]];const nx=T.find(t=>p.bal<t[0]);
   const bar=el("div","pb");const i=el("i");i.style.width=Math.min(100,Math.round(p.bal/(nx?nx[0]:60)*100))+"%";bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el("div","pn",nx?"再 "+(nx[0]-p.bal)+" 點可以換「"+nx[1]+"」":"點數已經可以換最高的「折 $500」"));
