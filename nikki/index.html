@@ -88,9 +88,9 @@
   </div>
   <div class="card" id="reply">
    <h2>明細不對嗎？</h2>
-   <p class="hint">需要修改請直接<b>私訊 Jacky</b>；都正確可以按「確認無誤」</p>
+   <a class="btn edit" id="edb" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener">要修改 → LINE 私訊 Jacky</a>
+   <p class="hint">都正確的話，按下面「確認無誤」</p>
    <button class="btn ghost" id="okb">確認無誤</button>
-   <button class="btn edit hidden" id="edb">我要修改</button>
    <div class="hidden" id="edf"><div class="field"><label for="note">哪裡要修改？</label><textarea id="note" rows="4" placeholder="例：BM01 只要 1 個"></textarea></div>
     <button class="btn" id="send">送出修改</button></div>
    <div class="msg" id="m3"></div>
@@ -278,7 +278,7 @@ $("back2").onclick=()=>show("s1");
 $("out").onclick=()=>{PIN="";RLOAD=false;REQ=null;try{localStorage.removeItem("nk_pin");}catch(e){}show("s1");};
 (async()=>{try{const n=localStorage.getItem("nk_name"),p=localStorage.getItem("nk_pin");if(n&&p){const r=await rpc("dg_open",{p_name:n,p_pin:p});if(r.s==="ok"){NAME=n;PH="";PIN=p;render(r);show("s3");}}}catch(e){}})();
 $("okb").onclick=()=>reply("ok");
-$("edb").onclick=()=>{$("edf").classList.remove("hidden");$("note").focus();};
+$("edb").href="https://line.me/R/oaMessage/%40807aqyud/?"+encodeURIComponent("我要修改訂單：");
 $("send").onclick=()=>reply("edit");
 $("cp").onclick=copyBill;$("billtop").onclick=openBill;$("bbgo").onclick=openBill;
 </script></body></html>
