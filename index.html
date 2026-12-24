@@ -187,9 +187,10 @@ h1 .sub::before{content:"";width:18px;height:1px;background:var(--gold);}
 }
 .card:hover .seal{background:var(--accent);color:#fff;box-shadow:none;}
 .card .name{font-family:'Noto Serif TC',serif;font-weight:700;font-size:var(--fs-card-title);letter-spacing:.04em;line-height:1.4;}
-.card .desc{color:var(--text-dim);font-size:.82em;line-height:1.55;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.card .foot{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.card .kind{font-size:11px;letter-spacing:.12em;color:var(--text-faint);}
+.card .desc{color:var(--text-dim);font-size:13.5px;line-height:1.6;margin-top:3px;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card .foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card .kind{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.card.is-local .kind,.card.is-empty .kind{color:var(--text-dim);background:var(--bg-2);}
 .card .go{
   display:grid;place-items:center;width:30px;height:30px;border-radius:999px;flex-shrink:0;
   background:var(--accent-soft);color:var(--accent);transition:background .2s,color .2s,transform .2s;
@@ -1416,6 +1417,16 @@ async function saveConfig(){
 /* ============================================================
    ④ 渲染
    ============================================================ */
+/* 卡片左上的縮寫字：同一區不重複（第一個字被用過就往後挑），LINE 的卡片用 LINE */
+let SEAL_USED = new Set(["曆"]);
+function sealOf(item){
+  const name = item.name || "・";
+  if(/LINE/i.test(name) || /line\.me|lin\.ee/.test(item.url||"")) return "LINE";
+  const cs = Array.from(name).filter(c=> /[\u4e00-\u9fffA-Za-z0-9]/.test(c));
+  const c = cs.find(x=> !SEAL_USED.has(x)) || cs[0] || "・";
+  SEAL_USED.add(c);
+  return esc(c);
+}
 function makeCard(item, zoneKey, ci, ii){
   let el;
   if(item.type === "calendar"){
@@ -1434,7 +1445,7 @@ function makeCard(item, zoneKey, ci, ii){
     el = document.createElement("div");
     el.className = "is-gal"; el.tabIndex = 0;
     const n = (item.images||[]).length;
-    el.innerHTML = `<span class="seal">${esc(Array.from(item.name||"・")[0])}</span>
+    el.innerHTML = `<span class="seal">${sealOf(item)}</span>
                     <span class="name">${esc(item.name)}</span>
                     <span class="desc">${esc(item.desc)}</span>
                     <span class="foot">${item.tag ? `<span class="kind tag">${esc(item.tag)}</span>` : `<span class="kind">${n>1 ? n+" 張圖・點開看" : "點開看圖"}</span>`}<span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span></span>`;
@@ -1455,11 +1466,12 @@ function makeCard(item, zoneKey, ci, ii){
   }else if(item.type === "web"){
     el = document.createElement("a");
     el.href = item.url || "#"; el.target = "_blank"; el.rel = "noopener";
-    el.innerHTML = `<span class="seal">${esc(Array.from(item.name||"・")[0])}</span>
+    el.innerHTML = `<span class="seal">${sealOf(item)}</span>
                     <span class="name">${esc(item.name)}</span>
                     <span class="desc">${esc(item.desc)}</span>
                     <span class="foot">${item.tag ? `<span class="kind tag">${esc(item.tag)}</span>` : `<span class="kind">${item.url ? "線上系統" : "連結待設定"}</span>`}<span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>`;
     if(!item.url) el.classList.add("is-empty");
+    if(el.querySelector(".seal").textContent === "LINE"){ el.classList.add("is-line"); el.querySelector(".seal").style.fontSize = "13px"; }
     el.addEventListener("click", e=>{
       if(editing){ e.preventDefault(); return; }
       if(!item.url){ e.preventDefault(); alert("這個系統的連結還沒設定"); return; }
@@ -1470,7 +1482,7 @@ function makeCard(item, zoneKey, ci, ii){
     const isNote = item.type === "note";
     el = document.createElement("div");
     el.className = "is-local"; el.tabIndex = 0;
-    el.innerHTML = `<span class="seal">${esc(Array.from(item.name||"・")[0])}</span>
+    el.innerHTML = `<span class="seal">${sealOf(item)}</span>
                     <span class="name">${esc(item.name)}</span>
                     <span class="desc">${esc(item.desc)}</span>
                     <span class="foot"><span class="kind">${isNote ? "說明・點開看" : "電腦本機工具"}</span><span class="go">${isNote ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>`}</span></span>`;
@@ -1505,6 +1517,7 @@ function makeCard(item, zoneKey, ci, ii){
 function renderZone(zoneKey, sectionId){
   const catsWrap = document.querySelector(`#${sectionId} .cats`);
   catsWrap.innerHTML = "";
+  SEAL_USED = new Set(["曆"]);
   state[zoneKey].forEach((cat, ci)=>{
     const sec = document.createElement("section");
     sec.className = "cat";
