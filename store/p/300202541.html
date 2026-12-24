@@ -16,7 +16,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://plgrsxtlaznajzqgcuqr.supabase.co" crossorigin>
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=11">
+<link rel="stylesheet" href="assets/app.css?v=12">
 </head>
 <body class="has-bar">
 <main class="wrap" id="main">
@@ -30,7 +30,7 @@
   <button class="btn pri" id="buyBtn" disabled>直接結帳</button>
 </div></div>
 <script>window.PID = "300202541";</script>
-<script src="assets/core.js?v=11"></script>
+<script src="assets/core.js?v=12"></script>
 <script>
 (async () => {
   const { $, $$, esc, money, qs, rpc, thumb, cart, card, cats, list, mount, toast, copy } = ST;
@@ -103,7 +103,8 @@
       <div class="pinfo"><h1>${esc(P.t)}</h1>${P.st ? `<div class="st">${esc(P.st)}</div>` : ''}
         <div class="price">${p0 === p1 ? money(p0) : money(p0) + ' – ' + money(p1)}${anyIn ? '' : '<small>補貨中</small>'}</div>
         ${ST.promos(s).length ? `<div class="callout warm" style="margin-top:10px;font-size:14.5px;font-weight:700;padding:9px 12px">${esc(ST.promoLine(s))}</div>` : ''}
-        <div class="tags">${(P.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button type="button" class="btn sm" id="shareBtn" style="margin-left:auto">複製商品連結</button></div></div>
+        ${(P.tags || []).length ? `<div class="tags">${P.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="share"><a class="btn line sm" id="lineBtn" target="_blank" rel="noopener">分享到 LINE</a><button type="button" class="btn sm" id="shareBtn">複製連結</button></div></div>
       <div class="box"><h2>${P.mhb ? '規格與價格' : '選規格和數量'}</h2><div id="picker"></div>
         ${P.mhb ? `<a class="btn pri block" style="margin-top:12px" href="${esc(P.mhb)}" target="_blank" rel="noopener">到 7-11 賣貨便下單</a><p class="muted small" style="margin-top:8px">會開啟 7-11 賣貨便的頁面，在那邊選規格、選門市，取貨時付款。</p>` : ''}</div>
       <div>
@@ -141,9 +142,12 @@
     const items = []; sel.forEach((q, vid) => { const v = V.find(x => x.id === vid); if (v && q) items.push({ v: v.id, pid: P.id, t: P.t, n: label(v), p: v.p, img: optImg(v), q }); });
     if (!items.length) return 0; cart.add(items); const n = items.reduce((a, x) => a + x.q, 0); sel.clear(); drawPicker(); return n;
   }
-  $('#addBtn').onclick = () => { const n = addSel(); if (n) toast(`已加入購物車 ${n} 件`); };
+  const nudge = () => { const PR = ST.promos(s), sub = cart.total(), next = PR.find(p => p.at > sub); return next ? `，再買 ${money(next.at - sub)} 就${ST.nextWord(PR, next)}` : ''; };
+  $('#addBtn').onclick = () => { const n = addSel(); if (n) toast(`已加入 ${n} 件` + nudge(), 3200); };
   $('#buyBtn').onclick = () => { if (addSel()) location.href = 'cart.html'; };
-  $('#shareBtn').onclick = async () => { const u = new URL('p/' + encodeURIComponent(P.id) + '.html', new URL('.', document.baseURI)).href; toast((await copy(u)) ? '商品連結已複製' : '複製失敗，請長按網址列複製'); };
+  const pUrl = ST.shareUrl('p/' + encodeURIComponent(P.id) + '.html');
+  $('#lineBtn').href = ST.lineShare(`${P.t} ${p0 === p1 ? money(p0) : money(p0) + ' 起'}｜${s.name || '妮琪 Nikki'}`, pUrl);
+  $('#shareBtn').onclick = async () => { toast((await copy(pUrl)) ? '商品連結已複製' : '複製失敗，請長按網址列複製'); };
   // 圖片輪播
   const track = $('#track'), go = i => track.scrollTo({ left: track.clientWidth * i });
   const cur = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));

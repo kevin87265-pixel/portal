@@ -41,6 +41,21 @@
     if (!r.ok) throw new Error('系統忙線中（' + r.status + '），請稍後再試。');
     return r.json();
   }
+  /* 從哪個管道來：網址帶 ?f=代碼 就記下來，30 天內下單都算這個管道。記完把網址上的記號拿掉，客人再轉傳才不會算錯。 */
+  (() => {
+    let f = ''; try { f = (new URLSearchParams(location.search).get('f') || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16).toLowerCase(); } catch (e) { }
+    if (!f) return;
+    store.set('st_src', { c: f, at: Date.now() });
+    try { const u = new URL(location.href); u.searchParams.delete('f'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
+  })();
+  const src = () => { const v = store.get('st_src', null); return v && v.c && Date.now() - v.at < 30 * 864e5 ? v.c : ''; };
+  /* 記一次來訪：同一次逛只記一次；後台和自動檢查程式不記 */
+  if (!/admin\.html$/.test(location.pathname) && !navigator.webdriver) {
+    try { const c = src() || 'none'; if (sessionStorage.getItem('st_hit') !== c) { sessionStorage.setItem('st_hit', c); rpc('st_hit', { p_src: c }).catch(() => { }); } } catch (e) { }
+  }
+  /* 分享：連結帶「分享鍵」的記號；LINE 分享會直接打開 LINE 選要傳給誰 */
+  const shareUrl = path => { const u = new URL(path || './', new URL('.', document.baseURI)); u.searchParams.set('f', 'sh'); return u.href; };
+  const lineShare = (text, url) => 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
   const flying = {};
   function cached(key, fn) {
     const c = ses.get(key); if (c) return Promise.resolve(c);
@@ -70,12 +85,14 @@
     return at.map(a => ({ at: a, pct: calc(s, a).pct, free: f != null && a >= f }));
   }
   const promoWord = p => (p.pct < 100 ? '打 ' + fold(p.pct) : '') + (p.free ? (p.pct < 100 ? '再' : '') + '免運' : '');
+  const nextWord = (P, n) => { const i = P.indexOf(n), prev = i > 0 ? P[i - 1] : null; return prev && prev.pct === n.pct && n.free ? '免運' : promoWord(n); };
   const promoLine = s => promos(s).map((p, i, P) => `滿 ${money(p.at)} ${i && P[i - 1].pct === p.pct && p.free ? '再免運' : promoWord(p)}`).join('、');
   function goalHtml(s, sub) {
     const P = promos(s); if (!P.length) return '';
     const next = P.find(p => p.at > sub), top = P[P.length - 1], now = [...P].reverse().find(p => p.at <= sub);
     const w = Math.min(100, Math.round(sub / top.at * 100));
-    return `<div class="goal"><div>${next ? `再買 <span class="num" style="color:var(--accent)">${money(next.at - sub)}</span>，全部商品${promoWord(next)}` : `已經${promoWord(top)}了`}</div>
+    const nw = next ? nextWord(P, next) : '';
+    return `<div class="goal"><div>${next ? `再買 <span class="num" style="color:var(--accent)">${money(next.at - sub)}</span>，${nw === '免運' ? '這張單就免運' : '全部商品' + nw}` : `已經${promoWord(top)}了`}</div>
       <div class="bar"><i style="width:${w}%"></i></div><small>${next ? (now ? `目前${promoWord(now)}。` : '') : '結帳金額已經幫你算好。'}</small></div>`;
   }
 
@@ -182,5 +199,5 @@
     if (e.target.matches && e.target.matches('input.inp,textarea.inp')) setTimeout(() => { try { e.target.closest('.fld,.search,div').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 280);
   });
 
-  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, promos, promoWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
+  window.ST = { CFG, CATS, $, $$, esc, money, qs, half, store, rpc, src, shareUrl, lineShare, site, list, cats, thumb, catIcon, lineUrl, fold, tiers, calc, promos, promoWord, nextWord, promoLine, goalHtml, cart, IC, toast, copy, card, orderText, sendHtml, sendBind, mount };
 })();
