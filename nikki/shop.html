@@ -212,7 +212,7 @@ function prodRow(p){
   const out=p.left===0;const row=el('div','tile'+(out?' out':''));row.appendChild(picOf(p));
   const top=el('div','ptop');top.appendChild(el('span','pcode',disp(p.code)));
   top.appendChild(el('span','ktag '+(p.kind==='現貨'?'now':'pre'),KL(p.kind)));
-  if(p.left!=null&&!out)top.appendChild(el('span','ktag left','剩 '+p.left));
+  if(p.left!=null&&!out)top.appendChild(el('span','ktag left','剩 '+(/^A\d\d$/.test(p.code)?Math.min(10,p.left):p.left)));
   if(p.limit)top.appendChild(el('span','ktag left','限 '+p.limit));
   row.appendChild(top);row.appendChild(el('div','ptitle',p.title));if(p.sub)row.appendChild(el('div','psub',p.sub));row.appendChild(el('div','pprice',money(p.price)));
   if(out){row.appendChild(el('div','soldout','已售完'));return row}
