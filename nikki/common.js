@@ -64,8 +64,13 @@ function orderSum(os){const ok=(os||[]).filter(o=>o.status!=="取消"&&o.status!
 
 // 後台：用長連結開過一次就記在這支裝置，之後短連結也能進；自己人的裝置不算進使用數據
 (function(){try{
-  if(!/\/(hub|bills|points|buy|admin|shop_admin|members|stats|oa)\.html/.test(location.pathname))return;
+  if(!/\/(hub|today|bills|points|buy|admin|shop_admin|members|stats|oa)\.html/.test(location.pathname))return;
   const m=location.hash.match(/(?:^#|[#&])k=([^&]+)/);
   if(m){localStorage.setItem("nk_k",m[1]);localStorage.setItem("nk_me","1")}
   else{const k=localStorage.getItem("nk_k");if(k)history.replaceState(null,"",location.pathname+location.search+"#k="+k)}
+}catch(e){}})();
+// 放在後台總站裡面時：藏掉各頁自己的標題，頁面之間的連結改成切換分頁
+(function(){try{if(parent===window||typeof parent.GO!=="function")return;
+  const c=document.createElement("style");c.textContent="header.bar{display:none!important}#bk{display:none!important}.wrap{padding-top:10px;padding-bottom:40px}";document.head.appendChild(c);
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const m=(a.getAttribute("href")||"").match(/^([a-z_]+)\.html(#k=|$)/);if(!m)return;if(parent.GO(m[1]==="hub"?"today":m[1]))e.preventDefault()},true);
 }catch(e){}})();

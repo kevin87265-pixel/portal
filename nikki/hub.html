@@ -1,76 +1,30 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only">
-<title>Nikki 代購｜後台首頁</title>
-<link rel="stylesheet" href="style.css?v=6">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
+<title>Nikki 代購後台</title><link rel="stylesheet" href="style.css?v=6">
 <style>
-.h2{font-size:15px;font-weight:800;color:var(--sub);margin:22px 0 8px;letter-spacing:1px}
-.todo{display:flex;gap:8px}
-.todo a{flex:1;background:#fff;border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
-.todo small{display:block;font-size:13px;color:var(--sub)}
-.todo b{font-size:26px;font-weight:900}
-.job{display:block;background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px;text-decoration:none;color:var(--ink)}
-.job .hd{display:flex;align-items:center;gap:8px}.job .hd b{font-size:16px;flex:1}.job .n{font-size:22px;font-weight:900}
-.job .ls{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6}.job .go{font-size:13px;color:var(--blue);font-weight:700;margin-top:4px}
-.job.ok{opacity:.6}
-.tool{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;margin-top:8px;text-decoration:none;color:var(--ink)}
-.tool .ic{width:46px;height:46px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
-.tool b{display:block;font-size:17px}
-.tool span{display:block;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}
-.tool i{margin-left:auto;font-style:normal;color:var(--gray);font-size:22px}
-.cp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px}
-.cp div{flex:1;min-width:0}
-.cp b{display:block;font-size:15px}
-.cp a{font-size:13px;color:var(--blue)}
-.cp button{flex:none;background:#eef2fb;color:var(--blue);font-size:14px;padding:9px 12px}
-.foot{font-size:13px;color:var(--sub);text-align:center;margin:26px 0 40px}
-.kk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kk a{background:#fff;border-radius:12px;padding:10px 4px;text-align:center;text-decoration:none;color:var(--ink)}.kk small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}.kk b{display:block;font-size:20px;font-weight:900;white-space:nowrap}
-.sys{background:#fff;border-radius:16px;padding:14px;margin-top:10px}.sh1{display:flex;gap:12px;align-items:center}.sh1 .ic{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px}.sh1 b{display:block;font-size:19px;font-weight:900}.sh1 span{display:block;font-size:13.5px;color:var(--sub);margin-top:1px}
-.sl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.sl a{background:#f1f5fd;border-radius:12px;padding:11px 10px;text-decoration:none;color:var(--blue);font-size:15.5px;font-weight:800}.sl a,.sl a small{word-break:keep-all}.sl a small{display:block;font-size:12.5px;font-weight:600;color:var(--sub);margin-top:3px;line-height:1.4}.sl a:last-child:nth-child(odd){grid-column:1/-1}
-.cpd{margin-top:14px}.cpd summary{list-style:none;background:#fff;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:var(--ink);cursor:pointer}.cpd summary::-webkit-details-marker{display:none}.cpd summary:after{content:"▼";float:right;color:var(--blue)}.cpd[open] summary:after{content:"▲"}
+html,body{height:100%;margin:0;overflow:hidden}body{display:flex;flex-direction:column;height:100dvh}
+.hd{background:#14285a;color:#fff;display:flex;align-items:center;padding:10px 14px;flex:none}.hd b{font-size:18px;font-weight:900;letter-spacing:.5px;flex:1}.hd button{background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;padding:7px 12px;border-radius:10px}
+.sub{display:flex;gap:8px;padding:9px 12px;background:#fff;border-bottom:1px solid #e1e7f3;flex:none}.sub:empty{display:none}
+.sub button{flex:1;background:#eef2fb;color:var(--blue);font-size:16px;font-weight:800;padding:10px 4px;border-radius:11px;white-space:nowrap}.sub button.on{background:var(--blue);color:#fff}
+.fr{flex:1;position:relative;min-height:0}.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#f3f6fc}.fr iframe.on{display:block}
+.tb{display:flex;background:#fff;border-top:1px solid #d9e1f0;flex:none;padding-bottom:env(safe-area-inset-bottom)}
+.tb button{flex:1;background:none;color:#7683a0;font-size:13.5px;font-weight:800;padding:8px 0 9px;border-radius:0;position:relative;line-height:1.3}.tb button i{display:block;font-style:normal;font-size:23px;line-height:1.25;filter:grayscale(1);opacity:.65}.tb button.on{color:var(--blue)}.tb button.on i{filter:none;opacity:1}
+.tb u{position:absolute;top:5px;left:calc(50% + 9px);background:var(--red);color:#fff;text-decoration:none;font-size:12px;min-width:19px;line-height:19px;border-radius:10px;padding:0 4px}
 </style></head><body>
-<header class="bar"><h1>Nikki 代購｜後台總站</h1><p>只有你自己用，這頁連結不要給客人</p></header>
-<div class="wrap">
- <div class="h2">今天</div>
- <div class="kk" id="kk"></div>
- <div class="h2">該做的事</div>
- <div id="todo"><p class="hint">載入中…</p></div>
- <div class="h2">我的系統</div>
- <div class="sys"><div class="sh1"><div class="ic" style="background:#fff1de">🌐</div><div><b>下單頁</b><span id="y1">客人看商品、登記</span></div></div><div class="sl"><a data-p="stats.html">📊 使用數據<small>誰來過、看什麼</small></a><a data-p="shop_admin.html">📝 網頁登記<small>客人登記了什麼</small></a><a target=_blank href="shop.html">👀 看客人畫面<small>打開下單頁</small></a></div></div>
- <div class="sys"><div class="sh1"><div class="ic" style="background:#e7f6ee">🧾</div><div><b>查詢頁</b><span id="y2">客人看明細、按結單</span></div></div><div class="sl"><a data-p="bills.html">💰 自助結單<small>按含運或免運</small></a><a data-p="admin.html">📄 客人明細<small>看明細、標已結</small></a><a data-p="points.html">⭐ 會員點數<small>誰有幾點</small></a><a data-p="members.html">👥 會員累計<small>每位總共買多少</small></a><a target=_blank href="index.html">👀 看客人畫面<small>打開查詢頁</small></a></div></div>
- <div class="sys"><div class="sh1"><div class="ic" style="background:#e3f5ea">💬</div><div><b>官方 LINE</b><span id="y3">自動回覆、傳付款連結</span></div></div><div class="sl"><a data-p="oa.html">📇 LINE 後台<small>好友、綁定客人</small></a><a target=_blank href="https://manager.line.biz/">⚙️ 官方管理<small>改圖卡、看對話</small></a></div></div>
- <div class="sys"><div class="sh1"><div class="ic" style="background:#e7f0ff">🛒</div><div><b>採買・賣貨便</b><span id="y4">日本採買、台灣出貨</span></div></div><div class="sl"><a data-p="buy.html">🛍 現場採買<small>邊買邊按買到幾個</small></a><a target=_blank href="https://myship.7-11.com.tw/seller/order/DealWith">📦 賣貨便訂單<small>要先登入賣貨便</small></a></div></div>
- <details class="cpd"><summary>🔗 給客人的連結（點開複製）</summary><div id="cps"></div></details>
- <p class="foot">現貨數量每天自動巡查 5 次</p>
-</div>
-<script src="common.js?v=9"></script>
+<div class="hd"><b id="tt">Nikki 代購後台</b><button id="rf">重新整理</button></div>
+<div class="sub" id="sb"></div><div class="fr" id="fr"></div><div class="tb" id="tb"></div>
+<script src="common.js?v=10"></script>
 <script>
 const K=(location.hash.match(/k=([^&]+)/)||[])[1]||'';const $=i=>document.getElementById(i);
-const go=p=>p+'#k='+K;
-document.querySelectorAll('[data-p]').forEach(a=>a.href=go(a.dataset.p));
-const M='https://myship.7-11.com.tw/general/detail/';
-[['下單網頁（預購＋現貨）','https://kevin87265-pixel.github.io/portal/nikki/shop.html'],['查詢頁（看明細、結單）','https://is.gd/nikkiorder'],['官方 LINE（加好友）','https://line.me/R/ti/p/@807aqyud'],
- ['賣貨便現貨：迪士尼',M+'GM2612221633724'],['賣貨便現貨：吉伊卡哇・寶可夢',M+'GM2612231685360'],['賣貨便現貨：零食雜物',M+'GM2612231685457']].forEach(([n,u])=>{
-  const d=el('div','cp');const t=el('div');t.appendChild(el('b',null,n));const a=el('a',null,'打開看看 ›');a.href=u;a.target='_blank';t.appendChild(a);d.appendChild(t);
-  const b=el('button',null,'複製');b.onclick=async()=>{try{await navigator.clipboard.writeText(u);b.textContent='已複製'}catch(e){b.textContent='請長按連結'}};d.appendChild(b);$('cps').appendChild(d)});
-const ZERO=[];function job(t,n,list,href,color,tip){if(!n){ZERO.push(t.replace(/（.*）/,''));return document.createComment('')}const a=el('a','job'+(n?'':' ok'));a.href=href;const h=el('div','hd');h.appendChild(el('b',null,t));const c=el('span','n',String(n));c.style.color=n?color:'var(--gray)';h.appendChild(c);a.appendChild(h);
-  if(n){a.appendChild(el('div','ls',list.slice(0,6).join('、')+(list.length>6?' …等 '+list.length+' 位':'')));if(tip)a.appendChild(el('div','go',tip+' ›'))}else a.appendChild(el('div','ls','目前沒有'));return a}
-(async()=>{const k=$('kk');const put=(t,v,p)=>{const a=el('a');a.href=go(p);a.appendChild(el('small',null,t));a.appendChild(el('b',null,v));k.appendChild(a)};
- try{const d=await rpc('dg_admin_stats',{p_key:K,p_days:1});if(d.s!=='ok')return;put('來過',d.kpi.v+' 人','stats.html');put('登記',d.kpi.op+' 人','shop_admin.html');put('金額',money(d.kpi.amt),'shop_admin.html');put('按結單',d.kpi.bn+' 筆','bills.html');
-  $('y1').textContent='上架 '+d.sys.active+' 款・賣完 '+d.sys.out+' 款';$('y2').textContent='有帳號的客人 '+d.q.pin+' 位';$('y3').textContent='綁定 '+d.q.bind+' 位客人'}catch(e){}})();
-(async()=>{const T=$('todo');let A=null,O=null,B=null;
- try{A=await rpc('dg_admin_list',{p_key:K})}catch(e){}try{O=await rpc('dg_admin_shop_orders',{p_key:K})}catch(e){}try{B=await rpc('dg_buy_list',{p_key:K})}catch(e){}let BL=null;try{BL=await rpc('dg_admin_bill_list',{p_key:K})}catch(e){}
- T.innerHTML='';if(!A||A.s!=='ok'){if(A&&A.s!=='ok')try{localStorage.removeItem('nk_k')}catch(e){}T.appendChild(el('p','msg err',A?'這支手機還沒記住你。請用你原本存的長連結開一次，之後點短連結就能進來':'連線失敗，請重新整理'));return}
- const R=A.rows;const edit=R.filter(r=>r.status==='edit');const can=R.filter(r=>r.status!=='settled'&&r.bought>0&&!r.waitn);
- const newn=O&&O.s==='ok'?[...new Set(O.orders.filter(o=>!o.cancelled&&o.is_new_name&&!o.imported).map(o=>o.name))]:[];
- const notin=O&&O.s==='ok'?O.orders.filter(o=>!o.cancelled&&!o.imported).length:0;
- const todo=B&&B.s==='ok'?B.items.filter(x=>!x.none&&x.got<x.need).length:0;
- {const w=BL&&BL.s==='ok'?BL.rows.filter(r=>r.status==='待開'):[];T.appendChild(job('客人按了結單、等你按運費',w.length,w.map(r=>r.name+' '+money(r.amount)),go('bills.html'),'var(--green)','到自助結單按 含運費／免運'))}
- T.appendChild(job('客人要修改',edit.length,edit.map(r=>r.name),go('admin.html'),'var(--red)','到客人明細回覆'));
- T.appendChild(job('東西都買齊、可以結單',can.length,can.map(r=>r.name+' '+money(r.bought)),go('admin.html'),'var(--green)','提醒客人到查詢頁按「我要結單」'));
- T.appendChild(job('網頁新客人（名字要加進對照表）',newn.length,newn,go('shop_admin.html'),'var(--orange)','給 ① 對 LINE 名稱'));
- T.appendChild(job('網頁登記還沒進明細',notin,notin?['跑一次 更新查詢頁 就會進去']:[],go('shop_admin.html'),'var(--orange)'));
- T.appendChild(job('採買還沒買齊',todo,todo?['到現場採買頁看']:[],go('buy.html'),'var(--blue)'));
- if(ZERO.length)T.appendChild(el('p','hint','✓ 沒有待處理：'+ZERO.join('、')));
-})();
+const TABS=[['🏠','今天',[['today','今天']]],['💰','結單',[['bills','等我按運費'],['shop_admin','網頁登記']]],['👥','客人',[['admin','明細'],['members','累計'],['points','點數']]],['🛒','採買',[['buy','現場採買']]],['📊','數據',[['stats','使用數據'],['oa','官方 LINE']]]];
+const F={},AT={};let CUR='';
+TABS.forEach((t,i)=>{const b=el('button');b.appendChild(el('i',null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=()=>GO(LAST[i]||t[2][0][0]);$('tb').appendChild(b)});const LAST={};
+function load(p){if(!F[p]){const f=el('iframe');f.title=p;$('fr').appendChild(f);F[p]=f;f.src=p+'.html#k='+K}else F[p].contentWindow.location.reload();AT[p]=Date.now()}
+function GO(p){const i=TABS.findIndex(t=>t[2].some(x=>x[0]===p));if(i<0)return false;LAST[i]=p;CUR=p;if(!F[p]||Date.now()-AT[p]>120000)load(p);
+ Object.keys(F).forEach(k=>F[k].classList.toggle('on',k===p));[...$('tb').children].forEach((b,n)=>b.classList.toggle('on',n===i));
+ const s=$('sb');s.innerHTML='';if(TABS[i][2].length>1)TABS[i][2].forEach(x=>{const b=el('button',x[0]===p?'on':null,x[1]);b.onclick=()=>GO(x[0]);s.appendChild(b)});
+ $('tt').textContent='Nikki 代購｜'+TABS[i][1];try{sessionStorage.setItem('nk_tab',p)}catch(e){}return true}
+function BADGE(n){const b=$('tb').children[1];const o=b.querySelector('u');if(o)o.remove();if(n)b.appendChild(el('u',null,String(n)))}
+window.GO=GO;window.BADGE=BADGE;$('rf').onclick=()=>load(CUR);
+let st='today';try{st=sessionStorage.getItem('nk_tab')||st}catch(e){}if(!GO(st))GO('today');
 </script></body></html>
