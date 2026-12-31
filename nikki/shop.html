@@ -208,12 +208,12 @@ body.in .hdme{display:flex}
 </div>
 <button class="tback hidden" id="tback">‹ 回目錄</button>
 <button class="totop hidden" id="totop">↑<small>回頂部</small></button>
-<div class="cart hidden" id="cartbar"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>確認登記</button></div></div>
+<div class="cart hidden" id="cartbar"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>查看購物車</button></div></div>
 
 <div class="sheet hidden" id="sheet"><div class="box">
   <div class="hd"><h2 id="shTitle">確認下單</h2><button class="x" id="close">關閉</button></div>
   <div id="step1">
-    <p class="edhint">可以直接在這裡加減數量或刪除</p><div id="lines"></div>
+    <p class="edhint">可以加減數量或刪除。還沒送出，要按下面「確認登記」才算登記</p><div id="lines"></div>
     <div class="total"><span>合計（不含運費）</span><b id="tsum">$0</b></div>
     <p class="hint" style="margin-top:10px" id="forwho"></p>
     <button class="btn ok" id="send">確認登記</button>
@@ -244,7 +244,7 @@ function prodRow(p){
   if(p.opts&&p.opts.length){const box=el('div','opts');box.appendChild(el('div','oh','點尺寸／款式＝加 1'));const w=el('div','ochips');
     p.opts.forEach(o=>{const k=OKEY(p,o);const c=el('button','ochip'+(CART[k]?' on':''));const paint=()=>{c.textContent='';c.appendChild(document.createTextNode(o));if(CART[k])c.appendChild(el('b',null,'×'+CART[k]));c.className='ochip'+(CART[k]?' on':'')};paint();
       c.onclick=()=>{const tot=p.opts.reduce((a,x)=>a+(CART[OKEY(p,x)]||0),0);if(tot+1>maxOf(p)){alert(p.left!=null&&tot+1>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[k]=(CART[k]||0)+1;keep();paint();sum()};w.appendChild(c)});
-    box.appendChild(w);box.appendChild(el('div','oh2','按錯了到「確認登記」裡減掉'));row.appendChild(box);return row}
+    box.appendChild(w);box.appendChild(el('div','oh2','按錯了到「購物車」裡減掉'));row.appendChild(box);return row}
   row.appendChild(stepper(p,null));return row}
 function OKEY(p,o){return o?p.code+'|'+o:p.code}
 function stepper(p,o){const k=OKEY(p,o);const st=el('div','step'+(o?' ostep':''));if(o)st.appendChild(el('span','olab',o));const plus=el('button','add','＋');const q=el('div','q'+(CART[k]?'':' z'),CART[k]||'0');const minus=el('button',null,'－');
@@ -338,7 +338,7 @@ function openSheet(keepOpen){const s=sel();const L=$('lines');L.innerHTML='';let
     mi.onclick=()=>chg(p,-1,o);pl.onclick=()=>chg(p,1,o);sp.appendChild(mi);sp.appendChild(qq);sp.appendChild(pl);rr.appendChild(sp);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
   if(!s.length){closeSheet();return}
   $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。'+(s.some(x=>x.p.kind==='現貨')?'現貨照登記時間先後分配（記事本、賣貨便同時在賣），若被搶先 Jacky 會私訊你。':'')+(s.some(x=>x.p.kind!=='現貨')?'預購買到才收款。':'');
-  $('step3').classList.add('hidden');$('step1').classList.remove('hidden');$('shTitle').textContent='確認登記';$('m2').textContent='';
+  $('step3').classList.add('hidden');$('step1').classList.remove('hidden');$('shTitle').textContent='購物車';$('m2').textContent='';
   $('sheet').classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeSheet(){$('sheet').classList.add('hidden');document.body.style.overflow=''}
 $('go').onclick=openSheet;$('close').onclick=closeSheet;
