@@ -262,6 +262,8 @@ function postsOf(){const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p
 function openPost(name,push){PV=name;if(push!==false){try{history.pushState({pv:name},'','#'+encodeURIComponent(name))}catch(e){}}render();toTop()}
 function closePost(){if(history.state&&history.state.pv){history.back()}else{PV=null;render()}}
 window.addEventListener('popstate',e=>{PV=e.state&&e.state.pv||null;render();toTop()});
+// 點開分類後自動滑：讓那一列貼在上方搜尋列下面，商品落在畫面中間
+function slideTo(e,gap){setTimeout(()=>{const g=$('gbar');const b=g.offsetHeight+(parseFloat(getComputedStyle(g).top)||0);window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-b-(gap||0)),behavior:'smooth'})},60)}
 function toTop(){const y=$('list').getBoundingClientRect().top+window.scrollY-$('gbar').offsetHeight-6;window.scrollTo(0,Math.max(0,y))}
 function render(){
   setTimeout(tbk,0);
@@ -286,10 +288,10 @@ function render(){
   // 目錄：分區 → 記事本卡片
   const mine=posts.filter(x=>x.grp===GSEL);if(mine.some(p=>p.items.some(x=>x.kind==='現貨')))L.appendChild(nowTip());const secs=[...new Set(mine.map(x=>x.sec))];
   const known=ZONES.flatMap(z=>z[2]);const zoned=secs.filter(x=>known.includes(x)).length>=4;const zs=zoned?[...ZONES.map(z=>[z[0],z[1],z[2].filter(x=>secs.includes(x))]),['📦','其他',secs.filter(x=>!known.includes(x))]].filter(z=>z[2].length):[[null,null,secs]];
-  zs.forEach(z=>{let box=L;if(zoned){box=el('details','zone');const zk='Z|'+z[1];box.open=SECO[zk]!=null?SECO[zk]:true;const zb=box;zb.addEventListener('toggle',e=>{if(e.target===zb)SECO[zk]=zb.open});const h=el('summary','zhd');h.appendChild(el('b',null,z[0]+' '+z[1]));const zr=el('span',null,mine.filter(x=>z[2].includes(x.sec)).reduce((a,x)=>a+x.items.length,0)+' 款');zr.appendChild(el('i','zar','›'));zr.appendChild(el('em','fold','收合 ▲'));h.appendChild(zr);box.appendChild(h);L.appendChild(box)}
+  zs.forEach(z=>{let box=L;if(zoned){box=el('details','zone');const zk='Z|'+z[1];box.open=SECO[zk]!=null?SECO[zk]:true;const zb=box;zb.addEventListener('toggle',e=>{if(e.target===zb)SECO[zk]=zb.open});const h=el('summary','zhd');h.appendChild(el('b',null,z[0]+' '+z[1]));const zr=el('span',null,mine.filter(x=>z[2].includes(x.sec)).reduce((a,x)=>a+x.items.length,0)+' 款');zr.appendChild(el('i','zar','›'));zr.appendChild(el('em','fold','收合 ▲'));h.appendChild(zr);box.appendChild(h);h.addEventListener('click',()=>{if(!zb.open)slideTo(zb,8)});L.appendChild(box)}
   z[2].forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
     const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(!zoned&&(secs.length<=3||si===0));d.addEventListener('toggle',()=>{SECO[key]=d.open});
-    const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));if(zoned)r.appendChild(el('em','fold','收合 ▲'));sm.appendChild(r);d.appendChild(sm);
+    const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));if(zoned)r.appendChild(el('em','fold','收合 ▲'));sm.appendChild(r);d.appendChild(sm);if(zoned)sm.addEventListener('click',()=>{if(!d.open)slideTo(d,2)});
     const mk=list=>{const g=el('div','dir');list.forEach(pst=>{const c=el('div','pc');const mos=el('div','mos');
       {const av4=pst.items.filter(x=>x.left!==0);const pick=av4.length>=4?av4.slice(0,4):av4.slice(0,1);if(pick.length<4)mos.classList.add('one');pick.forEach(x=>{const im=new Image();im.loading='lazy';im.alt='';im.src=x.img;im.onerror=()=>{im.style.visibility='hidden'};mos.appendChild(im)})};c.appendChild(mos);
       const pt=el('div','pt');if(pst.date)pt.appendChild(el('span','date',pst.date+' 上架'));pt.appendChild(el('b',null,pst.name));
@@ -298,7 +300,7 @@ function render(){
     // 品牌按鈕：同區 3 個品牌以上才放；該品牌只有一篇就直接打開
     const brs=[...new Set(ps.map(brandOf))];const bd=el('div');
     if(zoned&&brs.length>=3){const bar=el('div','brs');const pick=b=>{BSEL[key]=b;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));bd.innerHTML='';bd.appendChild(mk(b==='全部'?ps:ps.filter(x=>brandOf(x)===b)))};
-      ['全部',...brs].forEach(b=>{const li=b==='全部'?ps:ps.filter(x=>brandOf(x)===b);const x=el('button',null,b);x.dataset.b=b;x.onclick=()=>li.length===1?openPost(li[0].name):pick(b);bar.appendChild(x)});d.appendChild(bar);pick(brs.includes(BSEL[key])?BSEL[key]:'全部')}
+      ['全部',...brs].forEach(b=>{const li=b==='全部'?ps:ps.filter(x=>brandOf(x)===b);const x=el('button',null,b);x.dataset.b=b;x.onclick=()=>{if(li.length===1)openPost(li[0].name);else{pick(b);slideTo(d,2)}};bar.appendChild(x)});d.appendChild(bar);pick(brs.includes(BSEL[key])?BSEL[key]:'全部')}
     else bd.appendChild(mk(ps));
     d.appendChild(bd);if(zoned){const fb=el('button','foldb','▲ 收合「'+sn+'」');fb.onclick=()=>{d.open=false;window.scrollTo(0,Math.max(0,d.getBoundingClientRect().top+window.scrollY-$('gbar').offsetHeight-60))};d.appendChild(fb)}
     box.appendChild(d)})});
