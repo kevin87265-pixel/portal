@@ -423,6 +423,11 @@ body.editing .ann-tools{display:flex;}
 .ev-meta{font-size:.82em;color:var(--text-dim);white-space:pre-wrap;word-break:break-word;}
 .cal-empty{font-size:13px;color:var(--text-faint);letter-spacing:.1em;padding:6px 10px;}
 .danger-btn{color:var(--danger)!important;}
+.copy-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:18px;border-radius:14px;border:1.5px dashed var(--gold);background:var(--bg-card-hover,#f7f1e6);color:var(--gold);font-size:15px;font-weight:700;letter-spacing:.08em;cursor:pointer;}
+.copy-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.copy-tip{display:none;margin-top:10px;padding:9px 12px;border-radius:12px;background:#fff6df;color:#8a6417;font-size:13.5px;line-height:1.5;}
+#ev-modal.copying .copy-tip{display:block;}
+#ev-modal.copying #e-date{border-color:var(--gold);box-shadow:0 0 0 3px rgba(160,120,40,.18);}
 .chk-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:.82em;letter-spacing:.1em;color:var(--text-dim);}
 .modal label.chk{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:1em;color:var(--text);letter-spacing:.06em;cursor:pointer;}
 .chk input{width:18px;height:18px;accent-color:var(--gold);}
@@ -799,6 +804,7 @@ footer .foot-note{margin-top:16px;}
 <div id="ev-modal" class="modal" role="dialog" aria-modal="true">
   <div class="box">
     <b id="ev-modal-title">新增活動</b>
+    <div class="copy-tip" id="e-copy-tip">已複製，其他內容都帶好了，<b>改日期</b>（要的話改時間）再按確定就好。</div>
     <label>類型
       <select id="e-type">
         <option value="order">出單截止</option>
@@ -824,6 +830,7 @@ footer .foot-note{margin-top:16px;}
       <label class="chk"><input type="checkbox" id="e-to-student">學員區</label>
     </div>
     <div class="chk-note" id="e-to-note">行政內部的資料只會出現在行政區，老師和學員都看不到。</div>
+    <button id="e-copy" class="copy-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>複製成新的一堂</button>
     <div class="row">
       <button id="e-del" class="danger-btn">刪除</button>
       <button onclick="closeModal('ev-modal')">取消</button>
@@ -2455,8 +2462,27 @@ function openEvModal(id){
   $("#course-list").innerHTML = used.map(n=>`<option value="${esc(n)}">`).join("");
   syncEvTo();
   $("#e-del").style.display = isAdd ? "none" : "";
+  $("#e-copy").style.display = isAdd ? "none" : "";
+  $("#ev-modal").classList.remove("copying"); evCopySpan = 0;
   $("#ev-modal").classList.add("show");
 }
+// 複製：同樣的內容變成一筆新的，只要改日期（多天的課會自動帶出一樣天數的結束日）
+let evCopySpan = 0;
+function dayDiff(a,b){ return Math.round((new Date(b+"T00:00") - new Date(a+"T00:00"))/864e5); }
+function addDays(d,n){ const t=new Date(d+"T00:00"); t.setDate(t.getDate()+n); return ymd(t); }
+$("#e-copy").addEventListener("click", ()=>{
+  const d = $("#e-date").value, en = $("#e-end").value;
+  evCopySpan = (d && en) ? Math.max(0, dayDiff(d,en)) : 0;
+  evTargetId = null;
+  $("#ev-modal-title").textContent = "複製活動";
+  $("#e-del").style.display = "none"; $("#e-copy").style.display = "none";
+  $("#ev-modal").classList.add("copying");
+  $("#ev-modal .box").scrollTop = 0;
+  setTimeout(()=>{ try{ $("#e-date").focus(); $("#e-date").showPicker && $("#e-date").showPicker(); }catch(e){} }, 150);
+});
+$("#e-date").addEventListener("change", ()=>{
+  if(evCopySpan > 0 && $("#e-date").value) $("#e-end").value = addDays($("#e-date").value, evCopySpan);
+});
 // 行政改行事曆：先抓雲端最新版再改再存，避免蓋掉別人剛存的東西；編輯模式中則先改在畫面上，按「儲存」一起存
 async function commitEvents(mutate, okMsg){
   if(editing){ ensureCal(); mutate(state.events); renderAll(); $("#save-status").textContent = "行事曆已改，記得按「儲存」"; return true; }
