@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
+<title>Nikki 代購｜官方 LINE 後台</title><link rel="stylesheet" href="style.css?v=6">
+<style>
+.seg{position:sticky;top:0;z-index:5;background:var(--bg,#f3f6fc);padding:10px 0;display:flex;gap:8px}
+.seg button{flex:1;background:#fff;color:var(--ink);font-size:16px;font-weight:800;padding:11px 0;border-radius:12px;border:2px solid #dfe6f3}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.up{font-size:13px;color:var(--sub);text-align:center;margin:2px 0 10px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k>div{background:#fff;border-radius:14px;padding:12px 14px}
+.k small{display:block;font-size:14px;color:var(--sub);font-weight:700}.k b{display:block;font-size:28px;font-weight:900;line-height:1.25;white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--sub)}
+.card{background:#fff;border-radius:14px;padding:14px;margin-top:10px}.card h2{font-size:18px;font-weight:900;margin:0 0 2px}.card>p{font-size:13px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+details.card>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{flex:1;margin:0}details.card>summary span{font-size:14px;color:var(--sub);font-weight:700}details.card>summary i{font-style:normal;color:var(--blue);font-weight:800;font-size:14px}details.card>summary i:after{content:"打開 ▼"}details.card[open]>summary i:after{content:"收合 ▲"}
+details.card>.bd{margin-top:12px}.bd>p.tip{font-size:13px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf1f8}.r:first-of-type{border-top:0}
+.r .t{flex:1;min-width:0}.r .t b{display:block;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.r .t small{display:block;font-size:13px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+.r .n{flex:none;text-align:right;font-weight:900;font-size:17px;white-space:nowrap}.r .n small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.r img{width:48px;height:48px;object-fit:contain;border-radius:8px;flex:none;background:#fff}
+.bar2{height:8px;border-radius:4px;background:#edf1f8;margin-top:5px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.fn{padding:7px 0}.fn div{display:flex;justify-content:space-between;font-size:15px;font-weight:700}.fn div b{font-size:17px;font-weight:900}.fn .bar2{height:14px;border-radius:7px}.fn .bar2 i{border-radius:7px}
+.dy{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:14px}.dy span{color:var(--sub);font-weight:700}.dy .bar2{margin:0;height:12px;border-radius:6px}.dy .bar2 i{border-radius:6px}.dy b{white-space:nowrap;font-size:14px;text-align:right;min-width:92px}
+.hr{display:flex;align-items:flex-end;gap:2px;height:90px}.hr i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px}.hx{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+.more{width:100%;background:#eef2fb;color:var(--blue);font-size:15px;font-weight:800;padding:10px;margin-top:8px;border-radius:10px}
+.no{font-size:14px;color:var(--sub);padding:6px 0;line-height:1.6}.st{color:var(--green)}.wn{color:var(--red)}
+.sh{font-size:14px;font-weight:800;color:var(--sub);margin:14px 0 4px}
+</style></head><body>
+<header class="bar"><h1>Nikki 代購｜官方 LINE</h1><p>只有你自己看，連結不要給客人</p></header>
+<div class="wrap"><div id="o" style="margin-top:12px"><p class="up">載入中…</p></div>
+<a class="btn ghost" id="bk" style="display:block;text-align:center;text-decoration:none;margin:18px 0 40px">‹ 回後台首頁</a></div>
+<script src="common.js?v=9"></script>
+<script>
+const K=(location.hash.match(/k=([^&]+)/)||[])[1]||'';const $=i=>document.getElementById(i);$('bk').href='hub.html#k='+K;
+const ago=t=>{if(!t)return '還沒看過';const m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':fmtTime(t)};
+const wrap=(t,cnt,open)=>{const d=el('details','card');d.open=!!open;const s=el('summary');s.appendChild(el('h2',null,t));if(cnt!=null)s.appendChild(el('span',null,cnt));s.appendChild(el('i'));d.appendChild(s);const b=el('div','bd');d.appendChild(b);$('o').appendChild(d);return b};
+function bar(v,m){const b=el('div','bar2');const i=el('i');i.style.width=(m?Math.max(v?2:0,v/m*100):0)+'%';b.appendChild(i);return b}
+function row(b,t,s,n,ns){const r=el('div','r');const x=el('div','t');x.appendChild(el('b',null,t));if(s)x.appendChild(el('small',null,s));r.appendChild(x);const y=el('div','n',n);if(ns)y.appendChild(el('small',null,ns));r.appendChild(y);b.appendChild(r)}
+function kp(g,t,v,s){const d=el('div');d.appendChild(el('small',null,t));d.appendChild(el('b',null,v));if(s)d.appendChild(el('em',null,s));g.appendChild(d)}
+(async()=>{let D=null,L=null;const O=$('o');
+ const [a,b]=await Promise.allSettled([rpc('dg_admin_line',{p_key:K}),fetch(SB.replace('rest/v1/rpc/','functions/v1/nikki-line-stats'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:K})}).then(r=>r.json())]);
+ if(a.status==='fulfilled')D=a.value;if(b.status==='fulfilled'&&b.value.s==='ok')L=b.value;O.innerHTML='';
+ if(!D||D.s!=='ok'){O.appendChild(el('p','msg err',D?'網址不對，請從後台首頁點進來':'連線失敗，請重新整理'));return}
+ const B=D.bound.filter(x=>!x.test);const day=L?L.daily.filter(x=>x.f&&x.f.status==='ready'):[];const f=day[0]&&day[0].f;
+ const dt=s=>s.slice(4,6)+'/'+s.slice(6);const g=el('div','k');
+ kp(g,'好友',f?f.followers+' 人':'讀不到',day[7]?'一週前 '+day[7].f.followers+' 人':'');
+ kp(g,'封鎖',f?f.blocks+' 人':'讀不到',f?dt(day[0].d)+' 的數字':'');
+ kp(g,'綁定的客人',B.length+' 位','網頁有帳號的 '+D.members+' 位');
+ const qv=L&&L.quota&&L.quota.value,us=L&&L.used&&L.used.totalUsage;kp(g,'本月推播',us!=null?us+' 則':'讀不到',qv?'免費的還剩 '+(qv-us)+' 則':'');O.appendChild(g);
+ let w=wrap('誰綁定了',B.length+' 位',1);w.appendChild(el('p','tip','綁定的客人，付款連結會直接傳到他的 LINE，也能在 LINE 查點數。'));
+ const add=x=>row(w,x.name,(x.coupon==='new'?'🎟 免運券還沒用':x.coupon?'免運券用掉了':'沒有免運券')+'・看明細 '+ago(x.seen),(x.pts||0)+' 點');
+ B.slice(0,8).forEach(add);if(B.length>8){const m=el('button','more','再看 '+(B.length-8)+' 位');m.onclick=()=>{m.remove();B.slice(8).forEach(add)};w.appendChild(m)}
+ w=wrap('付款連結傳到了嗎',D.bills.length+' 筆',1);if(!D.bills.length)w.appendChild(el('p','no','還沒有結單'));
+ D.bills.forEach(x=>row(w,x.name,x.status==='待開'?'等你按運費':x.pushed?'已傳到他的 LINE':x.bound?'有綁定，這筆沒有傳':'沒綁定，要你自己傳給他',money(x.amount),fmtTime(x.at)));
+ if(L){w=wrap('每天變化',null,0);const mx=Math.max(1,...day.map(x=>x.f.followers));day.forEach(x=>{const m=x.m||{};const au=(m.autoResponse||0)+(m.apiReply||0)+(m.welcomeResponse||0);const r=el('div','dy');r.appendChild(el('span',null,dt(x.d)));r.appendChild(bar(x.f.followers,mx));r.appendChild(el('b',null,x.f.followers+' 人・回 '+au));w.appendChild(r)});w.appendChild(el('p','no','長條是好友數，「回」是官方帳號自動回覆了幾則。LINE 隔天才給數字，所以沒有今天。'))}
+ w=wrap('點數兌換',D.redeem.length+' 筆',0);if(!D.redeem.length)w.appendChild(el('p','no','還沒有客人兌換'));D.redeem.forEach(x=>row(w,x.name,x.pts+' 點換'+(x.kind==='ship'?'免運一次':'折 $'+x.value)+({active:'',cancelled:'（取消了）',used:'（用掉了）'}[x.status]||''),'',fmtTime(x.at)));
+ w=wrap('設定狀況',null,0);row(w,'通知你有新結單','有人按結單，官方 LINE 會傳給你',D.admin_on?'開著':'沒開');row(w,'跟 LINE 連線','讀好友數、傳付款連結用的',L?'正常':'斷線');
+ const ma=el('a','btn ghost','打開 LINE 官方帳號管理');ma.href='https://manager.line.biz/';ma.target='_blank';ma.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:14px';O.appendChild(ma);
+ O.appendChild(el('p','no','客人在官方 LINE 打的對話內容不會存在這裡，要看請到 LINE 官方帳號管理。'));
+})();
+</script></body></html>

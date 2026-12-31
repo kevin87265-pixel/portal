@@ -62,5 +62,10 @@ function orderCard(o,admin){
 }
 function orderSum(os){const ok=(os||[]).filter(o=>o.status!=="取消"&&o.status!=="退回");return {n:ok.length,sum:ok.reduce((s,o)=>s+(+o.amount||0),0)};}
 
-// 開過後台的裝置＝自己人，不算進使用數據
-if(/[#&]k=/.test(location.hash)){try{localStorage.setItem("nk_me","1")}catch(e){}}
+// 後台：用長連結開過一次就記在這支裝置，之後短連結也能進；自己人的裝置不算進使用數據
+(function(){try{
+  if(!/\/(hub|bills|points|buy|admin|shop_admin|members|stats|oa)\.html/.test(location.pathname))return;
+  const m=location.hash.match(/(?:^#|[#&])k=([^&]+)/);
+  if(m){localStorage.setItem("nk_k",m[1]);localStorage.setItem("nk_me","1")}
+  else{const k=localStorage.getItem("nk_k");if(k)history.replaceState(null,"",location.pathname+location.search+"#k="+k)}
+}catch(e){}})();
