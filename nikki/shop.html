@@ -101,6 +101,8 @@
 .zhd b{font-size:18px}.zhd span{font-size:13px;opacity:.9;display:flex;align-items:center;gap:9px}
 .zar{font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.zone[open]>.zhd .zar{transform:rotate(90deg)}
 .dir .pt b{word-break:keep-all;overflow-wrap:anywhere}
+.askb{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px auto 10px;padding:13px 18px;border-radius:16px;background:#06c755;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(6,199,85,.28)}
+.askb svg{width:30px;height:30px;fill:#fff}.askb b{display:block;font-size:17px}.askb small{font-size:13px;opacity:.95}
 .brs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
 .brs button{font-size:14px;font-weight:700;padding:8px 13px;border-radius:20px;background:#fff;color:#14285a;border:1.5px solid #c3d0ee}
 .brs button.on{background:#14285a;color:#fff;border-color:#14285a}
@@ -123,7 +125,7 @@
 .pc .pt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;margin-top:5px;color:var(--ink);min-height:2.8em}
 .pc .pt small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
 .pv-hd{background:#14285a;color:#fff;border-radius:14px;padding:12px 14px;margin-top:6px}
-.pv-hd button{background:rgba(255,255,255,.16);color:#fff;font-size:14px;padding:7px 12px;border-radius:10px}
+.pv-hd button{background:#fff;color:#14285a;font-size:17px;font-weight:800;padding:11px 20px;border-radius:12px}
 .pv-hd h3{margin:10px 0 0;font-size:19px;line-height:1.4}
 .pv-hd small{display:block;color:#c8d4f5;font-size:13px;margin-top:4px}
 .cats.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -158,6 +160,11 @@ body.in .hdme{display:flex}
 .srch input{flex:1;min-width:0;padding:8px 12px}
 .srch .live{flex:none;margin:0;text-align:right;font-size:11px;line-height:1.35;color:var(--sub)}
 .totop{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:19;width:54px;height:54px;border-radius:50%;background:#14285a;color:#fff;font-size:20px;padding:0;line-height:1;box-shadow:0 3px 10px rgba(20,40,90,.3);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tback{position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:19;background:var(--red);color:#fff;font-size:17px;font-weight:800;padding:13px 22px;border-radius:26px;box-shadow:0 3px 12px rgba(120,20,20,.35)}
+.fold{display:none;font-style:normal;font-size:13.5px;font-weight:800;padding:6px 12px;border-radius:20px;white-space:nowrap}
+.zone[open]>.zhd .fold{display:inline-block;background:#fff;color:#14285a}.zone[open]>.zhd .zar{display:none}
+.zone .psec[open]>summary .fold{display:inline-block;background:var(--red);color:#fff}.zone .psec[open]>summary .arr,.zone .psec[open]>summary .od{display:none}
+.foldb{display:block;width:100%;margin-top:14px;padding:13px;border-radius:12px;background:#fff;color:#c0282d;border:2px solid var(--red);font-size:16px;font-weight:800}
 .totop small{font-size:10px;font-weight:700;margin-top:2px}
 .psec>summary .rt{display:flex;align-items:center;gap:6px}
 .psec>summary .od{font-size:12px;font-weight:700;color:#14285a;background:#fff;border:1px solid #d5def3;border-radius:20px;padding:1px 8px}
@@ -196,9 +203,10 @@ body.in .hdme{display:flex}
   <details class="msbox msfold hidden" id="ms3"><summary>只買現貨？不用登記，賣貨便付款 ›</summary><p>不用登記，選類別到賣貨便付款，免運。</p><div class="msl"><a href="https://myship.7-11.com.tw/general/detail/GM2612221633724" target="_blank" rel="noopener">迪士尼 ›</a><a href="https://myship.7-11.com.tw/general/detail/GM2612231685360" target="_blank" rel="noopener">吉伊卡哇・寶可夢 ›</a><a href="https://myship.7-11.com.tw/general/detail/GM2612231685457" target="_blank" rel="noopener">零食雜物 ›</a></div></details>
   <div class="gbar" id="gbar"><div class="gseg" id="gseg"></div><div class="srch"><input id="q" type="search" placeholder="搜尋編號／品名" autocomplete="off"><div class="live" id="live"></div></div></div>
   <div id="list"><p class="hint" style="margin-top:20px">載入中…</p></div>
-  <p class="foot">有問題請私訊 Jacky</p>
+  <p class="foot" id="askp">有問題請私訊 Jacky</p>
  </div>
 </div>
+<button class="tback hidden" id="tback">‹ 回目錄</button>
 <button class="totop hidden" id="totop">↑<small>回頂部</small></button>
 <div class="cart hidden" id="cartbar"><div class="in"><div class="info"><small id="cnum">還沒選</small><b id="csum">$0</b></div><button id="go" disabled>確認登記</button></div></div>
 
@@ -256,6 +264,7 @@ function closePost(){if(history.state&&history.state.pv){history.back()}else{PV=
 window.addEventListener('popstate',e=>{PV=e.state&&e.state.pv||null;render();toTop()});
 function toTop(){const y=$('list').getBoundingClientRect().top+window.scrollY-$('gbar').offsetHeight-6;window.scrollTo(0,Math.max(0,y))}
 function render(){
+  setTimeout(tbk,0);
   const L=$('list');L.innerHTML='';const posts=postsOf();
   const GO=g=>/示範/.test(g)?0:/東京.*預購/.test(g)?1:/現貨/.test(g)?2:/零食/.test(g)?3:4;const grps=[...new Set(posts.map(x=>x.grp))].sort((a,b)=>GO(a)-GO(b));if(!GSEL||!grps.includes(GSEL))GSEL=grps[0];
   const cur=PV&&(posts.find(x=>x.name===PV&&x.grp===GSEL)||posts.find(x=>x.name===PV));if(PV&&!cur)PV=null;if(cur)GSEL=cur.grp;
@@ -277,10 +286,10 @@ function render(){
   // 目錄：分區 → 記事本卡片
   const mine=posts.filter(x=>x.grp===GSEL);if(mine.some(p=>p.items.some(x=>x.kind==='現貨')))L.appendChild(nowTip());const secs=[...new Set(mine.map(x=>x.sec))];
   const known=ZONES.flatMap(z=>z[2]);const zoned=secs.filter(x=>known.includes(x)).length>=4;const zs=zoned?[...ZONES.map(z=>[z[0],z[1],z[2].filter(x=>secs.includes(x))]),['📦','其他',secs.filter(x=>!known.includes(x))]].filter(z=>z[2].length):[[null,null,secs]];
-  zs.forEach(z=>{let box=L;if(zoned){box=el('details','zone');const zk='Z|'+z[1];box.open=SECO[zk]!=null?SECO[zk]:true;const zb=box;zb.addEventListener('toggle',e=>{if(e.target===zb)SECO[zk]=zb.open});const h=el('summary','zhd');h.appendChild(el('b',null,z[0]+' '+z[1]));const zr=el('span',null,mine.filter(x=>z[2].includes(x.sec)).reduce((a,x)=>a+x.items.length,0)+' 款');zr.appendChild(el('i','zar','›'));h.appendChild(zr);box.appendChild(h);L.appendChild(box)}
+  zs.forEach(z=>{let box=L;if(zoned){box=el('details','zone');const zk='Z|'+z[1];box.open=SECO[zk]!=null?SECO[zk]:true;const zb=box;zb.addEventListener('toggle',e=>{if(e.target===zb)SECO[zk]=zb.open});const h=el('summary','zhd');h.appendChild(el('b',null,z[0]+' '+z[1]));const zr=el('span',null,mine.filter(x=>z[2].includes(x.sec)).reduce((a,x)=>a+x.items.length,0)+' 款');zr.appendChild(el('i','zar','›'));zr.appendChild(el('em','fold','收合 ▲'));h.appendChild(zr);box.appendChild(h);L.appendChild(box)}
   z[2].forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
     const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(!zoned&&(secs.length<=3||si===0));d.addEventListener('toggle',()=>{SECO[key]=d.open});
-    const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));sm.appendChild(r);d.appendChild(sm);
+    const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));if(zoned)r.appendChild(el('em','fold','收合 ▲'));sm.appendChild(r);d.appendChild(sm);
     const mk=list=>{const g=el('div','dir');list.forEach(pst=>{const c=el('div','pc');const mos=el('div','mos');
       {const av4=pst.items.filter(x=>x.left!==0);const pick=av4.length>=4?av4.slice(0,4):av4.slice(0,1);if(pick.length<4)mos.classList.add('one');pick.forEach(x=>{const im=new Image();im.loading='lazy';im.alt='';im.src=x.img;im.onerror=()=>{im.style.visibility='hidden'};mos.appendChild(im)})};c.appendChild(mos);
       const pt=el('div','pt');if(pst.date)pt.appendChild(el('span','date',pst.date+' 上架'));pt.appendChild(el('b',null,pst.name));
@@ -291,7 +300,8 @@ function render(){
     if(zoned&&brs.length>=3){const bar=el('div','brs');const pick=b=>{BSEL[key]=b;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));bd.innerHTML='';bd.appendChild(mk(b==='全部'?ps:ps.filter(x=>brandOf(x)===b)))};
       ['全部',...brs].forEach(b=>{const li=b==='全部'?ps:ps.filter(x=>brandOf(x)===b);const x=el('button',null,b);x.dataset.b=b;x.onclick=()=>li.length===1?openPost(li[0].name):pick(b);bar.appendChild(x)});d.appendChild(bar);pick(brs.includes(BSEL[key])?BSEL[key]:'全部')}
     else bd.appendChild(mk(ps));
-    d.appendChild(bd);box.appendChild(d)})});
+    d.appendChild(bd);if(zoned){const fb=el('button','foldb','▲ 收合「'+sn+'」');fb.onclick=()=>{d.open=false;window.scrollTo(0,Math.max(0,d.getBoundingClientRect().top+window.scrollY-$('gbar').offsetHeight-60))};d.appendChild(fb)}
+    box.appendChild(d)})});
   stamp();sum()}
 function nowTip(){const d=el('div','nowtip');d.innerHTML='<b>⚠ 現貨在台・數量有限</b><br>同時在記事本、網頁、賣貨便一起賣，照<b>登記／下單時間先後</b>分配。剩餘數量會即時更新，但若同一時間被搶先，Jacky 會私訊你。';return d}
 function openDate(ps){const ds=[...new Set(ps.map(x=>x.date).filter(Boolean))].sort();if(!ds.length)return '';return (ds.length>1?ds[0]+'–'+ds[ds.length-1]:ds[0])+' 開'}
@@ -358,6 +368,9 @@ async function boot(){load();if(DEMO){document.querySelector('.bar h1').textCont
   if(n&&p){try{const r=await rpc('dg_shop_login',{p_name:n,p_pin:p});if(r.s==='ok'){const h=decodeURIComponent(location.hash.slice(1));if(h&&!h.startsWith('i=')){PV=h;try{history.replaceState({pv:h},'',location.hash)}catch(e){}}showMain(r);return}}catch(e){}}
   showLogin()}
 boot();
+$('tback').onclick=closePost;
+function tbk(){const h=document.querySelector('.pv-hd');$('tback').classList.toggle('hidden',!(ME&&PV&&h&&h.getBoundingClientRect().bottom<$('gbar').getBoundingClientRect().bottom+20))}
+window.addEventListener('scroll',tbk,{passive:true});
 window.addEventListener('scroll',()=>{const b=$('totop');if(b)b.classList.toggle('hidden',!(ME&&window.scrollY>500))},{passive:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#totop'))window.scrollTo({top:0,behavior:'smooth'})});
 setInterval(()=>{if(ME&&$('sheet').classList.contains('hidden'))loadCat()},60000);
