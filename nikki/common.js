@@ -61,3 +61,6 @@ function orderCard(o,admin){
   return d;
 }
 function orderSum(os){const ok=(os||[]).filter(o=>o.status!=="取消"&&o.status!=="退回");return {n:ok.length,sum:ok.reduce((s,o)=>s+(+o.amount||0),0)};}
+
+// 開過後台的裝置＝自己人，不算進使用數據
+if(/[#&]k=/.test(location.hash)){try{localStorage.setItem("nk_me","1")}catch(e){}}

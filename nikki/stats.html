@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex">
+<title>Nikki 代購｜使用數據</title><link rel="stylesheet" href="style.css?v=6">
+<style>
+.seg{position:sticky;top:0;z-index:5;background:var(--bg,#f3f6fc);padding:10px 0;display:flex;gap:8px}
+.seg button{flex:1;background:#fff;color:var(--ink);font-size:16px;font-weight:800;padding:11px 0;border-radius:12px;border:2px solid #dfe6f3}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.up{font-size:13px;color:var(--sub);text-align:center;margin:2px 0 10px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k>div{background:#fff;border-radius:14px;padding:12px 14px}
+.k small{display:block;font-size:14px;color:var(--sub);font-weight:700}.k b{display:block;font-size:28px;font-weight:900;line-height:1.25;white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--sub)}
+.card{background:#fff;border-radius:14px;padding:14px;margin-top:10px}.card h2{font-size:18px;font-weight:900;margin:0 0 2px}.card>p{font-size:13px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+details.card>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{flex:1;margin:0}details.card>summary span{font-size:14px;color:var(--sub);font-weight:700}details.card>summary i{font-style:normal;color:var(--blue);font-weight:800;font-size:14px}details.card>summary i:after{content:"打開 ▼"}details.card[open]>summary i:after{content:"收合 ▲"}
+details.card>.bd{margin-top:12px}.bd>p.tip{font-size:13px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf1f8}.r:first-of-type{border-top:0}
+.r .t{flex:1;min-width:0}.r .t b{display:block;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.r .t small{display:block;font-size:13px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+.r .n{flex:none;text-align:right;font-weight:900;font-size:17px;white-space:nowrap}.r .n small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.r img{width:48px;height:48px;object-fit:contain;border-radius:8px;flex:none;background:#fff}
+.bar2{height:8px;border-radius:4px;background:#edf1f8;margin-top:5px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.fn{padding:7px 0}.fn div{display:flex;justify-content:space-between;font-size:15px;font-weight:700}.fn div b{font-size:17px;font-weight:900}.fn .bar2{height:14px;border-radius:7px}.fn .bar2 i{border-radius:7px}
+.dy{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:14px}.dy span{color:var(--sub);font-weight:700}.dy .bar2{margin:0;height:12px;border-radius:6px}.dy .bar2 i{border-radius:6px}.dy b{white-space:nowrap;font-size:14px;text-align:right;min-width:92px}
+.hr{display:flex;align-items:flex-end;gap:2px;height:90px}.hr i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px}.hx{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+.more{width:100%;background:#eef2fb;color:var(--blue);font-size:15px;font-weight:800;padding:10px;margin-top:8px;border-radius:10px}
+.no{font-size:14px;color:var(--sub);padding:6px 0;line-height:1.6}.st{color:var(--green)}.wn{color:var(--red)}
+.sh{font-size:14px;font-weight:800;color:var(--sub);margin:14px 0 4px}
+</style></head><body>
+<header class="bar"><h1>Nikki 代購｜使用數據</h1><p>只有你自己看，連結不要給客人</p></header>
+<div class="wrap"><div class="seg"><button data-n="1">今天</button><button data-n="7">7 天</button><button data-n="30">30 天</button></div><div id="o"><p class="up">載入中…</p></div>
+<a class="btn ghost" id="bk" style="display:block;text-align:center;text-decoration:none;margin:18px 0 40px">‹ 回後台首頁</a></div>
+<script src="common.js?v=8"></script>
+<script>
+const K=(location.hash.match(/k=([^&]+)/)||[])[1]||'';const $=i=>document.getElementById(i);$('bk').href='hub.html#k='+K;
+let N=7,OPEN={};const PGN={shop:'下單頁',order:'查詢頁'};
+const ago=t=>{if(!t)return '沒有紀錄';const m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':fmtTime(t)};
+const wrap=(t,cnt,key,open)=>{const d=el('details','card');d.open=OPEN[key]!=null?OPEN[key]:!!open;d.addEventListener('toggle',()=>{OPEN[key]=d.open});const s=el('summary');s.appendChild(el('h2',null,t));if(cnt!=null)s.appendChild(el('span',null,cnt));s.appendChild(el('i'));d.appendChild(s);const b=el('div','bd');d.appendChild(b);$('o').appendChild(d);return b};
+function bar(v,m){const b=el('div','bar2');const i=el('i');i.style.width=(m?Math.max(v?2:0,v/m*100):0)+'%';b.appendChild(i);return b}
+function row(b,t,s,n,ns,o){const r=el('div','r');if(o&&o.img){const im=new Image();im.loading='lazy';im.src=o.img;im.alt='';im.onerror=()=>im.remove();r.appendChild(im)}const x=el('div','t');x.appendChild(el('b',null,t));if(s)x.appendChild(el('small',null,s));if(o&&o.max)x.appendChild(bar(o.v,o.max));r.appendChild(x);const y=el('div','n',n);if(ns)y.appendChild(el('small',null,ns));r.appendChild(y);b.appendChild(r);return r}
+function list(b,arr,f,empty,key,first){arr=arr||[];if(!arr.length){b.appendChild(el('p','no',empty));return}const n=OPEN['+'+key]?arr.length:(first||8);arr.slice(0,n).forEach(f);if(arr.length>n){const m=el('button','more','再看 '+(arr.length-n)+' 筆');m.onclick=()=>{m.remove();OPEN['+'+key]=1;arr.slice(n).forEach(f)};b.appendChild(m)}}
+function kp(g,t,v,s){const d=el('div');d.appendChild(el('small',null,t));d.appendChild(el('b',null,v));if(s)d.appendChild(el('em',null,s));g.appendChild(d)}
+function feedTxt(x){const v=x.val||'';return {open:'打開'+PGN[x.page]+(v?'（'+v+'）':''),in:'登入'+PGN[x.page],post:'看「'+v+'」',search:'搜尋「'+v+'」',search0:'搜尋「'+v+'」，沒找到',add:'放進購物車 '+v.replace('|',' '),order:'送出登記 '+v,bad:'沒登記到 '+v,bill:'按了結單',redeem:'兌換 '+v,bind:'綁定官方 LINE',fail:v}[x.ev]||x.ev}
+function draw(D){const O=$('o');O.innerHTML='';const L=N===1?'昨天':'前 '+N+' 天';const k=D.kpi,s=D.sys,q=D.q;
+  const started=D.start?new Date(D.start):null;
+  O.appendChild(el('p','up',(started?'使用紀錄從 '+fmtTime(D.start)+' 開始記':'使用紀錄剛開始記，還沒有客人來過')+'・'+fmtTime(D.now)+' 更新'));
+  const g=el('div','k');const pv=started&&(Date.now()-started)>N*2*864e5;
+  kp(g,'來過的人',k.v+' 人',pv?L+' '+k.v0+' 人':'其中認得的客人 '+k.m);kp(g,'有登記的人',k.op+' 人',L+' '+k.op0+' 人');kp(g,'網頁登記金額',money(k.amt),L+' '+money(k.amt0));kp(g,'按結單',k.bn+' 筆',money(k.ba));O.appendChild(g);
+  let b=wrap('走到哪一步',null,'fn',1);b.appendChild(el('p','tip','下單頁：打開的人裡面，幾個人走到送出登記。哪一格掉最多，就是客人卡住的地方。'));
+  const f=D.funnel;[['打開網頁',f.open],['登入成功',f.in],['有點進去看商品',f.post],['有放購物車',f.add],['打開購物車',f.view],['送出登記',f.order]].forEach(([t,v])=>{const d=el('div','fn');const h=el('div');h.appendChild(el('span',null,t));h.appendChild(el('b',null,v+' 人'));d.appendChild(h);d.appendChild(bar(v,f.open));b.appendChild(d)});
+  const C=D.carts||[];b=wrap('放購物車還沒送出',C.length+' 位','ct',1);b.appendChild(el('p','tip','可以私訊提醒的客人。最近 14 天，東西還在購物車裡。'));
+  list(b,C,x=>row(b,x.name,x.val.split(',').map(i=>{const[a,n]=i.split('*');return a+(n>1?' ×'+n:'')}).join('、'),money(x.amt),ago(x.at)),'目前沒有','ct',6);
+  b=wrap('每天變化',null,'dy',1);const dd=(D.daily||[]).slice().reverse();const mv=Math.max(1,...dd.map(x=>x.v));list(b,dd,x=>{const r=el('div','dy');r.appendChild(el('span',null,x.d));r.appendChild(bar(x.v,mv));const pre=!started||x.d<String(started.getMonth()+1).padStart(2,'0')+'/'+String(started.getDate()).padStart(2,'0')&&(Date.now()-started)<300*864e5;r.appendChild(el('b',null,(pre?'—':x.v+' 人')+'・'+money(x.amt)));b.appendChild(r)},'還沒有','dy',7);b.appendChild(el('p','no','長條是來過的人數，金額是當天網頁登記。「—」是那天還沒開始記人數。'));
+  const P=D.posts||[];b=wrap('哪篇最多人看',P.length?P.length+' 篇':null,'po');const pm=Math.max(1,...P.map(x=>x.n));list(b,P,x=>row(b,x.k,x.o?x.o+' 人登記':'還沒有人登記',x.n+' 人看','',{v:x.n,max:pm}),'還沒有人點進去看','po');
+  const R=D.prods||[];b=wrap('哪些商品有人要',R.length?R.length+' 款':null,'pr');list(b,R,x=>row(b,x.title,x.code+(x.n?'・'+x.n+' 人放購物車':''),x.o+' 人登記',x.q?'共 '+x.q+' 個':'',{img:x.img}),'這段時間還沒有','pr');
+  const S=D.search||[];b=wrap('客人在找什麼',S.length?S.length+' 個字':null,'se');b.appendChild(el('p','tip','寫「沒找到」的，就是客人想買、你還沒上架的。'));list(b,S,x=>{const r=row(b,x.k,x.z?'沒找到':'',x.n+' 人');if(x.z)r.querySelector('small').className='wn'},'還沒有人搜尋','se');
+  const M=D.members||[];b=wrap('哪些客人來過',M.length?M.length+' 位':null,'me');list(b,M,x=>row(b,x.name,'來 '+x.days+' 天・看了 '+x.posts+' 篇',x.amt?money(x.amt):'沒登記',ago(x.last)),'還沒有登入的客人','me');
+  b=wrap('幾點最多人',null,'hr');const H=D.hours||[],hm=Math.max(1,...H);if(H.some(x=>x)){const c=el('div','hr');H.forEach((x,i)=>{const z=el('i');z.style.height=x/hm*100+'%';if(!x)z.style.background='#dfe6f3';z.title=i+' 點 '+x+' 人';c.appendChild(z)});b.appendChild(c);const hx=el('div','hx');['0 點','6 點','12 點','18 點','23 點'].forEach(t=>hx.appendChild(el('span',null,t)));b.appendChild(hx);const top=H.map((x,i)=>[x,i]).sort((a,c)=>c[0]-a[0]).slice(0,3).filter(x=>x[0]);b.appendChild(el('p','no','最多人：'+top.map(x=>x[1]+' 點（'+x[0]+' 人）').join('、')))}else b.appendChild(el('p','no','還沒有'));
+  if((D.dev||[]).length){b.appendChild(el('div','sh','用什麼打開'));D.dev.forEach(x=>row(b,x.k||'其他','',x.n+' 人'))}
+  const F=D.feed||[];b=wrap('最近動態',null,'fe');list(b,F,x=>row(b,x.who,feedTxt(x),'',ago(x.at)),'還沒有','fe',12);
+  b=wrap('各系統狀況',null,'sy',1);
+  row(b,'下單頁','上架中 '+s.active+' 款，其中賣完 '+s.out+' 款',f.open+' 人','來過');
+  row(b,'查詢頁','有設密碼的客人 '+q.pin+' 位',q.v+' 人','來過');
+  row(b,'自助結單',s.wait?'有客人等你按運費':'沒有人在等',s.wait+' 筆','待處理');
+  row(b,'會員點數','這段時間兌換',q.redeem+' 筆');
+  row(b,'官方 LINE','已綁定的客人',q.bind+' 位');
+  row(b,'明細同步','最後一次更新',ago(s.sync));
+  row(b,'網頁登記進明細',s.notin?'還有登記沒進明細':'全部都進明細了',s.notin+' 筆','沒進');
+  const E=D.errs||[];b=wrap('客人遇到的問題',E.length?E.length+' 種':'沒有','er',E.length>0);list(b,E,x=>row(b,x.ev==='err'?'網頁出錯':x.ev==='bad'?'沒登記到':'登入問題',(PGN[x.page]||'')+'・'+(x.k||''),x.n+' 次',ago(x.last)),'這段時間沒有人遇到問題','er')}
+let D0=null;async function go(){document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===N));try{const n=N;const d=await rpc('dg_admin_stats',{p_key:K,p_days:n});if(n!==N)return;if(d.s!=='ok'){$('o').innerHTML='';$('o').appendChild(el('p','msg err','網址不對，請從後台首頁點進來'));return}const y=scrollY;draw(d);D0=d;scrollTo(0,y)}catch(e){if(!D0){$('o').innerHTML='';$('o').appendChild(el('p','msg err','連線失敗，請重新整理'))}}}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{N=+b.dataset.n;go()});go();setInterval(()=>{if(document.visibilityState==='visible')go()},60000);
+</script></body></html>
