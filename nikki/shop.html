@@ -78,7 +78,7 @@
 .msfold{padding:10px 14px}.msfold summary{list-style:none;cursor:pointer;font-size:14px;font-weight:700;text-align:center}.msfold summary::-webkit-details-marker{display:none}
 .srch{margin-top:8px;position:relative}
 .srch input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.grid{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .tile{background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,40,90,.06)}
 .tile.out{opacity:.5}
 .tile .pic{width:100%;height:auto;aspect-ratio:1/1}
@@ -177,7 +177,12 @@ body.in .hdme{display:flex}
 .mini span{min-width:22px;text-align:center;font-size:17px;font-weight:800}
 .edhint{font-size:12px;color:var(--sub);margin:6px 2px 0}
 .msbox{background:#fff7e8;border:1px solid #f3d9a6;border-radius:14px;padding:14px;margin-top:14px}.msbox b{font-size:16px}.msbox p{font-size:14px;color:var(--sub);margin:4px 0 10px;line-height:1.5}.msl{display:flex;flex-direction:column;gap:8px}.msbox a{display:block;text-align:center;background:var(--orange);color:#fff;font-weight:800;font-size:16px;padding:12px;border-radius:12px;text-decoration:none}
-.ochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ochip{background:#eef2fb;color:var(--blue);font-size:14px;font-weight:800;padding:8px 10px;border-radius:10px;border:2px solid transparent}.ochip.on{background:#fff;border-color:var(--blue)}.ochip b{margin-left:4px;color:var(--red)}.oh2{font-size:11px;color:var(--sub);margin-top:6px}
+.ochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ochip{background:#eef2fb;color:var(--blue);font-size:14px;font-weight:800;padding:8px 10px;border-radius:10px;border:2px solid transparent}.ochip.on{background:#fff;border-color:var(--blue)}.ochip b{margin-left:4px;color:var(--red)}.tile.wide{grid-column:1/-1;display:block}.tile.wide>.pic{float:left;width:38%;margin:0 12px 6px 0}.tile.wide .ptitle{min-height:0;font-size:16px}.tile.wide .psub{-webkit-line-clamp:3;font-size:13px}.tile.wide .pprice{font-size:21px}.tile.wide .opts{clear:both}.tile.wide .oh{font-size:13px;font-weight:700}
+.shs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}@media(min-width:700px){.shs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.sh{position:relative;border:2px solid #e1e7f3;border-radius:12px;background:#fff;overflow:hidden}.sh.on{border-color:var(--blue)}
+.shb{display:block;width:100%;background:none;padding:5px 5px 9px;text-align:center}.shb img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}.shb b{display:block;font-size:15px;color:var(--ink);margin-top:3px}.shb span{display:block;font-size:12.5px;line-height:1.35;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.shq{display:none;position:absolute;right:5px;top:5px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:14px;padding:3px 8px;border-radius:12px}.shm{display:none;position:absolute;left:5px;top:5px;width:30px;height:30px;border-radius:50%;padding:0;font-size:17px;line-height:1;background:#e8eefb;color:var(--blue);font-weight:800}.sh.on .shq,.sh.on .shm{display:block}
+.oh2{font-size:11px;color:var(--sub);margin-top:6px}
 .tile{min-width:0}.opts{margin-top:6px;border-top:1px dashed #d7deea;padding-top:6px}.opts .oh{font-size:12px;color:var(--sub);margin-bottom:2px}.ostep{margin-top:4px}.ostep .olab{flex:1;font-weight:800;font-size:14px;color:var(--ink);text-align:left;padding-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 <header class="bar"><div><h1>Nikki 代購｜線上登記</h1><p>選好數量按登記，馬上進你的明細</p></div><div class="hdme">嗨，<b id="mename"></b><button id="logout">登出</button></div></header>
@@ -231,7 +236,7 @@ function KL(k){return k==='現貨'?'現貨在台':k}
 function disp(c){c=c.replace(/^DEMO_/,'');return /^NO\d/.test(c)?'NO.'+c.slice(2):c}
 function load(){try{CART=JSON.parse(localStorage.getItem('nikki_cart')||'{}')}catch(e){CART={}}}
 function keep(){try{localStorage.setItem('nikki_cart',JSON.stringify(CART))}catch(e){}}
-function picOf(p){const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
+function picOf(p,o){const si=o&&shadeImg(p.code,o);if(si)p=Object.assign({},p,{img:si});const b=el('div','pic');const im=new Image();im.loading='lazy';im.alt='';im.src=p.img;im.onerror=()=>{b.textContent=disp(p.code);b.classList.add('noimg');im.remove()};b.appendChild(im);return b}
 function maxOf(p){let m=20;if(p.left!=null)m=Math.min(m,p.left);if(p.limit)m=Math.min(m,p.limit);return m}
 function prodRow(p){
   const out=p.left===0;const row=el('div','tile'+(out?' out':''));row.appendChild(picOf(p));
@@ -241,11 +246,22 @@ function prodRow(p){
   if(p.limit)top.appendChild(el('span','ktag left','限 '+p.limit));
   row.appendChild(top);row.appendChild(el('div','ptitle',p.title));if(p.sub)row.appendChild(el('div','psub',p.sub));row.appendChild(el('div','pprice',money(p.price)));
   if(out){row.appendChild(el('div','soldout','已售完'));return row}
+  if(p.opts&&p.opts.length&&SHADE[p.code]){row.classList.add('wide');row.appendChild(shades(p));return row}
   if(p.opts&&p.opts.length){const box=el('div','opts');box.appendChild(el('div','oh','點尺寸／款式＝加 1'));const w=el('div','ochips');
     p.opts.forEach(o=>{const k=OKEY(p,o);const c=el('button','ochip'+(CART[k]?' on':''));const paint=()=>{c.textContent='';c.appendChild(document.createTextNode(o));if(CART[k])c.appendChild(el('b',null,'×'+CART[k]));c.className='ochip'+(CART[k]?' on':'')};paint();
       c.onclick=()=>{const tot=p.opts.reduce((a,x)=>a+(CART[OKEY(p,x)]||0),0);if(tot+1>maxOf(p)){alert(p.left!=null&&tot+1>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[k]=(CART[k]||0)+1;keep();paint();sum()};w.appendChild(c)});
     box.appendChild(w);box.appendChild(el('div','oh2','按錯了到「購物車」裡減掉'));row.appendChild(box);return row}
   row.appendChild(stepper(p,null));return row}
+// 彩妝每個色號有自己的官方圖：shop/img/o/編號_色號.jpg
+const SHADE={DT01:'DT01',DI05:'DI05',DI06:'DI05',DB01:'DB01',DG01:'DG01',CB01:'CB01',YS02:'YS02',CZ01:'CZ01'};
+const SNAME={DG01:{'001':'粉紅','012':'玫瑰木','015':'櫻桃紅','063':'粉紫','077':'糖果粉','103':'太妃橘'}};
+function shadeImg(code,o){const n=(String(o).match(/^\d+/)||[])[0];return SHADE[code]&&n?'shop/img/o/'+SHADE[code]+'_'+n+'.jpg':null}
+function shades(p){const box=el('div','opts');box.appendChild(el('div','oh','點顏色＝加 1'));const w=el('div','shs');
+  p.opts.forEach(o=>{const k=OKEY(p,o);const m=String(o).match(/^(\d+)\s*(.*)$/)||['',o,''];const c=el('div','sh');const b=el('button','shb');const im=new Image();im.loading='lazy';im.alt=o;im.src=shadeImg(p.code,o)||p.img;im.onerror=()=>{im.style.visibility='hidden'};b.appendChild(im);
+    b.appendChild(el('b',null,m[1]));b.appendChild(el('span',null,m[2]||((SNAME[p.code]||{})[m[1]]||'')));const q=el('i','shq'),mi=el('button','shm','－');c.appendChild(b);c.appendChild(q);c.appendChild(mi);
+    const paint=()=>{const n=CART[k]||0;c.className='sh'+(n?' on':'');q.textContent=n?'×'+n:''};paint();
+    b.onclick=()=>{const tot=p.opts.reduce((a,x)=>a+(CART[OKEY(p,x)]||0),0);if(tot+1>maxOf(p)){alert(p.left!=null&&tot+1>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[k]=(CART[k]||0)+1;keep();paint();sum()};
+    mi.onclick=()=>{const n=(CART[k]||0)-1;if(n<=0)delete CART[k];else CART[k]=n;keep();paint();sum()};w.appendChild(c)});box.appendChild(w);return box}
 function OKEY(p,o){return o?p.code+'|'+o:p.code}
 function stepper(p,o){const k=OKEY(p,o);const st=el('div','step'+(o?' ostep':''));if(o)st.appendChild(el('span','olab',o));const plus=el('button','add','＋');const q=el('div','q'+(CART[k]?'':' z'),CART[k]||'0');const minus=el('button',null,'－');
   plus.onclick=()=>{const n=(CART[k]||0)+1;if(n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}CART[k]=n;keep();q.textContent=n;q.className='q';sum()};
@@ -336,7 +352,7 @@ $('lok').onclick=async()=>{const n=$('ln').value.trim(),p=$('lp').value.trim();$
 $('logout').onclick=()=>{if(!confirm('要登出嗎？'))return;try{localStorage.removeItem('nk_pin')}catch(e){};ME=null;$('ln').value=creds()[0]||'';showLogin()};
 function chg(p,d,o){const k=OKEY(p,o);const n=(CART[k]||0)+d;if(d>0&&n>maxOf(p)){alert(p.left!=null&&n>p.left?'只剩 '+p.left+' 個':'每人限 '+p.limit);return}if(n<=0)delete CART[k];else CART[k]=n;keep();sum();const y=window.scrollY;render();window.scrollTo(0,y);openSheet(true)}
 function openSheet(keepOpen){const s=sel();const L=$('lines');L.innerHTML='';let t=0;
-  s.forEach(({p,q,o})=>{const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title+(o?'（'+o+'）':'')));r.appendChild(tt);const rr=el('div','r');const sp=el('div','mini');const mi=el('button',null,q>1?'－':'🗑');const qq=el('span',null,String(q));const pl=el('button','add','＋');
+  s.forEach(({p,q,o})=>{const r=el('div','line');r.appendChild(picOf(p,o));const tt=el('div','t');tt.appendChild(el('b',null,disp(p.code)+'｜'+KL(p.kind)));tt.appendChild(document.createTextNode(p.title+(o?'（'+o+'）':'')));r.appendChild(tt);const rr=el('div','r');const sp=el('div','mini');const mi=el('button',null,q>1?'－':'🗑');const qq=el('span',null,String(q));const pl=el('button','add','＋');
     mi.onclick=()=>chg(p,-1,o);pl.onclick=()=>chg(p,1,o);sp.appendChild(mi);sp.appendChild(qq);sp.appendChild(pl);rr.appendChild(sp);rr.appendChild(el('small',null,money(p.price*q)));r.appendChild(rr);L.appendChild(r);t+=p.price*q});
   if(!s.length){closeSheet();return}
   $('tsum').textContent=money(t);$('forwho').textContent='登記在「'+ME.name+'」名下。'+(s.some(x=>x.p.kind==='現貨')?'現貨照登記時間先後分配（記事本、賣貨便同時在賣），若被搶先 Jacky 會私訊你。':'')+(s.some(x=>x.p.kind!=='現貨')?'預購買到才收款。':'');
@@ -353,7 +369,7 @@ $('send').onclick=async()=>{if(DEMO){const got=sel().map(x=>({code:x.p.code,opt:
   catch(e){$('m2').textContent=e.message}finally{$('send').disabled=false}};
 function showResult(got,bad){const box=$('step3');box.innerHTML='';
     if(got.length){const top=el('div','rtop');top.appendChild(el('div','ok','✓'));top.appendChild(el('h3',null,'登記成功'));top.appendChild(el('p',null,'已經進到你的明細（'+(ME&&ME.name||'')+'）'));box.appendChild(top);
-      let t=0;got.forEach(x=>{const p=CAT.find(c=>c.code===x.code)||{code:x.code,title:x.title,img:''};const r=el('div','line');r.appendChild(picOf(p));const tt=el('div','t');tt.appendChild(el('b',null,disp(x.code)+'｜'+KL(x.kind)));tt.appendChild(document.createTextNode(x.title));r.appendChild(tt);const pr=(p.price||0)*x.qty;t+=pr;const rr=el('div','r','×'+x.qty);rr.appendChild(el('small',null,money(pr)));r.appendChild(rr);box.appendChild(r)});
+      let t=0;got.forEach(x=>{const p=CAT.find(c=>c.code===x.code)||{code:x.code,title:x.title,img:''};const r=el('div','line');r.appendChild(picOf(p,x.opt));const tt=el('div','t');tt.appendChild(el('b',null,disp(x.code)+'｜'+KL(x.kind)));tt.appendChild(document.createTextNode(x.title));r.appendChild(tt);const pr=(p.price||0)*x.qty;t+=pr;const rr=el('div','r','×'+x.qty);rr.appendChild(el('small',null,money(pr)));r.appendChild(rr);box.appendChild(r)});
       const tot=el('div','total');tot.appendChild(el('span',null,'這次合計'));tot.appendChild(el('b',null,money(t)));box.appendChild(tot);
       const nx=el('div','next');const hasNow=got.some(x=>x.kind==='現貨'),hasPre=got.some(x=>x.kind!=='現貨');
       nx.appendChild(el('b',null,'接下來'));
