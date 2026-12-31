@@ -95,6 +95,18 @@
 .empty{background:#fff;border-radius:14px;padding:16px;margin-top:10px;color:var(--sub);text-align:center}
 
 .psec{margin-top:14px}
+.zone{margin-top:16px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(20,40,90,.10)}
+.zhd{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:#14285a;color:#fff}
+.zhd{list-style:none;cursor:pointer}.zhd::-webkit-details-marker{display:none}
+.zhd b{font-size:18px}.zhd span{font-size:13px;opacity:.9;display:flex;align-items:center;gap:9px}
+.zar{font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.zone[open]>.zhd .zar{transform:rotate(90deg)}
+.dir .pt b{word-break:keep-all;overflow-wrap:anywhere}
+.brs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.brs button{font-size:14px;font-weight:700;padding:8px 13px;border-radius:20px;background:#fff;color:#14285a;border:1.5px solid #c3d0ee}
+.brs button.on{background:#14285a;color:#fff;border-color:#14285a}
+.zone .psec{margin:0;padding:0 12px}.zone .psec+.psec{border-top:1px solid #e3e9f6}
+.zone .psec>summary{padding:15px 3px;border-bottom:none}.zone .psec>summary b{font-size:16.5px}.zone .psec>summary b:before{display:none}
+.zone .psec[open]{background:#f3f6fd;padding-bottom:14px}
 .psec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:2px solid #d5def3}
 .psec>summary::-webkit-details-marker{display:none}
 .psec>summary b{font-size:18px;color:#14285a;display:flex;align-items:center;gap:8px}
@@ -233,6 +245,11 @@ function stepper(p,o){const k=OKEY(p,o);const st=el('div','step'+(o?' ostep':'')
   st.appendChild(minus);st.appendChild(q);st.appendChild(plus);return st}
 let CATSEL={},GSEL=null,QS='',PV=null,SECO={};
 function grid(items){const g=el('div','grid');[...items.filter(p=>p.left!==0),...items.filter(p=>p.left===0)].forEach(p=>g.appendChild(prodRow(p)));return g}
+// 東京・迪士尼預購：分類再歸成大區；沒列到的歸「其他」
+const ZONES=[['🏰','迪士尼樂園',['海洋 25 週年','米妮 2027','迪士尼 雜貨']],['🎁','新年美食',['新春福袋','米菓・蝦餅','餅乾・巧克力']],['💄','美妝保養',['專櫃彩妝・保養','藥妝・美妝小物']],['🛍️','穿的・用的・玩的',['服飾・褲襪','生活雜貨','玩具・吊飾']]];
+const BRANDS=['CHANEL','DIOR','YSL','HABA','CEZANNE','CANMAKE','ROSY ROSA','Ora2','小倉山莊','銀座曙','蕪村菴','桂新堂','志滿秀','鎌倉五郎','YOKU MOKU','本高砂屋','白色戀人','Mon Loire','BERNE','ISHIYA G','新宿高野','東京風月堂','神戶風月堂','Morozoff',"Mary's",'千疋屋','GRL','Tutuanna','岡本','Ashimaru','3COINS','Apple','麥當勞','蒙奇奇'];
+const BSEL={};
+function brandOf(p){return BRANDS.find(b=>p.name.includes(b))||p.name.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/,'').replace(/^2027 /,'').replace(/ \d+ .*$/,'')}
 function postsOf(){const posts=[];CAT.forEach(p=>{let g=posts.find(x=>x.name===p.post&&x.grp===(p.grp||'其他'));if(!g){g={name:p.post,grp:p.grp||'其他',sec:p.sec||'其他',date:p.date||'',items:[]};posts.push(g)}g.items.push(p)});return posts}
 function openPost(name,push){PV=name;if(push!==false){try{history.pushState({pv:name},'','#'+encodeURIComponent(name))}catch(e){}}render();toTop()}
 function closePost(){if(history.state&&history.state.pv){history.back()}else{PV=null;render()}}
@@ -259,15 +276,22 @@ function render(){
     L.appendChild(nav);stamp();sum();return}
   // 目錄：分區 → 記事本卡片
   const mine=posts.filter(x=>x.grp===GSEL);if(mine.some(p=>p.items.some(x=>x.kind==='現貨')))L.appendChild(nowTip());const secs=[...new Set(mine.map(x=>x.sec))];
-  secs.forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
-    const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(secs.length<=3||si===0);d.addEventListener('toggle',()=>{SECO[key]=d.open});
+  const known=ZONES.flatMap(z=>z[2]);const zoned=secs.filter(x=>known.includes(x)).length>=4;const zs=zoned?[...ZONES.map(z=>[z[0],z[1],z[2].filter(x=>secs.includes(x))]),['📦','其他',secs.filter(x=>!known.includes(x))]].filter(z=>z[2].length):[[null,null,secs]];
+  zs.forEach(z=>{let box=L;if(zoned){box=el('details','zone');const zk='Z|'+z[1];box.open=SECO[zk]!=null?SECO[zk]:true;const zb=box;zb.addEventListener('toggle',e=>{if(e.target===zb)SECO[zk]=zb.open});const h=el('summary','zhd');h.appendChild(el('b',null,z[0]+' '+z[1]));const zr=el('span',null,mine.filter(x=>z[2].includes(x.sec)).reduce((a,x)=>a+x.items.length,0)+' 款');zr.appendChild(el('i','zar','›'));h.appendChild(zr);box.appendChild(h);L.appendChild(box)}
+  z[2].forEach((sn,si)=>{const ps=mine.filter(x=>x.sec===sn);const n=ps.reduce((a,x)=>a+x.items.length,0);
+    const d=el('details','psec');const key=GSEL+'|'+sn;d.open=SECO[key]!=null?SECO[key]:(!zoned&&(secs.length<=3||si===0));d.addEventListener('toggle',()=>{SECO[key]=d.open});
     const sm=el('summary');sm.appendChild(el('b',null,sn));const r=el('span','rt');const od=openDate(ps);if(od)r.appendChild(el('span','od',od));r.appendChild(document.createTextNode(ps.length+' 篇・'+n+' 款'));r.appendChild(el('span','arr','›'));sm.appendChild(r);d.appendChild(sm);
-    const g=el('div','dir');ps.forEach(pst=>{const c=el('div','pc');const mos=el('div','mos');
+    const mk=list=>{const g=el('div','dir');list.forEach(pst=>{const c=el('div','pc');const mos=el('div','mos');
       {const av4=pst.items.filter(x=>x.left!==0);const pick=av4.length>=4?av4.slice(0,4):av4.slice(0,1);if(pick.length<4)mos.classList.add('one');pick.forEach(x=>{const im=new Image();im.loading='lazy';im.alt='';im.src=x.img;im.onerror=()=>{im.style.visibility='hidden'};mos.appendChild(im)})};c.appendChild(mos);
       const pt=el('div','pt');if(pst.date)pt.appendChild(el('span','date',pst.date+' 上架'));pt.appendChild(el('b',null,pst.name));
       const av=pst.items.filter(x=>x.left!==0).length;pt.appendChild(el('small',null,pst.items.length+' 款'+(av<pst.items.length?'・可買 '+av:'')));c.appendChild(pt);
-      c.onclick=()=>openPost(pst.name);g.appendChild(c)});
-    d.appendChild(g);L.appendChild(d)});
+      c.onclick=()=>openPost(pst.name);g.appendChild(c)});return g};
+    // 品牌按鈕：同區 3 個品牌以上才放；該品牌只有一篇就直接打開
+    const brs=[...new Set(ps.map(brandOf))];const bd=el('div');
+    if(zoned&&brs.length>=3){const bar=el('div','brs');const pick=b=>{BSEL[key]=b;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));bd.innerHTML='';bd.appendChild(mk(b==='全部'?ps:ps.filter(x=>brandOf(x)===b)))};
+      ['全部',...brs].forEach(b=>{const li=b==='全部'?ps:ps.filter(x=>brandOf(x)===b);const x=el('button',null,b);x.dataset.b=b;x.onclick=()=>li.length===1?openPost(li[0].name):pick(b);bar.appendChild(x)});d.appendChild(bar);pick(brs.includes(BSEL[key])?BSEL[key]:'全部')}
+    else bd.appendChild(mk(ps));
+    d.appendChild(bd);box.appendChild(d)})});
   stamp();sum()}
 function nowTip(){const d=el('div','nowtip');d.innerHTML='<b>⚠ 現貨在台・數量有限</b><br>同時在記事本、網頁、賣貨便一起賣，照<b>登記／下單時間先後</b>分配。剩餘數量會即時更新，但若同一時間被搶先，Jacky 會私訊你。';return d}
 function openDate(ps){const ds=[...new Set(ps.map(x=>x.date).filter(Boolean))].sort();if(!ds.length)return '';return (ds.length>1?ds[0]+'–'+ds[ds.length-1]:ds[0])+' 開'}
