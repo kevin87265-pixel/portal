@@ -62,12 +62,32 @@ function orderCard(o,admin){
 }
 function orderSum(os){const ok=(os||[]).filter(o=>o.status!=="取消"&&o.status!=="退回");return {n:ok.length,sum:ok.reduce((s,o)=>s+(+o.amount||0),0)};}
 
-// 後台：用長連結開過一次就記在這支裝置，之後短連結也能進；自己人的裝置不算進使用數據
+// 後台：鑰匙確認是對的才記在這支裝置，之後短連結也能進；打錯的連結不會蓋掉原本記住的。自己人的裝置不算進使用數據
 (function(){try{
   if(!/\/(hub|today|bills|points|buy|admin|shop_admin|members|stats|oa)\.html/.test(location.pathname))return;
-  const m=location.hash.match(/(?:^#|[#&])k=([^&]+)/);
-  if(m){localStorage.setItem("nk_k",m[1]);localStorage.setItem("nk_me","1")}
-  else{const k=localStorage.getItem("nk_k");if(k)history.replaceState(null,"",location.pathname+location.search+"#k="+k)}
+  const G=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const old=G("nk_k"),m=location.hash.match(/(?:^#|[#&])k=([^&]+)/);let k=m?m[1]:"";
+  const put=x=>history.replaceState(null,"",location.pathname+location.search+"#k="+x);
+  if(!k&&old){k=old;put(k)}
+  if(window!==parent)return; // 放在總站裡的頁面由總站確認
+  if(k&&G("nk_ok")===k){if(old!==k)S("nk_k",k);return}
+  const ok=x=>rpc("dg_admin_stats",{p_key:decodeURIComponent(x),p_days:1}).then(r=>r.s==="ok");
+  const keep=x=>{S("nk_k",x);S("nk_ok",x);S("nk_me","1")};
+  const go=x=>{put(x);location.reload()};
+  const ask=()=>{const c=document.createElement("div");c.id="nkask";c.style.cssText="position:fixed;inset:0;z-index:9999;background:#eef3fb;color:#16264a;padding:max(56px,12vh) 24px 24px;overflow:auto;text-align:center";
+    const t=el("div",null,"這支手機／瀏覽器還沒認得你");t.style.cssText="font-size:23px;font-weight:900;margin-bottom:12px";
+    const d=el("div",null,"系統沒有壞。把完整的後台連結貼在下面，認一次就好，之後直接開就能進。");d.style.cssText="font-size:16px;line-height:1.7;color:#4b5a78;max-width:340px;margin:0 auto 20px";
+    const i=document.createElement("input");i.type="text";i.placeholder="貼上完整的後台連結";i.autocomplete="off";i.style.cssText="display:block;width:100%;max-width:360px;margin:0 auto;font-size:17px;padding:14px;border:2px solid #b9c8e6;border-radius:12px;background:#fff;color:#16264a;box-sizing:border-box";
+    const b=el("button",null,"確認進入");b.style.cssText="display:block;width:100%;max-width:360px;margin:14px auto 0;font-size:18px;font-weight:900;padding:14px;border:0;border-radius:12px;background:#1d4fa0;color:#fff";
+    const e=el("div",null,"");e.style.cssText="min-height:26px;margin-top:12px;font-size:15px;font-weight:700;color:#c92a2a";
+    b.onclick=async()=>{const v=i.value.trim(),q=v.match(/k=([^&\s]+)/),x=q?q[1]:(/^[^\s\/:]{12,}$/.test(v)?v:"");if(!x){e.textContent="這串不是完整的後台連結，請整段複製";return}
+      b.disabled=true;e.textContent="確認中…";try{if(await ok(x)){keep(x);go(x);return}e.textContent="這個連結不對，可能沒有複製完整"}catch(z){e.textContent="連線失敗，再按一次"}b.disabled=false};
+    [t,d,i,b,e].forEach(n=>c.appendChild(n));document.body.appendChild(c)};
+  const run=async()=>{try{
+    if(k&&await ok(k)){keep(k);return}
+    if(old&&old!==k&&await ok(old)){keep(old);go(old);return}
+    ask()}catch(e){}}; // 連線失敗時不擋畫面
+  document.body?run():document.addEventListener("DOMContentLoaded",run);
 }catch(e){}})();
 // 放在後台總站裡面時：藏掉各頁自己的標題，頁面之間的連結改成切換分頁
 (function(){try{if(parent===window||typeof parent.GO!=="function")return;
